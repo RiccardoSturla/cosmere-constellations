@@ -1,0 +1,5 @@
+#!/bin/sh
+# Conventional Commits: type(scope): description
+grep -qE '^(Merge |(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9-]+\))?!?: [^ ])' "$1" && exit 0
+echo "Commit message must look like: feat(scene): draw the bonds" >&2
+exit 1
