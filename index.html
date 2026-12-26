@@ -17,10 +17,10 @@
     <div id="names" aria-hidden="true"></div>
 
     <header id="top">
-      <button id="open-sagas" type="button" aria-haspopup="dialog">
-        <span class="brand">Constellore</span>
-        <span id="saga-title"></span>
-      </button>
+      <div id="title">
+        <button id="go-home" class="brand" type="button" aria-label="Constellore, back to the home page">Constellore</button>
+        <button id="open-sagas" type="button" aria-haspopup="dialog"><span id="saga-title"></span></button>
+      </div>
       <nav aria-label="Tools">
         <button id="open-search" class="tool" type="button" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5.5 5.5" /></svg>
@@ -39,7 +39,7 @@
 
     <section id="legend" aria-label="Kinds of bond" hidden></section>
     <aside id="panel" aria-label="Details" hidden></aside>
-    <section id="welcome" hidden></section>
+    <section id="home" aria-label="Home" hidden></section>
     <p id="status" role="status"></p>
 
     <footer id="foot">

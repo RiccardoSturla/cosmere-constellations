@@ -156,9 +156,18 @@ a {
   pointer-events: auto;
 }
 
-#open-sagas {
+#title {
   display: grid;
-  padding: 0.125rem 0;
+  justify-items: start;
+}
+
+#open-sagas {
+  margin-top: -0.625rem;
+}
+
+#title button {
+  min-height: 40px;
+  padding: 0;
   text-align: left;
   text-shadow: 0 1px 6px rgb(20 6 16 / 0.8);
 }
@@ -685,9 +694,9 @@ dialog > p,
   font-weight: 400;
 }
 
-/* Welcome */
+/* Home */
 
-#welcome {
+#home {
   position: fixed;
   inset: 0;
   display: grid;
@@ -702,24 +711,24 @@ dialog > p,
     filter 400ms var(--ease-out);
 }
 
-#welcome.leaving {
+#home.leaving {
   opacity: 0;
   filter: blur(6px);
   pointer-events: none;
 }
 
-#welcome h1 {
+#home h1 {
   font-size: clamp(3.5rem, 13vw, 6rem);
   font-weight: 480;
   letter-spacing: -0.01em;
 }
 
-#welcome .lead {
+#home .lead {
   max-width: 27rem;
   font-size: 1.25rem;
 }
 
-#welcome h2 {
+#home h2 {
   margin-top: 1rem;
   max-width: 24rem;
   font: 600 1.125rem / 1.3 var(--text);
@@ -729,6 +738,24 @@ dialog > p,
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.choice[aria-pressed="false"] {
+  background: var(--plate);
+  color: var(--ink);
+}
+
+.enter {
+  min-height: 44px;
+  padding: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.home-saga {
+  display: block;
 }
 
 .choice {
@@ -743,16 +770,16 @@ dialog > p,
     transform 140ms var(--ease-out);
 }
 
-#welcome .note {
+#home .note {
   max-width: 27rem;
   color: var(--ink-soft);
 }
 
-.waiting #top nav,
-.waiting #open-sagas,
-.waiting #legend,
-.waiting #books,
-.waiting #names {
+.at-home #top nav,
+.at-home #title,
+.at-home #legend,
+.at-home #books,
+.at-home #names {
   visibility: hidden;
 }
 

@@ -79,7 +79,7 @@ const visits = {
     reading: { 'mistborn-era-1': 3 },
     async run(page, shot) {
       await page.waitForSelector('.book.done:nth-child(3)');
-      assert(await page.locator('#welcome').isHidden(), 'a returning reader is not asked again');
+      assert(await page.locator('#home').isHidden(), 'a returning reader is not asked again');
       await pick(page, 'vin');
       await page.waitForTimeout(2600);
       await shot('vin');
@@ -91,6 +91,17 @@ const visits = {
       await page.waitForTimeout(4500);
       await shot('path');
       await page.keyboard.press('Escape');
+      await page.click('#go-home');
+      await page.waitForSelector('#home h1');
+      await page.waitForTimeout(2000);
+      await shot('home');
+      assert.equal(await page.locator('.choice[aria-pressed=true]').textContent(), 'All of them');
+      await page.click('.enter');
+      await page.waitForSelector('#home', { state: 'hidden' });
+      await page.goBack();
+      await page.waitForSelector('#home h1');
+      await page.goForward();
+      await page.waitForSelector('#home', { state: 'hidden' });
       await page.click('.kind-toggle >> nth=4');
       await page.waitForTimeout(2000);
       await shot('without-conflict');
@@ -161,7 +172,7 @@ const visits = {
       await page.click('#open-sagas');
       await page.click('.saga >> nth=1');
       await page.click('.choice >> nth=1');
-      await page.waitForSelector('#welcome', { state: 'hidden' });
+      await page.waitForSelector('#home', { state: 'hidden' });
       await pick(page, 'stranger');
       assert.equal(await page.locator('#panel h3', { hasText: 'Elsewhere' }).count(), 1, 'now it is known');
       await page.waitForTimeout(2500);

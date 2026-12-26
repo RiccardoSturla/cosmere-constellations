@@ -22,11 +22,11 @@ import { loadReading, saveReading } from './reading';
 import { Observatory } from './scene/observatory';
 import { drawBooks } from './ui/books';
 import { byId, closeIcon, lightDismiss } from './ui/dom';
+import { hideHome, isHome, showHome } from './ui/home';
 import { makeLegend } from './ui/legend';
 import { closePanel, makeSheet, type Neighbour, showPath, showStar } from './ui/panel';
 import { openSagas } from './ui/sagas';
 import { openSearch } from './ui/search';
-import { askReading } from './ui/welcome';
 import { look } from './view';
 
 // `vite --mode crossings` opens an invented atlas with two sagas, to try what joins them.
@@ -135,8 +135,9 @@ function drawPanel() {
 }
 
 /** Goes to a star, even one that shines in another saga. */
-async function visit(star: Star) {
-  if (star.saga !== saga) await openSaga(star.saga.id);
+function visit(star: Star) {
+  // A bond is only listed when both of its sagas have been read, so this never stops at the home page.
+  if (star.saga !== saga) openSaga(star.saga.id);
   select(star);
 }
 
@@ -243,7 +244,7 @@ async function readUpTo(book: number) {
 
 /* Sagas */
 
-async function openSaga(id: string, firstVisit = false) {
+function openSaga(id: string) {
   saga = atlas.sagas.find((s) => s.id === id)!;
   sky = sagaGraph(whole, id);
   focus = undefined;
@@ -254,19 +255,46 @@ async function openSaga(id: string, firstVisit = false) {
   byId('saga-title').textContent = saga.title;
   observatory?.open(saga, sky, moodOf(bookRead(reading, id)));
   render();
-  if (!bookRead(reading, id)) {
-    byId('books').replaceChildren();
-    const book = await askReading(saga, firstVisit);
-    reading[id] = book;
-    agreed[id] = book;
+  if (bookRead(reading, id)) enter(3.2);
+  else home();
+}
+
+/* Home and sky are two steps of the browser history, so its Back button works too. */
+
+const step = (view: 'home' | 'sky') => {
+  if (history.state?.view === view) return;
+  if (history.state?.view) history.pushState({ view }, '');
+  else history.replaceState({ view }, '');
+};
+
+function home() {
+  step('home');
+  close();
+  observatory?.rig.fly({ yaw: 0.5, pitch: 0.12, distance: 440 }, 1.8);
+  showHome(saga, bookRead(reading, saga.id), saved === undefined && !Object.keys(reading).length, (book) => {
+    const change = book !== bookRead(reading, saga.id);
+    reading[saga.id] = book;
+    agreed[saga.id] = Math.max(book, bookRead(agreed, saga.id));
     saveReading(reading);
-    observatory?.setMood(moodOf(book));
-  }
-  drawBooks(saga, bookRead(reading, id), readUpTo);
+    if (change) observatory?.setMood(moodOf(book));
+    enter(change ? 3.2 : 1.8);
+  });
+}
+
+function enter(duration: number) {
+  step('sky');
+  hideHome();
+  drawBooks(saga, bookRead(reading, saga.id), readUpTo);
   settle();
   render('reveal');
-  compose(3.2);
+  compose(duration);
 }
+
+addEventListener('popstate', () => {
+  for (const dialog of document.querySelectorAll('dialog')) dialog.close();
+  if (history.state?.view === 'sky' && bookRead(reading, saga.id)) enter(1.8);
+  else home();
+});
 
 /* Tools */
 
@@ -277,9 +305,8 @@ makeSheet(close, settle);
 for (const shut of document.querySelectorAll('dialog .close')) shut.append(closeIcon());
 lightDismiss(byId<HTMLDialogElement>('about'));
 byId('open-about').addEventListener('click', () => byId<HTMLDialogElement>('about').showModal());
-byId('open-sagas').addEventListener('click', () =>
-  openSagas(atlas, saga.id, reading, (id) => void openSaga(id)),
-);
+byId('go-home').addEventListener('click', home);
+byId('open-sagas').addEventListener('click', () => openSagas(atlas, saga.id, reading, openSaga));
 const searchAll = () => {
   tracing = undefined;
   say('');
@@ -288,7 +315,7 @@ const searchAll = () => {
 byId('open-search').addEventListener('click', searchAll);
 
 addEventListener('keydown', (e) => {
-  if (document.querySelector('dialog[open]') || document.body.classList.contains('waiting')) return;
+  if (document.querySelector('dialog[open]') || isHome()) return;
   if (e.key === '/') {
     e.preventDefault();
     searchAll();
@@ -314,4 +341,4 @@ canvas.addEventListener('keydown', (e) => {
 addEventListener('resize', settle);
 
 if (!observatory) say('This browser cannot draw the sky, but the search still lists every character.');
-void openSaga(saga.id, !saved);
+openSaga(saga.id);
