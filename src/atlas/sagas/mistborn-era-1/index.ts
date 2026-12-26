@@ -5,7 +5,7 @@ import { characters } from './characters';
 export const mistbornEra1: Saga = {
   id: 'mistborn-era-1',
   title: 'Mistborn: The Original Trilogy',
-  world: 'Scadrial',
+  world: 'scadrial',
   author: 'Brandon Sanderson',
   skyline: 'spires',
   books: [

@@ -6,6 +6,12 @@ export function validate(atlas: Atlas): string[] {
   const homes = new Map<string, string[]>();
   const first = new Map<string, number>();
 
+  const worlds = new Set(atlas.worlds.map((w) => w.id));
+  if (worlds.size < atlas.worlds.length) problems.push('two worlds share an id');
+  for (const { id, world } of [...atlas.sagas, ...atlas.planned]) {
+    if (!worlds.has(world)) problems.push(`${id}: unknown world "${world}"`);
+  }
+
   for (const saga of atlas.sagas) {
     const say = (where: string, what: string) => problems.push(`${saga.id}/${where}: ${what}`);
     const last = saga.books.length;
