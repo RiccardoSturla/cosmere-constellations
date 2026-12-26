@@ -143,9 +143,76 @@ const visits = {
       await page.touchscreen.tap(name.x + name.width / 2, name.y + 8);
       await page.waitForSelector('#panel:not([hidden])');
       assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
-      await page.tap('#open-sagas');
-      await page.waitForTimeout(300);
-      await shot('sagas');
+    },
+  },
+  cosmere: {
+    context: { viewport: { width: 1440, height: 900 } },
+    reading: { 'mistborn-era-1': 1 },
+    async run(page, shot) {
+      await page.waitForSelector('.book');
+      await page.click('#open-cosmere');
+      await page.waitForTimeout(900);
+      await shot('leaving');
+      await page.waitForSelector('#cosmere h1');
+      await page.waitForTimeout(5000);
+      await shot('worlds');
+      assert.equal(await page.locator('.world').count(), 7);
+      await page.click('.world >> text=Roshar');
+      await page.waitForTimeout(1300);
+      await shot('travelling');
+      await page.waitForTimeout(2600);
+      await shot('roshar');
+      assert.equal(
+        await page.locator('#cosmere button.choice').count(),
+        0,
+        'an uncharted saga cannot be opened',
+      );
+      await page.click('.previous');
+      await page.waitForTimeout(4000);
+      await shot('scadrial');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'The Cosmere');
+      await page.waitForTimeout(3500);
+      // Touch the planet itself, above its name.
+      const name = await page.locator('.world', { hasText: 'Scadrial' }).boundingBox();
+      await page.mouse.click(name.x + name.width / 2, name.y - 40);
+      await page.click('#cosmere button.choice');
+      await page.waitForTimeout(1500);
+      await shot('landing');
+      await page.waitForSelector('#open-cosmere', { state: 'visible' });
+      assert.equal(await page.locator('#cosmere').isHidden(), true);
+      await page.goBack();
+      await page.waitForSelector('#cosmere h1');
+      // Going back again while the mist is closing must not leave a broken page.
+      await page.goBack();
+      await page.goForward();
+      await page.waitForSelector('#cosmere h1');
+      await page.goBack();
+      await page.waitForSelector('#open-cosmere', { state: 'visible' });
+    },
+  },
+  phoneCosmere: {
+    context: { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+    reading: { 'mistborn-era-1': 1 },
+    async run(page, shot) {
+      await page.waitForSelector('.book');
+      await page.tap('#open-cosmere');
+      await page.waitForSelector('#cosmere h1');
+      await page.waitForTimeout(5000);
+      await shot('worlds');
+      assert(await noSideScroll(page));
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll('#cosmere button')]
+          .filter((b) => b.getBoundingClientRect().height < 40)
+          .map((b) => b.textContent),
+      );
+      assert.deepEqual(small, [], 'everything is big enough to touch');
+      await page.tap('.world >> text=Threnody');
+      await page.waitForTimeout(4000);
+      await shot('threnody');
+      await page.tap('.next');
+      await page.waitForTimeout(4000);
+      await shot('first-of-the-sun');
     },
   },
   still: {
@@ -155,6 +222,23 @@ const visits = {
       await page.waitForTimeout(1200);
       await shot('book-1');
       assert((await page.locator('#names .name.shown').count()) > 8, 'names are there at once');
+      await page.click('#open-cosmere');
+      await page.click('.world >> text=Scadrial');
+      await page.waitForTimeout(300);
+      await shot('scadrial');
+    },
+  },
+  noWebgl: {
+    context: { viewport: { width: 1024, height: 700 } },
+    reading: { 'mistborn-era-1': 1 },
+    async run(page, shot) {
+      await page.waitForSelector('.no-sky');
+      await page.click('#open-cosmere');
+      await page.click('.world >> text=Scadrial');
+      await shot('worlds');
+      await page.click('#cosmere button.choice');
+      await pick(page, 'vin');
+      assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
     },
   },
   crossings: {
@@ -169,15 +253,26 @@ const visits = {
         0,
         'the crossing is hidden',
       );
-      await page.click('#open-sagas');
-      await page.click('.saga >> nth=1');
+      await page.click('#open-cosmere');
+      await page.click('.world >> nth=1');
+      await page.click('#cosmere button.choice');
       await page.click('.choice >> nth=1');
       await page.waitForSelector('#home', { state: 'hidden' });
       await pick(page, 'stranger');
       assert.equal(await page.locator('#panel h3', { hasText: 'Elsewhere' }).count(), 1, 'now it is known');
       await page.waitForTimeout(2500);
       await shot('second-saga');
+      await page.click('#open-cosmere');
+      await page.waitForSelector('#cosmere h1');
+      await page.waitForTimeout(5000);
+      await shot('joined-worlds');
+      assert.match(await page.locator('#cosmere .lead').textContent(), /dashed line/);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#open-cosmere', { state: 'visible' });
+      await pick(page, 'stranger');
       await page.click('#panel .bond >> nth=0');
+      await page.waitForTimeout(3000);
+      await shot('voyage');
       await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'The Wanderer');
       assert.equal(await page.locator('#saga-title').textContent(), 'First saga');
     },
@@ -196,6 +291,11 @@ const outcomes = await Promise.all(
         JSON.stringify(reading),
       );
     }
+    if (name === 'noWebgl') {
+      await page.addInitScript(() => {
+        HTMLCanvasElement.prototype.getContext = () => null;
+      });
+    }
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(m.text()));
@@ -203,7 +303,9 @@ const outcomes = await Promise.all(
     try {
       await page.goto(mode === 'crossings' ? crossings.url : main.url);
       await run(page, (shot) => page.screenshot({ path: `screenshots/${name}-${shot}.png` }));
-      const real = errors.filter((e) => !/GPU stall|swiftshader|GL Driver Message/i.test(e));
+      const real = errors.filter(
+        (e) => !/GPU stall|swiftshader|GL Driver Message|Error creating WebGL context/i.test(e),
+      );
       assert.deepEqual(real, [], 'the console is clean');
       return [name, 'ok'];
     } catch (error) {

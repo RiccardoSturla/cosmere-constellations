@@ -1,4 +1,4 @@
-import type { Atlas, Saga, SkyMood } from './types';
+import type { Atlas, Saga, SkyMood, World } from './types';
 
 const mood: SkyMood = {
   zenith: '#0d2238',
@@ -12,7 +12,7 @@ const mood: SkyMood = {
 const saga = (id: string, title: string, books: string[], others: Partial<Saga>): Saga => ({
   id,
   title,
-  world: title,
+  world: `${id}-world`,
   author: 'Test',
   books: books.map((t, i) => ({ number: i + 1, title: t, mood })),
   groups: [{ id: 'all', name: 'Everyone', color: '#cfe8ff', center: [0, 0, 0] }],
@@ -29,8 +29,31 @@ const person = (character: string, name: string, weight: number) => ({
   entries: [{ book: 1, role: 'Test role', text: `Test text about ${name}.` }],
 });
 
+const world = (id: string, name: string, place: World['place'], sea: string): World => ({
+  id,
+  name,
+  premise: 'A planet made up for tests.',
+  place,
+  radius: 9,
+  look: {
+    sea,
+    land: '#7f8f5a',
+    high: '#d8cfa4',
+    ice: '#ffffff',
+    cloud: '#ffffff',
+    glow: '#a8dcff',
+    water: 0.5,
+    clouds: 0.4,
+    detail: 2,
+  },
+});
+
 /** Invented data for tests: one person walks from the first saga into the second. */
 export const twoSagas: Atlas = {
+  worlds: [
+    world('first-world', 'First world', [-30, 6, 0], '#1d4f74'),
+    world('second-world', 'Second world', [32, -4, -10], '#5a2f74'),
+  ],
   sagas: [
     saga('first', 'First saga', ['Book one'], {
       appearances: [person('wanderer', 'The Wanderer', 9), person('friend', 'The Friend', 5)],

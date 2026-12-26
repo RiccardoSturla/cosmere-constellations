@@ -17,15 +17,17 @@ import {
   sagaGraph,
   stageOf,
 } from './atlas/graph';
+import { routes } from './atlas/routes';
 import type { BondKind, Saga } from './atlas/types';
 import { loadReading, saveReading } from './reading';
+import { Cosmos } from './scene/cosmos';
 import { Observatory } from './scene/observatory';
 import { drawBooks } from './ui/books';
+import { makeCosmere } from './ui/cosmere';
 import { byId, closeIcon, lightDismiss } from './ui/dom';
 import { hideHome, isHome, showHome } from './ui/home';
 import { makeLegend } from './ui/legend';
 import { closePanel, makeSheet, type Neighbour, showPath, showStar } from './ui/panel';
-import { openSagas } from './ui/sagas';
 import { openSearch } from './ui/search';
 import { look } from './view';
 
@@ -46,12 +48,17 @@ let focus: Star | undefined;
 let path: Step[] | undefined;
 /** The start of a path that waits for its other end. */
 let tracing: Star | undefined;
+/** Set while the reader is among the worlds, with the one in front if there is one. */
+let space: { world?: string | undefined } | undefined;
 
 const canvas = byId<HTMLCanvasElement>('sky');
 const panel = byId('panel');
+const cosmos = new Cosmos(atlas);
+const cosmere = makeCosmere(atlas, { visit: goTo, enter: descend, back: () => descend(saga.id) });
+cosmos.names = cosmere.names;
 let observatory: Observatory | undefined;
 try {
-  observatory = new Observatory(canvas, byId('names'), touch, () => {
+  observatory = new Observatory(canvas, byId('names'), cosmos, touch, goTo, () => {
     render();
     settle();
     compose();
@@ -89,6 +96,22 @@ function settle() {
     right: side && wide ? innerWidth - side.left : 0,
     bottom: bottom + (side && !wide ? panel.offsetHeight : 0),
   });
+}
+
+/** Points the camera at the world in front, or at all of them. */
+function survey(duration?: number) {
+  const wide = innerWidth >= 760;
+  const page = cosmere.page.getBoundingClientRect();
+  const insets = {
+    top: byId('top').offsetHeight + 8,
+    left: 0,
+    right: 0,
+    bottom: byId('foot').offsetHeight + 4,
+  };
+  if (!wide) insets.bottom = innerHeight - page.top;
+  else if (space?.world) insets.left = page.right;
+  if (space?.world) cosmos.visit(space.world, insets, duration);
+  else cosmos.overview(insets, duration);
 }
 
 /** Points the camera at whatever matters now. */
@@ -137,8 +160,17 @@ function drawPanel() {
 /** Goes to a star, even one that shines in another saga. */
 function visit(star: Star) {
   // A bond is only listed when both of its sagas have been read, so this never stops at the home page.
-  if (star.saga !== saga) openSaga(star.saga.id);
-  select(star);
+  if (star.saga === saga) return select(star);
+  const arrive = () => {
+    leaveSpace();
+    openSaga(star.saga.id);
+    select(star);
+  };
+  if (!observatory) return arrive();
+  const from = saga.world;
+  close();
+  enterSpace();
+  observatory.voyage(from, star.saga.world, arrive);
 }
 
 function close() {
@@ -244,7 +276,8 @@ async function readUpTo(book: number) {
 
 /* Sagas */
 
-function openSaga(id: string) {
+/** Opens the sky of a saga, or its home page when there is nothing to show yet. */
+function openSaga(id: string, page?: 'home') {
   saga = atlas.sagas.find((s) => s.id === id)!;
   sky = sagaGraph(whole, id);
   focus = undefined;
@@ -255,13 +288,62 @@ function openSaga(id: string) {
   byId('saga-title').textContent = saga.title;
   observatory?.open(saga, sky, moodOf(bookRead(reading, id)));
   render();
-  if (bookRead(reading, id)) enter(3.2);
+  if (bookRead(reading, id) && page !== 'home') enter(3.2);
   else home();
 }
 
-/* Home and sky are two steps of the browser history, so its Back button works too. */
+/* Worlds */
 
-const step = (view: 'home' | 'sky') => {
+const enterSpace = () => {
+  space = {};
+  document.body.classList.add('in-space');
+};
+const leaveSpace = () => {
+  space = undefined;
+  cosmere.hide();
+  document.body.classList.remove('in-space');
+};
+
+/** Rises from the sky until every world can be seen. */
+function explore() {
+  step('cosmere');
+  close();
+  hideHome();
+  enterSpace();
+  const joined = routes(atlas, reading);
+  cosmos.setRoutes(joined);
+  const arrive = () => {
+    cosmere.showAll(joined.length > 0);
+    survey(3.2);
+  };
+  if (observatory) observatory.ascend(saga.world, arrive);
+  else arrive();
+}
+
+/** Travels to a world, or back to where all of them can be seen. */
+function goTo(world?: string) {
+  if (!space || byId('cosmere').hidden || space.world === world) return;
+  space.world = world;
+  if (world) cosmere.showWorld(world, reading);
+  else cosmere.showAll(routes(atlas, reading).length > 0);
+  survey();
+}
+
+/** Falls from space into the sky of a saga. */
+function descend(id: string, page?: 'home') {
+  const { world } = atlas.sagas.find((s) => s.id === id)!;
+  cosmere.hide();
+  const arrive = () => {
+    leaveSpace();
+    openSaga(id, page);
+  };
+  if (observatory) observatory.descend(world, arrive);
+  else arrive();
+}
+
+/* Home, sky and space are steps of the browser history, so its Back button works too. */
+
+const step = (view: 'home' | 'sky' | 'cosmere') => {
   if (history.state?.view === view) return;
   if (history.state?.view) history.pushState({ view }, '');
   else history.replaceState({ view }, '');
@@ -271,14 +353,20 @@ function home() {
   step('home');
   close();
   observatory?.rig.fly({ yaw: 0.5, pitch: 0.12, distance: 440 }, 1.8);
-  showHome(saga, bookRead(reading, saga.id), saved === undefined && !Object.keys(reading).length, (book) => {
-    const change = book !== bookRead(reading, saga.id);
-    reading[saga.id] = book;
-    agreed[saga.id] = Math.max(book, bookRead(agreed, saga.id));
-    saveReading(reading);
-    if (change) observatory?.setMood(moodOf(book));
-    enter(change ? 3.2 : 1.8);
-  });
+  showHome(
+    saga,
+    bookRead(reading, saga.id),
+    saved === undefined && !Object.keys(reading).length,
+    (book) => {
+      const change = book !== bookRead(reading, saga.id);
+      reading[saga.id] = book;
+      agreed[saga.id] = Math.max(book, bookRead(agreed, saga.id));
+      saveReading(reading);
+      if (change) observatory?.setMood(moodOf(book));
+      enter(change ? 3.2 : 1.8);
+    },
+    explore,
+  );
   render();
 }
 
@@ -293,7 +381,10 @@ function enter(duration: number) {
 
 addEventListener('popstate', () => {
   for (const dialog of document.querySelectorAll('dialog')) dialog.close();
-  if (history.state?.view === 'sky' && bookRead(reading, saga.id)) enter(1.8);
+  const view = history.state?.view;
+  if (view === 'cosmere') explore();
+  else if (space) descend(saga.id, view === 'home' ? 'home' : undefined);
+  else if (view === 'sky' && bookRead(reading, saga.id)) enter(1.8);
   else home();
 });
 
@@ -306,8 +397,8 @@ makeSheet(close, settle);
 for (const shut of document.querySelectorAll('dialog .close')) shut.append(closeIcon());
 lightDismiss(byId<HTMLDialogElement>('about'));
 byId('open-about').addEventListener('click', () => byId<HTMLDialogElement>('about').showModal());
-byId('go-home').addEventListener('click', home);
-byId('open-sagas').addEventListener('click', () => openSagas(atlas, saga.id, reading, openSaga));
+byId('go-home').addEventListener('click', () => (space ? descend(saga.id, 'home') : home()));
+byId('open-cosmere').addEventListener('click', explore);
 const searchAll = () => {
   tracing = undefined;
   say('');
@@ -317,6 +408,12 @@ byId('open-search').addEventListener('click', searchAll);
 
 addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]') || isHome()) return;
+  if (space) {
+    if (e.key !== 'Escape' || byId('cosmere').hidden) return;
+    if (space.world) goTo();
+    else descend(saga.id);
+    return;
+  }
   if (e.key === '/') {
     e.preventDefault();
     searchAll();
@@ -335,11 +432,14 @@ canvas.addEventListener('keydown', (e) => {
   const way = turn[e.key];
   if (way) {
     e.preventDefault();
-    observatory?.rig.drag(...way, 1);
-  } else if (e.key === '+' || e.key === '=') observatory?.rig.zoom(0.85);
-  else if (e.key === '-') observatory?.rig.zoom(1.18);
+    observatory?.pilot.drag(...way, 1);
+  } else if (e.key === '+' || e.key === '=') observatory?.pilot.zoom(0.85);
+  else if (e.key === '-') observatory?.pilot.zoom(1.18);
 });
-addEventListener('resize', settle);
+addEventListener('resize', () => {
+  if (space) survey(0.6);
+  else settle();
+});
 
 if (!observatory) say('This browser cannot draw the sky, but the search still lists every character.');
 openSaga(saga.id);

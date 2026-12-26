@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { atlas } from './atlas';
 import { buildGraph, findPath, isDead, knownEntries, linksOf, nameOf, sagaGraph, stageOf } from './graph';
 import { layout } from './layout';
+import { routes } from './routes';
 import { twoSagas } from './two-sagas.fixture';
 import { validate } from './validate';
 
@@ -127,5 +128,27 @@ describe('several sagas', () => {
 
   it('reports a wanderer whose identity is never explained', () => {
     expect(validate({ ...twoSagas, crossings: [] })).toEqual([expect.stringContaining('wanderer')]);
+  });
+});
+
+describe('the worlds', () => {
+  it('reports a saga on a world that does not exist', () => {
+    const broken = { ...twoSagas, worlds: twoSagas.worlds.slice(1) };
+    expect(validate(broken)).toEqual(['first: unknown world "first-world"']);
+  });
+
+  it('gives every world at least one saga, charted or planned', () => {
+    const used = new Set([...atlas.sagas, ...atlas.planned].map((s) => s.world));
+    expect(atlas.worlds.filter((w) => !used.has(w.id))).toEqual([]);
+  });
+
+  it('joins two worlds only when the reader knows who travelled', () => {
+    expect(routes(twoSagas, { first: 1, second: 1 })).toEqual([]);
+    expect(routes(twoSagas, { first: 1, second: 2 })).toEqual([['first-world', 'second-world']]);
+  });
+
+  it('never joins a world to itself', () => {
+    const shared = { ...twoSagas, sagas: twoSagas.sagas.map((s) => ({ ...s, world: 'first-world' })) };
+    expect(routes(shared, { first: 1, second: 2 })).toEqual([]);
   });
 });

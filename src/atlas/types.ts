@@ -57,9 +57,53 @@ export interface Bond {
   stages: { book: number; kind: BondKind; text: string }[];
 }
 
+export interface Moon {
+  color: string;
+  /** Size and distance are measured in radii of the planet. */
+  size: number;
+  distance: number;
+  /** Radians per second. */
+  speed: number;
+}
+
+/** How a planet is painted. Colours are sRGB hex. */
+export interface WorldLook {
+  sea: string;
+  land: string;
+  high: string;
+  ice: string;
+  cloud: string;
+  /** Air lit by the sun around the edge. */
+  glow: string;
+  /** 0 to 1: height of the sea. */
+  water: number;
+  /** 0 to 1: how much of the sky is covered. */
+  clouds: number;
+  /** Size of the lands: a bigger number makes smaller shapes. */
+  detail: number;
+  /** All the land gathers on one side. */
+  continent?: boolean;
+  /** 0 to 1: volcanoes that glow in the dark. */
+  embers?: number;
+  moons?: Moon[];
+}
+
+/** A planet. Many sagas can happen on the same one. */
+export interface World {
+  id: string;
+  name: string;
+  /** What the back cover would tell: it must not spoil any book. */
+  premise: string;
+  /** Right, up, towards the viewer on a wide screen. */
+  place: [number, number, number];
+  radius: number;
+  look: WorldLook;
+}
+
 export interface Saga {
   id: string;
   title: string;
+  /** Id of the world where it happens. */
   world: string;
   author: string;
   books: Book[];
@@ -70,7 +114,7 @@ export interface Saga {
   skyline?: 'spires';
 }
 
-/** A saga that is announced in the picker but has no data yet. */
+/** A saga that is announced on its world but has no data yet. */
 export interface PlannedSaga {
   id: string;
   title: string;
@@ -88,6 +132,7 @@ export interface Crossing {
 }
 
 export interface Atlas {
+  worlds: World[];
   sagas: Saga[];
   planned: PlannedSaga[];
   crossings: Crossing[];
