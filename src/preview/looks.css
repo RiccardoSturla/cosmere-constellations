@@ -1,0 +1,328 @@
+#preview {
+  position: fixed;
+  z-index: 9;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  font: 500 14px / 1 system-ui;
+}
+#preview a {
+  padding: 10px 12px;
+  color: #222;
+  text-decoration: none;
+}
+#preview a[aria-current] {
+  background: #222;
+  color: #fff;
+}
+@media (max-width: 1100px) {
+  #preview {
+    top: 0;
+    bottom: auto;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  #preview a {
+    padding: 6px 7px;
+  }
+}
+
+/* 1. Red sun: needle letters as tall as the spires, one colour family, no boxes on the home page. */
+[data-look="spires"] {
+  --ink: #fff0ea;
+  --ink-soft: #e0b9b2;
+  --plate: #1d090f;
+  --plate-high: #35121a;
+  --edge: #6b2a30;
+  --ember: #ff7a57;
+  --ember-ink: #24060a;
+  --display: "Imbue Variable", "Imbue", serif;
+  --text: "Alegreya Sans", sans-serif;
+}
+[data-look="spires"] #home {
+  align-content: stretch;
+  grid-template-rows: auto 1fr auto auto auto;
+  gap: 0;
+  padding: max(1rem, 3vh) max(1.5rem, 5vw) 5rem;
+}
+[data-look="spires"] #home h1 {
+  margin-left: -0.03em;
+  font-size: min(33vw, 46vh);
+  font-weight: 300;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+[data-look="spires"] #home .lead {
+  align-self: end;
+  margin: 0 0 1.25rem;
+  max-width: 25rem;
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+[data-look="spires"] #home h2 {
+  margin: 0;
+  font: 700 1.125rem / 1.35 var(--text);
+}
+[data-look="spires"] .choices {
+  gap: 0 2.25rem;
+  margin-top: 0.25rem;
+}
+[data-look="spires"] .choice {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 2.5rem / 1.2 var(--display);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.18em;
+}
+[data-look="spires"] .choice[aria-pressed="true"],
+[data-look="spires"] .choice:hover {
+  background: none;
+  color: var(--ember);
+}
+[data-look="spires"] #home .note {
+  margin-top: 0.75rem;
+  max-width: none;
+}
+[data-look="spires"] .brand {
+  font-size: 2.5rem;
+  font-weight: 400;
+}
+[data-look="spires"] #panel h2 {
+  font-size: 3.5rem;
+  font-weight: 350;
+  line-height: 0.95;
+}
+[data-look="spires"] dialog h2 {
+  font-size: 2.75rem;
+  font-weight: 380;
+}
+[data-look="spires"] .name {
+  font-weight: 500;
+}
+[data-look="spires"] .name.major {
+  font: 480 1.75rem / 22px var(--display);
+}
+[data-look="spires"] .region {
+  font: 500 1rem / 26px var(--text);
+}
+[data-look="spires"] :is(#panel, dialog, #legend, .tool, .actions button) {
+  border-radius: 3px;
+}
+
+/* 2. Mist and steel: one light humanist face, cold fog, a thread of steel to choose from. */
+[data-look="steel"] {
+  --ink: #f0f5f8;
+  --ink-soft: #bccbd5;
+  --plate: #121b25;
+  --plate-high: #22303d;
+  --edge: #45596a;
+  --ember: #8fd0ff;
+  --ember-ink: #07131d;
+  --display: "Ysabeau Variable", sans-serif;
+  --text: "Ysabeau Variable", sans-serif;
+}
+[data-look="steel"] body {
+  font-size: 1.125rem;
+  font-weight: 460;
+}
+[data-look="steel"] #home {
+  justify-items: center;
+  align-content: start;
+  gap: 1.25rem;
+  padding-top: max(3.5rem, 15vh);
+  text-align: center;
+}
+[data-look="steel"] #home h1 {
+  font-size: clamp(3.75rem, 11vw, 9rem);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+}
+[data-look="steel"] #home .lead {
+  max-width: 34rem;
+  font-size: 1.375rem;
+  text-wrap: balance;
+}
+[data-look="steel"] #home h2 {
+  max-width: none;
+  font: 620 1.125rem / 1.35 var(--text);
+}
+[data-look="steel"] .choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0;
+  width: min(100%, 44rem);
+}
+[data-look="steel"] .choice {
+  position: relative;
+  padding: 2.25rem 0.5rem 0.5rem;
+  background: none;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 560;
+  line-height: 1.2;
+}
+[data-look="steel"] .choice::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+[data-look="steel"] .choice + .choice::after {
+  content: "";
+  position: absolute;
+  top: calc(0.75rem + 6px);
+  right: calc(50% + 14px);
+  left: calc(-50% + 14px);
+  height: 2px;
+  background: var(--ember);
+}
+[data-look="steel"] .choice:hover {
+  background: none;
+  color: var(--ember);
+}
+[data-look="steel"] .choice[aria-pressed="true"] {
+  color: var(--ember);
+}
+[data-look="steel"] .choice[aria-pressed="true"]::before {
+  background: var(--ember);
+}
+[data-look="steel"] .brand {
+  font-size: 1.875rem;
+  font-weight: 300;
+}
+[data-look="steel"] #panel h2 {
+  font-size: 2.5rem;
+  font-weight: 280;
+}
+[data-look="steel"] dialog h2 {
+  font-size: 2rem;
+  font-weight: 320;
+}
+[data-look="steel"] .name {
+  font-size: 1rem;
+  font-weight: 540;
+}
+[data-look="steel"] .name.major {
+  font-size: 1.375rem;
+  font-weight: 640;
+}
+[data-look="steel"] .region {
+  font-size: 1.5rem;
+  font-weight: 300;
+}
+@media (max-width: 759px) {
+  [data-look="steel"] .choice {
+    font-size: 1.0625rem;
+  }
+}
+
+/* 3. Star chart: an engraved celestial map, brass circles on verdigris, old-style letters. */
+[data-look="chart"] {
+  --ink: #f6efd9;
+  --ink-soft: #cbd3bd;
+  --plate: #0a2526;
+  --plate-high: #15393a;
+  --edge: #8a7440;
+  --ember: #efc169;
+  --ember-ink: #14200f;
+  --display: "Goudy Bookletter 1911", serif;
+  --text: "Alegreya Variable", serif;
+}
+[data-look="chart"] #home {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-content: end;
+  align-items: end;
+  gap: 0.75rem 4rem;
+  padding: 3rem max(1.75rem, 5vw) 6rem;
+}
+[data-look="chart"] #home > * {
+  grid-column: 2;
+}
+[data-look="chart"] #home h1 {
+  grid-row: 1 / span 4;
+  grid-column: 1;
+  font-size: clamp(3.5rem, 11.5vw, 11rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+[data-look="chart"] #home .lead {
+  font-size: 1.375rem;
+  font-style: italic;
+}
+[data-look="chart"] #home h2 {
+  font: 650 1.125rem / 1.35 var(--text);
+}
+[data-look="chart"] .choices {
+  display: grid;
+  gap: 0;
+  width: 100%;
+}
+[data-look="chart"] .choice {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--ember);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 1.5rem / 1.2 var(--display);
+  text-align: left;
+}
+[data-look="chart"] .choice:last-child {
+  border-bottom: 1px solid var(--ember);
+}
+[data-look="chart"] .choice[aria-pressed="true"],
+[data-look="chart"] .choice:hover {
+  background: none;
+  color: var(--ember);
+}
+[data-look="chart"] .brand {
+  font-size: 1.875rem;
+  font-weight: 400;
+}
+[data-look="chart"] :is(#panel h2, dialog h2) {
+  font-weight: 400;
+}
+[data-look="chart"] #panel h2 {
+  font-size: 2.375rem;
+}
+[data-look="chart"] .name {
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 500;
+}
+[data-look="chart"] .name.major {
+  font: 400 1.5rem / 22px var(--display);
+}
+[data-look="chart"] .region {
+  font: 400 1.375rem / 26px var(--display);
+}
+[data-look="chart"] :is(#panel, dialog, #legend, .tool) {
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+}
+[data-look="chart"] .actions button {
+  border-radius: 2px;
+}
+@media (max-width: 759px) {
+  [data-look="chart"] #home {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+  [data-look="chart"] #home > *,
+  [data-look="chart"] #home h1 {
+    grid-row: auto;
+    grid-column: 1;
+  }
+}

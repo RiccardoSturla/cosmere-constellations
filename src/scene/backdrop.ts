@@ -21,6 +21,10 @@ export class Backdrop {
     ash: { value: 0 },
     /** 1 when a skyline hides the ground. */
     ground: { value: 0 },
+    /** 0 to 1: mist lying in the streets. */
+    veil: { value: 0 },
+    /** 0 to 1: circles of a star chart drawn on the sky. */
+    graticule: { value: 0 },
   };
   private skyline: THREE.Mesh | undefined;
 
@@ -42,6 +46,11 @@ export class Backdrop {
       this.skyline = this.spires();
       this.far.add(this.skyline);
     }
+  }
+
+  setStyle(veil: number, graticule: number) {
+    this.mood.veil.value = veil;
+    this.mood.graticule.value = graticule;
   }
 
   setMood(mood: SkyMood, instant = false) {
@@ -69,7 +78,8 @@ export class Backdrop {
         }`,
       fragmentShader: /* glsl */ `
         varying vec3 direction;
-        uniform float time, mistAmount, ground;
+        uniform float time, mistAmount, ground, veil, graticule;
+        float circle(float value) { return smoothstep(1.4, 0.4, abs(fract(value - 0.5) - 0.5) / fwidth(value)); }
         uniform sampler2D noise;
         uniform vec3 zenith, haze, horizon, mist, sun;
         void main() {
@@ -79,18 +89,28 @@ export class Backdrop {
           // One layer of cloud bends the next, so the mists curl instead of sliding.
           float slow = texture2D(noise, uv + vec2(time * 0.0022, 0.0)).r;
           float fast = texture2D(noise, uv * 2.0 + vec2(-time * 0.004, slow * 0.4 + time * 0.001)).r;
-          float veil = smoothstep(0.36, 0.95, slow * 0.6 + fast * 0.55);
+          float cloud = smoothstep(0.36, 0.95, slow * 0.6 + fast * 0.55);
 
           vec3 color = mix(horizon, haze, smoothstep(-0.34, 0.02, height));
           color = mix(color, zenith, smoothstep(-0.04, 0.62, height));
-          color = mix(color, mist, veil * mistAmount * 0.55 * smoothstep(0.8, -0.35, height));
+          color = mix(color, mist, cloud * mistAmount * 0.55 * smoothstep(0.8, -0.35, height));
 
           vec3 toSun = normalize(vec3(0.05, -0.2, -1.0));
           float facing = dot(d, toSun);
           float disc = smoothstep(0.99555, 0.99585, facing);
           color += sun * pow(max(facing, 0.0), 18.0) * 0.24;
-          color = mix(color, sun, disc * (0.9 - veil * 0.45));
-          color = mix(color, zenith * 0.42, ground * smoothstep(-0.5, -0.56, height));
+          color = mix(color, sun, disc * (0.9 - cloud * 0.45));
+          if (graticule > 0.0) {
+            // A chart turned towards a pole above the city, as on a celestial globe.
+            vec3 pole = normalize(vec3(0.25, 0.75, -0.62));
+            vec3 side = normalize(cross(pole, vec3(0.0, 0.0, 1.0)));
+            float from = acos(clamp(dot(d, pole), -1.0, 1.0));
+            float turn = atan(dot(d, cross(side, pole)), dot(d, side));
+            float rings = circle(from / 0.2617994);
+            float rays = circle(turn / 0.5235988) * smoothstep(0.26, 0.27, from) * step(0.02, 3.13 - abs(turn));
+            color += sun * max(rings, rays) * graticule * smoothstep(-0.4, 0.1, height);
+          }
+          color = mix(color, mix(zenith * 0.42, mix(haze, mist, 0.2), veil), ground * smoothstep(-0.5, -0.56, height));
           // A little dither hides the bands of a dark gradient.
           color += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
           gl_FragColor = vec4(color, 1.0);
@@ -167,21 +187,13 @@ export class Backdrop {
       pen.fillStyle = `rgb(${Math.round(distance * 255)},0,0)`;
       pen.fillRect(0, base, width, height);
       for (let x = 0; x < width; x += step * (0.45 + next())) {
-        const half = step * (0.16 + next() * 0.3);
-        const top = tall * (0.25 + next() ** 2 * 0.75);
-        if (next() > 0.45) spire(x, base + 2, top * 1.5, half);
-        else {
-          pen.fillRect(x - half, base - top * 0.5, half * 2, top);
-          pen.beginPath();
-          pen.moveTo(x - half * 1.15, base - top * 0.5 + 2);
-          pen.lineTo(x, base - top * 0.86);
-          pen.lineTo(x + half * 1.15, base - top * 0.5 + 2);
-          pen.fill();
-        }
+        // Few tall towers among many low ones, all slender.
+        const top = tall * (0.3 + next() ** 3 * 1.3);
+        spire(x, base + 2, top, Math.min(step * 0.34, 3 + top * 0.075));
       }
     };
-    row(1, 330, 92, 30);
-    row(0.55, 372, 104, 44);
+    row(1, 334, 120, 17);
+    row(0.55, 376, 128, 24);
     pen.fillStyle = 'rgb(40,0,0)';
     const palace = [
       [-104, 118, 13],
@@ -196,7 +208,7 @@ export class Backdrop {
       [122, 98, 11],
     ] as const;
     for (const [x, tall, half] of palace) spire(width / 2 + x, 424, tall, half);
-    row(0, 432, 74, 58);
+    row(0, 436, 84, 34);
 
     const map = new THREE.CanvasTexture(canvas);
     map.wrapS = THREE.RepeatWrapping;
@@ -218,12 +230,16 @@ export class Backdrop {
         fragmentShader: /* glsl */ `
           varying vec2 at;
           uniform sampler2D map;
-          uniform vec3 zenith, haze, horizon;
+          uniform vec3 zenith, haze, horizon, mist;
+          uniform float veil;
           void main() {
             vec4 texel = texture2D(map, at);
             vec3 near = zenith * 0.42;
             vec3 distant = mix(haze, horizon, 0.25) * 0.62;
-            gl_FragColor = vec4(mix(near, distant, texel.r), texel.a);
+            vec3 color = mix(near, distant, texel.r);
+            float low = 1.0 - smoothstep(0.14, 0.44, at.y);
+            color = mix(color, mix(haze, mist, 0.2), veil * low);
+            gl_FragColor = vec4(color, texel.a);
           }`,
       }),
     );

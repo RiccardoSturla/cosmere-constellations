@@ -80,6 +80,10 @@ export class Observatory {
     this.scene.add(this.bonds.object, this.stars.object);
   }
 
+  setStyle(veil: number, graticule: number) {
+    this.backdrop.setStyle(veil, graticule);
+  }
+
   setMood(mood: SkyMood) {
     this.backdrop.setMood(mood);
   }

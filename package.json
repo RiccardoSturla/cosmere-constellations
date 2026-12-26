@@ -23,6 +23,11 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@fontsource-variable/alegreya": "^6.0.0",
+    "@fontsource-variable/imbue": "^6.0.0",
+    "@fontsource-variable/ysabeau": "^6.0.0",
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/goudy-bookletter-1911": "^6.0.0",
     "@types/three": "^0.188.0",
     "playwright-core": "^1.66.1",
     "typescript": "^5.9.3",

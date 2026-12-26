@@ -33,6 +33,7 @@ import { look } from './view';
 const atlas =
   import.meta.env.MODE === 'crossings' ? (await import('./atlas/two-sagas.fixture')).twoSagas : published;
 
+const preview = import.meta.env.DEV ? (await import('./preview/looks')).startPreview() : undefined;
 const whole = buildGraph(atlas);
 const saved = loadReading(atlas);
 const reading = saved ?? {};
@@ -59,6 +60,8 @@ try {
 } catch {
   document.body.classList.add('no-sky');
 }
+
+if (preview) observatory?.setStyle(preview.veil, preview.graticule);
 
 const knownStars = () => sky.stars.filter((s) => isKnown(s, reading));
 
@@ -197,7 +200,8 @@ byId('search').addEventListener('close', () => {
 
 /* Books */
 
-const moodOf = (book: number) => saga.books[Math.max(1, book) - 1]!.mood;
+const moodOf = (book: number) =>
+  preview?.moods?.[Math.max(1, book) - 1] ?? saga.books[Math.max(1, book) - 1]!.mood;
 
 function confirmBook(title: string): Promise<boolean> {
   const dialog = byId<HTMLDialogElement>('confirm');
