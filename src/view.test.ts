@@ -13,6 +13,11 @@ describe('look', () => {
     expect([...stars.values()].every((s) => s.lit)).toBe(true);
   });
 
+  it('dims everything under a page', () => {
+    const { stars } = look(graph, reading, { asleep: true });
+    expect([...stars.values()].some((s) => s.lit)).toBe(false);
+  });
+
   it('lights a chosen star and its neighbours only', () => {
     const { stars, links } = look(graph, reading, { focus: star('mare') });
     const lit = [...stars].filter(([, v]) => v.lit).map(([s]) => s.name);

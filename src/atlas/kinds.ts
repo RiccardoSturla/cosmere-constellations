@@ -14,7 +14,7 @@ export const KINDS: Record<
   mentor: { name: 'Mentor', color: '#62dcbc', pattern: 3, swatch: { d: 'M1 5H23', dash: '5 4' } },
   conflict: {
     name: 'Conflict',
-    color: '#ff7448',
+    color: '#ffb491',
     pattern: 4,
     swatch: { d: 'M1 8L5 2L9 8L13 2L17 8L21 2L23 5' },
   },
