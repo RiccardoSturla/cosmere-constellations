@@ -1,13 +1,13 @@
 :root {
-  --ink: #fbeee6;
-  --ink-soft: #dcc0b8;
-  --plate: #25121f;
-  --plate-high: #351a2b;
-  --edge: #6b3f4c;
-  --ember: #ff9566;
-  --ember-ink: #2a0d14;
-  --display: "Grenze Gotisch Variable", "Grenze", serif;
-  --text: "Grenze", Georgia, serif;
+  --ink: #fff0ea;
+  --ink-soft: #e0b9b2;
+  --plate: #1d090f;
+  --plate-high: #35121a;
+  --edge: #6b2a30;
+  --ember: #ff7a57;
+  --ember-ink: #24060a;
+  --display: "Goudy Bookletter 1911", Georgia, serif;
+  --text: "Alegreya Variable", Georgia, serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: dark;
@@ -30,7 +30,7 @@ body {
 }
 
 body {
-  background: #181130;
+  background: #13070d;
   color: var(--ink);
   font: 400 1.0625rem / 1.45 var(--text);
   -webkit-tap-highlight-color: transparent;
@@ -56,7 +56,7 @@ p {
 h1,
 h2 {
   font-family: var(--display);
-  font-weight: 520;
+  font-weight: 400;
   line-height: 1.05;
   text-wrap: balance;
 }
@@ -121,17 +121,15 @@ a {
 }
 
 .name {
-  font-size: 0.9375rem;
-  line-height: 20px;
+  font: italic 500 1rem / 20px var(--text);
 }
 
 .name.major {
-  font-size: 1.1875rem;
-  font-weight: 600;
+  font: 400 1.5rem / 22px var(--display);
 }
 
 .region {
-  font: 420 1.375rem / 26px var(--display);
+  font: 400 1.375rem / 26px var(--display);
 }
 
 #names .region.shown {
@@ -173,7 +171,7 @@ a {
 }
 
 .brand {
-  font: 560 1.75rem / 1 var(--display);
+  font: 400 1.875rem / 1 var(--display);
 }
 
 #saga-title {
@@ -195,7 +193,8 @@ a {
   min-width: 44px;
   height: 44px;
   padding: 0 0.75rem;
-  border-radius: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
   background: var(--plate);
   transition:
     background-color 150ms ease,
@@ -208,7 +207,6 @@ a {
 
 .tool:active,
 .actions button:active,
-.choice:active,
 .book:active svg {
   transform: scale(0.97);
 }
@@ -233,7 +231,7 @@ svg {
   width: 44px;
   height: 44px;
   margin: -0.5rem -0.625rem 0 0;
-  border-radius: 12px;
+  border-radius: 2px;
 }
 
 #foot {
@@ -325,7 +323,7 @@ svg {
   width: max-content;
   max-width: calc(100% - 2rem);
   padding: 0.5rem 1rem;
-  border-radius: 12px;
+  border-radius: 2px;
   background: var(--ink);
   color: var(--ember-ink);
   font-weight: 600;
@@ -355,7 +353,8 @@ svg {
   display: grid;
   gap: 0.125rem;
   padding: 0.5rem;
-  border-radius: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
   background: var(--plate);
 }
 
@@ -365,7 +364,7 @@ svg {
   gap: 0.75rem;
   min-height: 40px;
   padding: 0 0.75rem 0 0.5rem;
-  border-radius: 9px;
+  border-radius: 2px;
   text-align: left;
 }
 
@@ -411,7 +410,8 @@ svg {
   overscroll-behavior: contain;
   scrollbar-color: var(--edge) transparent;
   scrollbar-width: thin;
-  border-radius: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
   background: var(--plate);
   height: fit-content;
   max-height: calc(100dvh - 11.5rem);
@@ -440,7 +440,7 @@ svg {
 }
 
 #panel h2 {
-  font-size: 2rem;
+  font-size: 2.375rem;
 }
 
 .role {
@@ -507,7 +507,7 @@ details p {
 .actions button {
   min-height: 44px;
   padding: 0 1rem;
-  border-radius: 12px;
+  border-radius: 2px;
   background: var(--plate-high);
   transition:
     background-color 150ms ease,
@@ -532,7 +532,7 @@ details p {
   width: calc(100% + 1rem);
   margin: 0 -0.5rem;
   padding: 0.5rem;
-  border-radius: 10px;
+  border-radius: 2px;
   text-align: left;
 }
 
@@ -569,8 +569,8 @@ dialog {
   padding: 1.25rem;
   overflow: hidden auto;
   scrollbar-color: var(--edge) transparent;
-  border: 0;
-  border-radius: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
   background: var(--plate);
   color: var(--ink);
 }
@@ -611,8 +611,8 @@ dialog > p,
   margin: 0.75rem 0 0.5rem;
   padding: 0 1rem;
   border: 1px solid var(--edge);
-  border-radius: 12px;
-  background: #180a15;
+  border-radius: 2px;
+  background: #14060b;
   caret-color: var(--ember);
 }
 
@@ -641,7 +641,7 @@ dialog > p,
   align-items: center;
   width: 100%;
   padding: 0.5rem;
-  border-radius: 10px;
+  border-radius: 2px;
   text-align: left;
 }
 
@@ -665,7 +665,7 @@ dialog > p,
   width: calc(100% + 1rem);
   margin: 0.5rem -0.5rem 0;
   padding: 0.75rem 0.5rem;
-  border-radius: 10px;
+  border-radius: 2px;
   text-align: left;
 }
 
@@ -674,7 +674,7 @@ dialog > p,
 }
 
 .saga .who {
-  font: 500 1.375rem / 1.15 var(--display);
+  font: 400 1.5rem / 1.15 var(--display);
 }
 
 .planned {
@@ -700,10 +700,12 @@ dialog > p,
   position: fixed;
   inset: 0;
   display: grid;
-  align-content: center;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-content: end;
+  align-items: end;
   justify-items: start;
-  gap: 1rem;
-  padding: 1.5rem max(1.5rem, 9vw);
+  gap: 0.75rem 4rem;
+  padding: 3rem max(1.5rem, 5vw) 5.5rem;
   overflow: hidden auto;
   text-shadow: 0 1px 10px rgb(20 6 16 / 0.7);
   transition:
@@ -717,32 +719,34 @@ dialog > p,
   pointer-events: none;
 }
 
-#home h1 {
-  font-size: clamp(3.5rem, 13vw, 6rem);
-  font-weight: 480;
-  letter-spacing: -0.01em;
+#home > * {
+  grid-column: 2;
 }
 
-#home .lead {
+#home h1 {
+  grid-row: 1 / span 5;
+  grid-column: 1;
+  font-size: clamp(3.5rem, 11.5vw, 11rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.lead {
   max-width: 27rem;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
+  font-style: italic;
+  line-height: 1.35;
 }
 
 #home h2 {
   margin-top: 1rem;
   max-width: 24rem;
-  font: 600 1.125rem / 1.3 var(--text);
+  font: 650 1.125rem / 1.35 var(--text);
 }
 
 .choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.choice[aria-pressed="false"] {
-  background: var(--plate);
-  color: var(--ink);
+  display: grid;
+  width: 100%;
 }
 
 .enter {
@@ -759,15 +763,36 @@ dialog > p,
 }
 
 .choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   min-height: 48px;
-  padding: 0.5rem 1.25rem;
-  border-radius: 12px;
-  background: var(--ink);
-  color: var(--ember-ink);
-  font-weight: 600;
-  transition:
-    background-color 150ms ease,
-    transform 140ms var(--ease-out);
+  padding: 0.75rem 0;
+  border-top: 1px solid rgb(255 240 234 / 0.45);
+  color: var(--ink);
+  font: 400 1.5rem / 1.2 var(--display);
+  text-align: left;
+  text-shadow: inherit;
+  transition: border-color 150ms ease;
+}
+
+.choice:last-child {
+  border-bottom: 1px solid rgb(255 240 234 / 0.45);
+}
+
+.choice:active {
+  border-color: var(--ink);
+}
+
+/* A small star marks the current answer. */
+.choice[aria-pressed="true"]::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
 }
 
 #home .note {
@@ -794,12 +819,17 @@ dialog > p,
   }
 
   .actions button:hover {
-    background: #48263a;
+    background: #4c1b25;
   }
 
-  .actions .primary:hover,
+  .actions .primary:hover {
+    background: #ff9c80;
+  }
+
   .choice:hover {
-    background: #ffb08c;
+    border-color: var(--ink);
+    text-decoration: underline 1px;
+    text-underline-offset: 0.2em;
   }
 
   .book:hover {
@@ -812,6 +842,18 @@ dialog > p,
 }
 
 @media (max-width: 759px) {
+  #home {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding-bottom: 3rem;
+  }
+
+  #home > *,
+  #home h1 {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
   .tool {
     padding: 0;
   }
@@ -876,7 +918,7 @@ dialog > p,
   }
 
   #panel h2 {
-    font-size: 1.75rem;
+    font-size: 2rem;
   }
 
   .story {

@@ -1,6 +1,6 @@
-import '@fontsource/grenze/400.css';
-import '@fontsource/grenze/600.css';
-import '@fontsource-variable/grenze-gotisch/wght.css';
+import '@fontsource/goudy-bookletter-1911/400.css';
+import '@fontsource-variable/alegreya/wght.css';
+import '@fontsource-variable/alegreya/wght-italic.css';
 import './styles.css';
 import { atlas as published } from './atlas/atlas';
 import {
@@ -33,7 +33,6 @@ import { look } from './view';
 const atlas =
   import.meta.env.MODE === 'crossings' ? (await import('./atlas/two-sagas.fixture')).twoSagas : published;
 
-const preview = import.meta.env.DEV ? (await import('./preview/looks')).startPreview() : undefined;
 const whole = buildGraph(atlas);
 const saved = loadReading(atlas);
 const reading = saved ?? {};
@@ -61,8 +60,6 @@ try {
   document.body.classList.add('no-sky');
 }
 
-if (preview) observatory?.setStyle(preview.veil, preview.graticule);
-
 const knownStars = () => sky.stars.filter((s) => isKnown(s, reading));
 
 let hush = 0;
@@ -75,7 +72,7 @@ function say(text: string, seconds = 0) {
 }
 
 function render(event?: 'reveal' | 'trace') {
-  observatory?.show(look(sky, reading, { focus, path, muted }), event);
+  observatory?.show(look(sky, reading, { focus, path, muted, asleep: isHome() }), event);
 }
 
 /** Tells the sky which part of the screen is free. */
@@ -200,8 +197,7 @@ byId('search').addEventListener('close', () => {
 
 /* Books */
 
-const moodOf = (book: number) =>
-  preview?.moods?.[Math.max(1, book) - 1] ?? saga.books[Math.max(1, book) - 1]!.mood;
+const moodOf = (book: number) => saga.books[Math.max(1, book) - 1]!.mood;
 
 function confirmBook(title: string): Promise<boolean> {
   const dialog = byId<HTMLDialogElement>('confirm');
@@ -283,6 +279,7 @@ function home() {
     if (change) observatory?.setMood(moodOf(book));
     enter(change ? 3.2 : 1.8);
   });
+  render();
 }
 
 function enter(duration: number) {

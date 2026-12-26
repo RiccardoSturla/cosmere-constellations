@@ -16,6 +16,8 @@ export interface Attention {
   path?: Step[] | undefined;
   /** Kinds of bond switched off in the legend. */
   muted?: ReadonlySet<BondKind>;
+  /** Dims everything, when a page lies over the sky. */
+  asleep?: boolean;
 }
 
 export interface StarView {
@@ -42,7 +44,7 @@ export interface View {
 }
 
 /** Decides what is drawn and what stands out, without knowing anything about WebGL. */
-export function look(graph: Graph, reading: Reading, { focus, path, muted }: Attention): View {
+export function look(graph: Graph, reading: Reading, { focus, path, muted, asleep }: Attention): View {
   const lit = new Set<Star>();
   const active = new Set<Link>();
   const stages = new Map<Link, Stage>();
@@ -64,7 +66,7 @@ export function look(graph: Graph, reading: Reading, { focus, path, muted }: Att
       active.add(link);
     }
   }
-  const calm = !lit.size;
+  const calm = !lit.size && !asleep;
   return {
     stars: new Map(
       graph.stars.map((s) => [

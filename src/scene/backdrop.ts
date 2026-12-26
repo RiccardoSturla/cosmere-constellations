@@ -2,7 +2,8 @@ import gsap from 'gsap';
 import * as THREE from 'three';
 import { random } from '../atlas/layout';
 import type { Saga, SkyMood } from '../atlas/types';
-import { attribute, glow, reducedMotion, shared } from './shared';
+import { CHART, cloudTexture, makeDust, POLE, turned } from './heavens';
+import { attribute, reducedMotion, shared } from './shared';
 
 const COLORS = ['zenith', 'haze', 'horizon', 'mist', 'sun'] as const;
 
@@ -21,15 +22,12 @@ export class Backdrop {
     ash: { value: 0 },
     /** 1 when a skyline hides the ground. */
     ground: { value: 0 },
-    /** 0 to 1: mist lying in the streets. */
-    veil: { value: 0 },
-    /** 0 to 1: circles of a star chart drawn on the sky. */
-    graticule: { value: 0 },
   };
   private skyline: THREE.Mesh | undefined;
+  private readonly dust = makeDust();
 
   constructor(camera: THREE.Camera) {
-    this.far.add(this.dome(), this.dust());
+    this.far.add(this.dome(), this.dust);
     this.ash = this.fallingAsh(camera);
   }
 
@@ -48,9 +46,9 @@ export class Backdrop {
     }
   }
 
-  setStyle(veil: number, graticule: number) {
-    this.mood.veil.value = veil;
-    this.mood.graticule.value = graticule;
+  /** The heavens turn around their pole, with the circles drawn on them. */
+  update() {
+    this.dust.quaternion.setFromAxisAngle(POLE, turned());
   }
 
   setMood(mood: SkyMood, instant = false) {
@@ -69,7 +67,7 @@ export class Backdrop {
       side: THREE.BackSide,
       depthTest: false,
       depthWrite: false,
-      uniforms: { time: shared.time, noise: { value: cloudTexture() }, ...this.mood },
+      uniforms: { time: shared.time, turn: shared.turn, noise: { value: cloudTexture() }, ...this.mood },
       vertexShader: /* glsl */ `
         varying vec3 direction;
         void main() {
@@ -78,8 +76,8 @@ export class Backdrop {
         }`,
       fragmentShader: /* glsl */ `
         varying vec3 direction;
-        uniform float time, mistAmount, ground, veil, graticule;
-        float circle(float value) { return smoothstep(1.4, 0.4, abs(fract(value - 0.5) - 0.5) / fwidth(value)); }
+        uniform float mistAmount, ground, time;
+        ${CHART}
         uniform sampler2D noise;
         uniform vec3 zenith, haze, horizon, mist, sun;
         void main() {
@@ -100,17 +98,8 @@ export class Backdrop {
           float disc = smoothstep(0.99555, 0.99585, facing);
           color += sun * pow(max(facing, 0.0), 18.0) * 0.24;
           color = mix(color, sun, disc * (0.9 - cloud * 0.45));
-          if (graticule > 0.0) {
-            // A chart turned towards a pole above the city, as on a celestial globe.
-            vec3 pole = normalize(vec3(0.25, 0.75, -0.62));
-            vec3 side = normalize(cross(pole, vec3(0.0, 0.0, 1.0)));
-            float from = acos(clamp(dot(d, pole), -1.0, 1.0));
-            float turn = atan(dot(d, cross(side, pole)), dot(d, side));
-            float rings = circle(from / 0.2617994);
-            float rays = circle(turn / 0.5235988) * smoothstep(0.26, 0.27, from) * step(0.02, 3.13 - abs(turn));
-            color += sun * max(rings, rays) * graticule * smoothstep(-0.4, 0.1, height);
-          }
-          color = mix(color, mix(zenith * 0.42, mix(haze, mist, 0.2), veil), ground * smoothstep(-0.5, -0.56, height));
+          color += sun * chart(d) * 0.2 * smoothstep(-0.4, 0.1, height);
+          color = mix(color, mix(zenith * 0.42, mix(haze, mist, 0.2), 0.55), ground * smoothstep(-0.5, -0.56, height));
           // A little dither hides the bands of a dark gradient.
           color += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
           gl_FragColor = vec4(color, 1.0);
@@ -119,48 +108,6 @@ export class Backdrop {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 32), material);
     mesh.renderOrder = -10;
     return mesh;
-  }
-
-  /** Faint background stars. They never look like characters: no colour, no rays. */
-  private dust() {
-    const next = random(11);
-    const position: number[] = [];
-    const shape: number[] = [];
-    for (let i = 0; i < 1600; i++) {
-      const angle = next() * Math.PI * 2;
-      const y = next() * 1.1 - 0.1;
-      const ring = Math.sqrt(Math.max(0, 1 - y * y));
-      position.push(Math.cos(angle) * ring * 280, y * 280, Math.sin(angle) * ring * 280);
-      shape.push(next() ** 5 * 2.2 + 0.7, next() * Math.PI * 2);
-    }
-    const geometry = new THREE.BufferGeometry();
-    attribute(geometry, 'position', position, 3);
-    attribute(geometry, 'shape', shape, 2);
-    const points = new THREE.Points(
-      geometry,
-      new THREE.ShaderMaterial({
-        ...glow,
-        uniforms: { time: shared.time, scale: shared.scale },
-        vertexShader: /* glsl */ `
-          attribute vec2 shape;
-          uniform float time, scale;
-          varying float light;
-          void main() {
-            light = (0.3 + 0.22 * sin(time * 0.9 + shape.y * 9.0)) * smoothstep(-0.05, 0.4, position.y / 280.0);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            gl_PointSize = shape.x * scale * 1.6;
-          }`,
-        fragmentShader: /* glsl */ `
-          varying float light;
-          void main() {
-            float d = length(gl_PointCoord - 0.5) * 2.0;
-            gl_FragColor = vec4(vec3(1.0, 0.93, 0.9) * light * smoothstep(1.0, 0.1, d), 1.0);
-          }`,
-      }),
-    );
-    points.renderOrder = -9;
-    points.frustumCulled = false;
-    return points;
   }
 
   /** A city of spires all around, with the palace of a thousand spires in front of the sun. */
@@ -231,14 +178,13 @@ export class Backdrop {
           varying vec2 at;
           uniform sampler2D map;
           uniform vec3 zenith, haze, horizon, mist;
-          uniform float veil;
           void main() {
             vec4 texel = texture2D(map, at);
             vec3 near = zenith * 0.42;
             vec3 distant = mix(haze, horizon, 0.25) * 0.62;
             vec3 color = mix(near, distant, texel.r);
             float low = 1.0 - smoothstep(0.14, 0.44, at.y);
-            color = mix(color, mix(haze, mist, 0.2), veil * low);
+            color = mix(color, mix(haze, mist, 0.2), 0.55 * low);
             gl_FragColor = vec4(color, texel.a);
           }`,
       }),
@@ -300,38 +246,4 @@ export class Backdrop {
     points.frustumCulled = false;
     return points;
   }
-}
-
-/** Repeating cloud noise, made on the spot so there is no image to download. */
-function cloudTexture() {
-  const size = 256;
-  const next = random(5);
-  const sum = new Float32Array(size * size);
-  for (let octave = 0, cells = 4, strength = 0.5; octave < 6; octave++, cells *= 2, strength *= 0.55) {
-    const grid = Array.from({ length: cells * cells }, next);
-    const smooth = (t: number) => t * t * (3 - 2 * t);
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const [u, v] = [(x / size) * cells, (y / size) * cells];
-        const [i, j] = [Math.floor(u), Math.floor(v)];
-        const [s, t] = [smooth(u - i), smooth(v - j)];
-        const at = (a: number, b: number) => grid[(b % cells) * cells + (a % cells)]!;
-        const top = at(i, j) * (1 - s) + at(i + 1, j) * s;
-        const bottom = at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s;
-        sum[y * size + x]! += strength * (top * (1 - t) + bottom * t);
-      }
-    }
-  }
-  const data = new Uint8Array(size * size * 4);
-  sum.forEach((v, i) => {
-    data[i * 4] = Math.min(255, (v / 1.08) * 255);
-    data[i * 4 + 3] = 255;
-  });
-  const texture = new THREE.DataTexture(data, size, size);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.minFilter = THREE.LinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
 }

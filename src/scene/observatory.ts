@@ -80,10 +80,6 @@ export class Observatory {
     this.scene.add(this.bonds.object, this.stars.object);
   }
 
-  setStyle(veil: number, graticule: number) {
-    this.backdrop.setStyle(veil, graticule);
-  }
-
   setMood(mood: SkyMood) {
     this.backdrop.setMood(mood);
   }
@@ -165,10 +161,14 @@ export class Observatory {
     const real = this.timer.getDelta();
     const delta = Math.min(real, 0.05);
     const still = reducedMotion();
-    if (!still) shared.time.value += delta;
+    if (!still) {
+      shared.time.value += delta;
+      shared.turn.value += delta * 0.015;
+    }
     this.rig.update(delta, this.width, this.height);
     const { camera, at } = this.rig;
     this.backdrop.far.position.copy(camera.position);
+    this.backdrop.update();
     if (this.view && this.stars && this.bonds && this.labels) {
       this.stars.update(this.view, delta, still);
       this.bonds.fitPattern(this.height / 2 / Math.tan((camera.fov * Math.PI) / 360) / at.distance);

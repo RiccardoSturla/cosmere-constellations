@@ -6,6 +6,8 @@ THREE.ColorManagement.enabled = false;
 /** Uniforms shared by every material of the scene. */
 export const shared = {
   time: { value: 0 },
+  /** Angle of the turning heavens, in radians. */
+  turn: { value: 0 },
   /** Device pixels for each CSS pixel. */
   scale: { value: 1 },
   /** Drawing buffer size. */
