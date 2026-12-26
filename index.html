@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Constellore: the sky of a saga</title>
+    <meta
+      name="description"
+      content="An unofficial, spoiler-safe star map of fantasy sagas. Every character is a star, every bond a line."
+    />
+    <meta name="theme-color" content="#181130" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <canvas id="sky" tabindex="0" aria-label="Star map. Arrow keys turn it, plus and minus zoom. The search lists every character."></canvas>
+    <div id="names" aria-hidden="true"></div>
+
+    <header id="top">
+      <button id="open-sagas" type="button" aria-haspopup="dialog">
+        <span class="brand">Constellore</span>
+        <span id="saga-title"></span>
+      </button>
+      <nav aria-label="Tools">
+        <button id="open-search" class="tool" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5.5 5.5" /></svg>
+          <span>Search</span>
+        </button>
+        <button id="open-legend" class="tool" type="button" aria-expanded="false" aria-controls="legend">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H21M3 12h4m3 0h4m3 0h4M3 19l3-3 3 3 3-3 3 3 3-3 3 3" /></svg>
+          <span>Bonds</span>
+        </button>
+        <button id="open-about" class="tool" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.5v.2" /></svg>
+          <span>About</span>
+        </button>
+      </nav>
+    </header>
+
+    <section id="legend" aria-label="Kinds of bond" hidden></section>
+    <aside id="panel" aria-label="Details" hidden></aside>
+    <section id="welcome" hidden></section>
+    <p id="status" role="status"></p>
+
+    <footer id="foot">
+      <fieldset id="books" aria-label="Books you have finished"></fieldset>
+      <p id="unofficial">Unofficial fan project</p>
+    </footer>
+
+    <dialog id="search" aria-labelledby="search-title">
+      <form method="dialog">
+        <div class="dialog-head">
+          <h2 id="search-title">Find a character</h2>
+          <button class="close" type="submit" aria-label="Close"></button>
+        </div>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="Name or role" aria-labelledby="search-title" />
+      </form>
+      <div id="results"></div>
+    </dialog>
+
+    <dialog id="sagas" aria-labelledby="sagas-title">
+      <form method="dialog" class="dialog-head">
+        <h2 id="sagas-title">Choose a sky</h2>
+        <button class="close" type="submit" aria-label="Close"></button>
+      </form>
+      <div id="saga-list"></div>
+    </dialog>
+
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <h2 id="confirm-title">Finished this book?</h2>
+        <p id="confirm-text"></p>
+        <div class="actions">
+          <button class="primary" value="yes" type="submit">Show it</button>
+          <button value="no" type="submit" autofocus>Not yet</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="about" aria-labelledby="about-title">
+      <form method="dialog" class="dialog-head">
+        <h2 id="about-title">About this sky</h2>
+        <button class="close" type="submit" aria-label="Close"></button>
+      </form>
+      <p>
+        Constellore maps the people of a saga. Every character is a star, bigger when they matter more, and every
+        bond is a line. Tell it which books you have finished and it hides the rest.
+      </p>
+      <p>
+        This is an unofficial, free fan project. It is not affiliated with or endorsed by Brandon Sanderson or
+        Dragonsteel, who created Mistborn and the Cosmere and own the rights to them.
+      </p>
+      <p>
+        For the full story of each character, visit the
+        <a href="https://coppermind.net" target="_blank" rel="noopener">Coppermind</a>, the wiki kept by readers. It
+        contains spoilers for every book.
+      </p>
+    </dialog>
+    <noscript>Constellore needs JavaScript to draw the sky.</noscript>
+  </body>
+</html>

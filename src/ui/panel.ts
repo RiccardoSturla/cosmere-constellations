@@ -1,0 +1,181 @@
+import type { Star, Step } from '../atlas/graph';
+import { knownEntries, nameOf, stageOf } from '../atlas/graph';
+import { KINDS } from '../atlas/kinds';
+import type { Reading } from '../atlas/types';
+import { button, byId, closeIcon, el, swatch } from './dom';
+
+export interface Neighbour {
+  star: Star;
+  kind: keyof typeof KINDS;
+  text: string;
+}
+
+interface Actions {
+  go: (star: Star) => void;
+  trace: (from: Star) => void;
+  close: () => void;
+}
+
+const panel = byId('panel');
+
+const row = (title: string, { kind, text }: Omit<Neighbour, 'star'>, onClick: () => void, place?: string) =>
+  button(
+    'bond',
+    onClick,
+    swatch(kind),
+    el('span', 'who', title),
+    el('span', 'kind', place ? `${KINDS[kind].name}, in ${place}` : KINDS[kind].name),
+    el('span', 'what', text),
+  );
+
+function head(title: string, subtitle: string, color: string | undefined, close: () => void) {
+  const heading = el('h2', '', title);
+  heading.tabIndex = -1;
+  const role = el('p', 'role', subtitle);
+  if (color) role.style.color = color;
+  const shut = button('close', close, closeIcon());
+  shut.setAttribute('aria-label', 'Close');
+  const grip = el('span', 'grip');
+  grip.setAttribute('aria-hidden', 'true');
+  return el('div', 'panel-head', grip, el('div', '', heading, role), shut);
+}
+
+function open(...content: Node[]) {
+  panel.replaceChildren(...content);
+  panel.hidden = false;
+  panel.scrollTop = 0;
+  panel.style.transform = '';
+  panel.classList.remove('tall');
+  panel.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+}
+
+export function closePanel() {
+  panel.hidden = true;
+}
+
+export function showStar(
+  star: Star,
+  reading: Reading,
+  near: Neighbour[],
+  beyond: Neighbour[],
+  actions: Actions,
+) {
+  const entries = knownEntries(star, reading);
+  const latest = entries.at(-1)!;
+  const earlier = entries.slice(0, -1);
+  const content: Node[] = [
+    head(nameOf(star, reading), latest.role, star.group.color, actions.close),
+    el('p', 'story', latest.text),
+  ];
+  if (earlier.length) {
+    content.push(
+      el(
+        'details',
+        '',
+        el('summary', '', 'Before this book'),
+        ...earlier.map((e) =>
+          el('p', '', el('strong', '', `${star.saga.books[e.book - 1]!.title}. `), e.text),
+        ),
+      ),
+    );
+  }
+  const actionsRow = el(
+    'div',
+    'actions',
+    button('primary', () => actions.trace(star), 'Trace a connection'),
+  );
+  // The address of the wiki page would give away a name that is still hidden.
+  if (!latest.alias) {
+    const link = el('a', '', 'Coppermind (spoilers)');
+    link.href = `https://coppermind.net/wiki/${star.wiki}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    actionsRow.append(link);
+  }
+  content.push(actionsRow);
+  if (beyond.length) {
+    content.push(
+      el('h3', '', 'Elsewhere in the Cosmere'),
+      ...beyond.map((n) => row(nameOf(n.star, reading), n, () => actions.go(n.star), n.star.saga.title)),
+    );
+  }
+  content.push(
+    el('h3', '', near.length === 1 ? '1 bond' : `${near.length} bonds`),
+    ...near.map((n) => row(nameOf(n.star, reading), n, () => actions.go(n.star))),
+  );
+  open(...content);
+}
+
+export function showPath(path: Step[], reading: Reading, actions: Actions) {
+  const from = path[0]!.from;
+  const to = path.at(-1)!.to;
+  const title = `${nameOf(from, reading)} to ${nameOf(to, reading)}`;
+  const steps = el(
+    'ol',
+    'path',
+    ...path.map((step) => {
+      const { kind, text } = stageOf(step.link, reading)!;
+      const names = `${nameOf(step.from, reading)} to ${nameOf(step.to, reading)}`;
+      return el(
+        'li',
+        '',
+        row(names, { kind, text }, () => actions.go(step.to)),
+      );
+    }),
+  );
+  open(
+    head(
+      title,
+      path.length === 1 ? 'Directly linked' : `${path.length} bonds apart`,
+      undefined,
+      actions.close,
+    ),
+    steps,
+    el(
+      'div',
+      'actions',
+      button('primary', () => actions.trace(from), `Trace another from ${nameOf(from, reading)}`),
+    ),
+  );
+}
+
+/** On a phone the panel is a sheet: drag it down to close it, up to make it taller. */
+export function makeSheet(close: () => void, onResize: () => void) {
+  let start: { y: number; at: number; id: number } | undefined;
+  let moved = 0;
+  let speed = 0;
+  let last = { y: 0, time: 0 };
+  const narrow = matchMedia('(max-width: 759px)');
+  panel.addEventListener('pointerdown', (e) => {
+    const target = e.target as Element;
+    if (!narrow.matches || !target.closest('.panel-head') || target.closest('button')) return;
+    start = { y: e.clientY, at: e.timeStamp, id: e.pointerId };
+    last = { y: e.clientY, time: e.timeStamp };
+    moved = 0;
+    speed = 0;
+    panel.setPointerCapture(e.pointerId);
+    panel.classList.add('dragging');
+  });
+  panel.addEventListener('pointermove', (e) => {
+    if (start?.id !== e.pointerId) return;
+    moved = e.clientY - start.y;
+    speed = (e.clientY - last.y) / Math.max(1, e.timeStamp - last.time);
+    last = { y: e.clientY, time: e.timeStamp };
+    // It resists when pulled up: there is only one taller size.
+    panel.style.transform = `translateY(${moved > 0 ? moved : moved * 0.25}px)`;
+  });
+  const drop = (e: PointerEvent) => {
+    if (start?.id !== e.pointerId) return;
+    start = undefined;
+    panel.classList.remove('dragging');
+    panel.style.transform = '';
+    if (e.type === 'pointercancel') return;
+    if (moved > panel.offsetHeight * 0.4 || speed > 0.5) close();
+    else if (moved < -30 || speed < -0.4) {
+      panel.classList.add('tall');
+      onResize();
+    }
+  };
+  panel.addEventListener('pointerup', drop);
+  panel.addEventListener('pointercancel', drop);
+}
