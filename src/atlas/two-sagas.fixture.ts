@@ -1,0 +1,51 @@
+import type { Atlas, Saga, SkyMood } from './types';
+
+const mood: SkyMood = {
+  zenith: '#0d2238',
+  haze: '#1f5566',
+  horizon: '#6fa39a',
+  mist: '#a8c9cc',
+  sun: '#dff5ff',
+  mistAmount: 0.5,
+  ash: 0,
+};
+const saga = (id: string, title: string, books: string[], others: Partial<Saga>): Saga => ({
+  id,
+  title,
+  world: title,
+  author: 'Test',
+  books: books.map((t, i) => ({ number: i + 1, title: t, mood })),
+  groups: [{ id: 'all', name: 'Everyone', color: '#cfe8ff', center: [0, 0, 0] }],
+  appearances: [],
+  bonds: [],
+  ...others,
+});
+const person = (character: string, name: string, weight: number) => ({
+  character,
+  name,
+  wiki: name,
+  group: 'all',
+  weight,
+  entries: [{ book: 1, role: 'Test role', text: `Test text about ${name}.` }],
+});
+
+/** Invented data for tests: one person walks from the first saga into the second. */
+export const twoSagas: Atlas = {
+  sagas: [
+    saga('first', 'First saga', ['Book one'], {
+      appearances: [person('wanderer', 'The Wanderer', 9), person('friend', 'The Friend', 5)],
+      bonds: [{ between: ['wanderer', 'friend'], stages: [{ book: 1, kind: 'alliance', text: 'Friends.' }] }],
+    }),
+    saga('second', 'Second saga', ['Book one', 'Book two'], {
+      appearances: [person('wanderer', 'A Stranger', 8), person('rival', 'The Rival', 6)],
+      bonds: [{ between: ['wanderer', 'rival'], stages: [{ book: 1, kind: 'conflict', text: 'Enemies.' }] }],
+    }),
+  ],
+  planned: [],
+  crossings: [
+    {
+      between: ['first/wanderer', 'second/wanderer'],
+      stages: [{ after: { first: 1, second: 2 }, kind: 'self', text: 'They are the same person.' }],
+    },
+  ],
+};
