@@ -1,3 +1,4 @@
+import gsap from 'gsap';
 import * as THREE from 'three';
 import type { Graph, Star } from '../atlas/graph';
 import { layout, type Point } from '../atlas/layout';
@@ -5,7 +6,9 @@ import type { Saga, SkyMood } from '../atlas/types';
 import type { View } from '../view';
 import { Backdrop } from './backdrop';
 import { BondLines } from './bond-lines';
+import type { Cosmos } from './cosmos';
 import { type Insets, Labels } from './labels';
+import { Mist } from './mist';
 import { Rig } from './rig';
 import { reducedMotion, shared } from './shared';
 import { StarField } from './star-field';
@@ -15,11 +18,15 @@ const REVEAL = 3.2;
 
 /** Owns the canvas: draws the sky, moves the camera and tells which star was touched. */
 export class Observatory {
-  readonly rig = new Rig();
+  readonly rig = new Rig({ pitch: [-0.4, 0.75], distance: [24, 460] });
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly backdrop: Backdrop;
+  private readonly mist = new Mist();
   private readonly timer = new THREE.Timer();
+  /** True when the camera is among the worlds. */
+  private outside = false;
+  private passage: gsap.core.Timeline | undefined;
   private stars: StarField | undefined;
   private bonds: BondLines | undefined;
   private labels: Labels | undefined;
@@ -37,7 +44,9 @@ export class Observatory {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly names: HTMLElement,
+    private readonly cosmos: Cosmos,
     private readonly onPick: (star: Star | undefined) => void,
+    private readonly onWorld: (id: string | undefined) => void,
     /** Called when the screen turns and the sky has a new shape. */
     private readonly onReshape: () => void,
   ) {
@@ -54,6 +63,9 @@ export class Observatory {
     addEventListener('resize', () => this.resize());
     this.listen();
     this.renderer.setAnimationLoop(() => this.frame());
+    // Prepared ahead, or the first flight into space would stutter.
+    void this.renderer.compileAsync(cosmos.scene, cosmos.rig.camera);
+    void this.mist.prepare(this.renderer);
     document.fonts.ready.then(() => this.labels?.measureAgain());
   }
 
@@ -62,7 +74,66 @@ export class Observatory {
     this.view = undefined;
     this.backdrop.open(saga);
     this.backdrop.setMood(mood, true);
+    this.mist.setMood(mood);
     this.build();
+  }
+
+  /** The camera in use. */
+  get pilot() {
+    return this.outside ? this.cosmos.rig : this.rig;
+  }
+
+  /** Hides the screen with mist, makes the change and clears it. Calling it again drops a change still waiting. */
+  private pass(change: () => void, closing = 1, wait = 0) {
+    const still = reducedMotion();
+    this.passage?.kill();
+    this.passage = gsap
+      .timeline()
+      .to(
+        this.mist.amount,
+        { value: 1, duration: still ? 0.15 : closing, ease: 'power1.in' },
+        still ? 0 : wait,
+      )
+      .add(change)
+      .to(this.mist.amount, { value: 0, duration: still ? 0.25 : 1.5, ease: 'power1.out' });
+  }
+
+  /** Rises from the sky of a world into space. */
+  ascend(world: string, arrived: () => void) {
+    if (!this.outside) this.rig.fly({ pitch: -0.36, distance: this.rig.at.distance * 0.8 }, 1.3);
+    this.pass(() => {
+      if (!this.outside) this.cosmos.leave(world);
+      this.outside = true;
+      arrived();
+    });
+  }
+
+  /** Falls from space into the sky of a world. */
+  descend(world: string, arrived: () => void) {
+    const falling = this.outside;
+    if (falling) this.cosmos.land(world, 2.2);
+    this.pass(
+      () => {
+        this.outside = false;
+        arrived();
+      },
+      0.9,
+      falling ? 1 : 0,
+    );
+  }
+
+  /** Flies from the sky of a world to the sky of another one. */
+  voyage(from: string, to: string, arrived: () => void) {
+    if (from === to || reducedMotion()) return this.descend(to, arrived);
+    this.ascend(from, () => {
+      this.cosmos.land(to, 3.4);
+      this.passage!.to(this.mist.amount, { value: 1, duration: 0.9, ease: 'power1.in' }, '+=1')
+        .add(() => {
+          this.outside = false;
+          arrived();
+        })
+        .to(this.mist.amount, { value: 0, duration: 1.5, ease: 'power1.out' });
+    });
   }
 
   private build() {
@@ -82,6 +153,7 @@ export class Observatory {
 
   setMood(mood: SkyMood) {
     this.backdrop.setMood(mood);
+    this.mist.setMood(mood);
   }
 
   /** Shows a new view. `event` picks how it arrives: new stars igniting, or a path being traced. */
@@ -148,6 +220,7 @@ export class Observatory {
     this.renderer.setSize(this.width, this.height, false);
     shared.scale.value = ratio;
     shared.viewport.value.set(this.width * ratio, this.height * ratio);
+    this.cosmos.resize(this.width, this.height);
     const landscape = this.width > this.height;
     if (landscape === this.landscape) return;
     this.landscape = landscape;
@@ -165,6 +238,15 @@ export class Observatory {
       shared.time.value += delta;
       shared.turn.value += delta * 0.015;
     }
+    if (this.outside) {
+      this.cosmos.update(delta);
+      this.renderer.render(this.cosmos.scene, this.cosmos.rig.camera);
+    } else this.drawSky(delta, still);
+    this.mist.draw(this.renderer);
+    this.easeLoad(real);
+  }
+
+  private drawSky(delta: number, still: boolean) {
     this.rig.update(delta, this.width, this.height);
     const { camera, at } = this.rig;
     this.backdrop.far.position.copy(camera.position);
@@ -184,7 +266,6 @@ export class Observatory {
       );
     }
     this.renderer.render(this.scene, camera);
-    this.easeLoad(real);
   }
 
   /** Lowers the resolution after many slow frames in a row, instead of letting the sky stutter. */
@@ -207,7 +288,7 @@ export class Observatory {
       let gap = Math.hypot(x - n.x, dy);
       const onName =
         n.visible && Math.abs(x - n.x) < n.width / 2 + 4 && Math.abs(dy) < 40 && dy < 0 === n.above;
-      if (onName) gap = Math.min(gap, 12);
+      if (onName) gap = Math.min(gap, 3); // A name beats a star that happens to shine near it.
       if (this.stars!.light(i) < 0.5) gap += 14;
       if (gap < best) {
         best = gap;
@@ -218,7 +299,8 @@ export class Observatory {
   }
 
   private listen() {
-    const { canvas, rig } = this;
+    const { canvas } = this;
+    const target = (x: number, y: number) => (this.outside ? this.cosmos.at(x, y) : this.starAt(x, y, 22));
     const fingers = new Map<number, { x: number; y: number; time: number }>();
     let travelled = 0;
     let spread = 0;
@@ -227,11 +309,12 @@ export class Observatory {
       return Math.hypot(a!.x - b!.x, a!.y - b!.y);
     };
     canvas.addEventListener('pointerdown', (e) => {
+      if (this.mist.amount.value > 0.4) return;
       canvas.setPointerCapture(e.pointerId);
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, time: e.timeStamp });
       if (fingers.size === 1) {
         travelled = 0;
-        rig.grab();
+        this.pilot.grab();
       } else {
         travelled = Number.POSITIVE_INFINITY;
         if (fingers.size === 2) spread = measure();
@@ -241,7 +324,7 @@ export class Observatory {
       const finger = fingers.get(e.pointerId);
       if (!finger) {
         if (e.pointerType === 'mouse') {
-          canvas.style.cursor = this.starAt(e.clientX, e.clientY, 22) ? 'pointer' : 'grab';
+          canvas.style.cursor = target(e.clientX, e.clientY) ? 'pointer' : 'grab';
         }
         return;
       }
@@ -255,11 +338,11 @@ export class Observatory {
         travelled += Math.hypot(dx, dy);
         if (travelled > 6) {
           canvas.style.cursor = 'grabbing';
-          rig.drag(dx, dy, elapsed);
+          this.pilot.drag(dx, dy, elapsed);
         }
       } else if (fingers.size === 2) {
         const now = measure();
-        if (now > 10 && spread > 10) rig.zoom(spread / now);
+        if (now > 10 && spread > 10) this.pilot.zoom(spread / now);
         spread = now;
       }
     });
@@ -269,9 +352,10 @@ export class Observatory {
       fingers.delete(e.pointerId);
       if (fingers.size) return;
       canvas.style.cursor = '';
-      rig.release(travelled === Number.POSITIVE_INFINITY || e.timeStamp - finger.time > 60);
+      this.pilot.release(travelled === Number.POSITIVE_INFINITY || e.timeStamp - finger.time > 60);
       if (e.type === 'pointerup' && travelled <= 6) {
-        this.onPick(this.starAt(e.clientX, e.clientY, e.pointerType === 'mouse' ? 24 : 34));
+        if (this.outside) this.onWorld(this.cosmos.at(e.clientX, e.clientY));
+        else this.onPick(this.starAt(e.clientX, e.clientY, e.pointerType === 'mouse' ? 24 : 34));
       }
     };
     canvas.addEventListener('pointerup', lift);
@@ -280,7 +364,7 @@ export class Observatory {
       'wheel',
       (e) => {
         e.preventDefault();
-        rig.zoom(Math.exp(e.deltaY * (e.ctrlKey ? 0.008 : 0.0011)));
+        this.pilot.zoom(Math.exp(e.deltaY * (e.ctrlKey ? 0.008 : 0.0011)));
       },
       { passive: false },
     );

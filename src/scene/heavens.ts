@@ -30,8 +30,11 @@ export const CHART = /* glsl */ `
     return max(max(rings, rays), scale);
   }`;
 
-/** Faint background stars. They never look like characters: no colour, no rays. */
-export function makeDust() {
+/**
+ * Faint background stars. They never look like characters: no colour, no rays.
+ * Haze hides the ones below the height `low`, which goes from -1 to 1.
+ */
+export function makeDust(low = 0.4) {
   const next = random(11);
   const position: number[] = [];
   const shape: number[] = [];
@@ -49,7 +52,7 @@ export function makeDust() {
     geometry,
     new THREE.ShaderMaterial({
       ...glow,
-      uniforms: { time: shared.time, scale: shared.scale, low: { value: 0.4 } },
+      uniforms: { time: shared.time, scale: shared.scale, low: { value: low } },
       vertexShader: /* glsl */ `
         attribute vec2 shape;
         uniform float time, scale, low;

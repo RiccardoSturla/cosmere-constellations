@@ -19,7 +19,10 @@
     <header id="top">
       <div id="title">
         <button id="go-home" class="brand" type="button" aria-label="Constellore, back to the home page">Constellore</button>
-        <button id="open-sagas" type="button" aria-haspopup="dialog"><span id="saga-title"></span></button>
+        <button id="open-cosmere" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" /><path d="M7 14.2C3.6 16.6 2 18.6 2.6 19.5c1 1.4 6.8-.9 12.3-4.7 5.3-3.7 8.3-7.7 7.3-9.1-.6-.9-3.3-.4-6.7 1.2" /></svg>
+          <span id="saga-title"></span><span class="aside">: see all the worlds</span>
+        </button>
       </div>
       <nav aria-label="Tools">
         <button id="open-search" class="tool" type="button" aria-haspopup="dialog">
@@ -40,6 +43,7 @@
     <section id="legend" aria-label="Kinds of bond" hidden></section>
     <aside id="panel" aria-label="Details" hidden></aside>
     <section id="home" aria-label="Home" hidden></section>
+    <section id="cosmere" aria-label="The Cosmere" hidden></section>
     <p id="status" role="status"></p>
 
     <footer id="foot">
@@ -56,14 +60,6 @@
         <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="Name or role" aria-labelledby="search-title" />
       </form>
       <div id="results"></div>
-    </dialog>
-
-    <dialog id="sagas" aria-labelledby="sagas-title">
-      <form method="dialog" class="dialog-head">
-        <h2 id="sagas-title">Choose a sky</h2>
-        <button class="close" type="submit" aria-label="Close"></button>
-      </form>
-      <div id="saga-list"></div>
     </dialog>
 
     <dialog id="confirm" aria-labelledby="confirm-title">
@@ -85,6 +81,9 @@
       <p>
         Constellore maps the people of a saga. Every character is a star, bigger when they matter more, and every
         bond is a line. Tell it which books you have finished and it hides the rest.
+      </p>
+      <p>
+        The worlds are drawn by code. Their looks and places are imagined: this is not an official map of the Cosmere.
       </p>
       <p>
         This is an unofficial, free fan project. It is not affiliated with or endorsed by Brandon Sanderson or

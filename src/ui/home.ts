@@ -5,7 +5,13 @@ const host = byId('home');
 let leaving = 0;
 
 /** The first page: what this is, and how far the reader is. No name is shown before the answer. */
-export function showHome(saga: Saga, current: number, firstVisit: boolean, onChoose: (book: number) => void) {
+export function showHome(
+  saga: Saga,
+  current: number,
+  firstVisit: boolean,
+  onChoose: (book: number) => void,
+  onExplore: () => void,
+) {
   // The page can be asked for again while it is still fading out.
   clearTimeout(leaving);
   host.classList.remove('leaving');
@@ -34,6 +40,7 @@ export function showHome(saga: Saga, current: number, firstVisit: boolean, onCho
           'note',
           `Not started yet? Come back after ${saga.books[0]!.title}: even the first sky gives its ending away.`,
         ),
+    button('enter', onExplore, 'See all the worlds'),
   );
   host.hidden = false;
   document.body.classList.add('at-home');

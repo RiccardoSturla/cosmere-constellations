@@ -159,7 +159,7 @@ a {
   justify-items: start;
 }
 
-#open-sagas {
+#open-cosmere {
   margin-top: -0.625rem;
 }
 
@@ -174,10 +174,26 @@ a {
   font: 400 1.875rem / 1 var(--display);
 }
 
-#saga-title {
+#open-cosmere {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
   color: var(--ink-soft);
   font-size: 0.9375rem;
   line-height: 1.25;
+}
+
+#open-cosmere svg {
+  width: 20px;
+  height: 20px;
+}
+
+.aside {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 #top nav {
@@ -660,40 +676,6 @@ dialog > p,
   color: var(--ink-soft);
 }
 
-.saga {
-  display: grid;
-  width: calc(100% + 1rem);
-  margin: 0.5rem -0.5rem 0;
-  padding: 0.75rem 0.5rem;
-  border-radius: 2px;
-  text-align: left;
-}
-
-.saga[aria-current] {
-  background: var(--plate-high);
-}
-
-.saga .who {
-  font: 400 1.5rem / 1.15 var(--display);
-}
-
-.planned {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.planned li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.375rem 0;
-}
-
-.planned .who {
-  font-weight: 400;
-}
-
 /* Home */
 
 #home {
@@ -808,11 +790,149 @@ dialog > p,
   visibility: hidden;
 }
 
+/* Space */
+
+.in-space :is(#open-cosmere, #open-search, #open-legend, #legend, #books, #names, #panel) {
+  visibility: hidden;
+}
+
+#cosmere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  text-shadow: 0 1px 10px rgb(12 5 12 / 0.8);
+}
+
+#cosmere button {
+  pointer-events: auto;
+}
+
+#cosmere h1:focus-visible {
+  outline: none;
+}
+
+.page {
+  position: absolute;
+  bottom: 3.5rem;
+  left: max(1.5rem, 5vw);
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  width: min(27rem, 40vw);
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+}
+
+@starting-style {
+  .page {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.page h1 {
+  font-size: clamp(2.75rem, 5.5vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+#cosmere:not(.close-up) .page h1 {
+  white-space: nowrap;
+}
+
+.page .choices {
+  margin-top: 1rem;
+}
+
+.choice .what {
+  flex: none;
+  font-family: var(--text);
+}
+
+.beside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 0.5rem;
+}
+
+.beside .previous::before,
+.beside .next::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.7px 1.7px 0;
+  rotate: -45deg;
+  margin: 0 0 2px 0.5rem;
+}
+
+.beside .previous::before {
+  rotate: 135deg;
+  margin: 0 0.5rem 2px 0;
+}
+
+.worlds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 300ms ease;
+}
+
+.worlds li {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.world {
+  display: grid;
+  justify-items: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0.125rem 0.375rem;
+  align-content: start;
+  text-shadow: inherit;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.world .who {
+  font: 400 1.5rem / 1.15 var(--display);
+}
+
+.world .what {
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+
+.close-up .worlds {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Without WebGL the worlds are a plain list. */
+.no-sky #cosmere {
+  overflow: auto;
+  padding: 6rem 1.5rem;
+  pointer-events: auto;
+}
+
+.no-sky :is(.page, .worlds li) {
+  position: static;
+}
+
+.no-sky .world {
+  justify-items: start;
+  translate: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .tool:hover,
   .bond:hover,
   .result:hover,
-  .saga:hover,
   .kind-toggle:hover,
   .close:hover {
     background: var(--plate-high);
@@ -826,7 +946,8 @@ dialog > p,
     background: #ff9c80;
   }
 
-  .choice:hover {
+  button.choice:hover,
+  .world:hover .who {
     border-color: var(--ink);
     text-decoration: underline 1px;
     text-underline-offset: 0.2em;
@@ -842,6 +963,43 @@ dialog > p,
 }
 
 @media (max-width: 759px) {
+  .page {
+    right: 1.5rem;
+    left: 1.5rem;
+    bottom: 2.25rem;
+    width: auto;
+  }
+
+  .page .lead {
+    font-size: 1.1875rem;
+  }
+
+  .page .choice {
+    font-size: 1.25rem;
+  }
+
+  .beside {
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    justify-content: space-between;
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .world .who {
+    font-size: 1.25rem;
+  }
+
+  .world .what {
+    font-size: 0.875rem;
+    line-height: 1.1;
+  }
+
+  #open-cosmere {
+    margin-top: 0;
+    line-height: 1.1;
+  }
+
   #home {
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
