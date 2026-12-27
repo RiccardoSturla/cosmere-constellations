@@ -43,3 +43,14 @@ export function rememberSaga(id: string) {
     // As above.
   }
 }
+
+/** True only once in this browser: the first sky explains how to move. */
+export function firstSky(): boolean {
+  try {
+    if (localStorage.getItem('constellore-greeted')) return false;
+    localStorage.setItem('constellore-greeted', 'yes');
+    return true;
+  } catch {
+    return false;
+  }
+}

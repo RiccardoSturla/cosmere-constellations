@@ -11,6 +11,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: dark;
+  /* Height of the bar at the bottom of a phone. */
+  --bar: 0px;
 }
 
 /* Every world has its own light, and some sagas a different one. */
@@ -305,6 +307,7 @@ a {
 #top {
   position: fixed;
   inset: 0 0 auto;
+  z-index: 2;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -314,6 +317,20 @@ a {
   pointer-events: none;
 }
 
+/* Bright lines may pass behind the title. */
+#top::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.5rem;
+  z-index: -1;
+  background: linear-gradient(color-mix(in srgb, var(--plate), transparent 25%), transparent);
+}
+
+.at-home #top::before,
+.in-space #top::before {
+  opacity: 0;
+}
+
 #top > * {
   pointer-events: auto;
 }
@@ -321,10 +338,6 @@ a {
 #title {
   display: grid;
   justify-items: start;
-}
-
-#open-cosmere {
-  margin-top: -0.625rem;
 }
 
 #title button {
@@ -338,18 +351,20 @@ a {
   font: 400 1.875rem / 1 var(--display);
 }
 
-#open-cosmere {
+#pick-saga {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.25rem;
+  margin-top: -0.625rem;
   color: var(--ink-soft);
-  font-size: 0.9375rem;
-  line-height: 1.25;
+  font-size: 1rem;
+  line-height: 1.2;
 }
 
-#open-cosmere svg {
-  width: 20px;
-  height: 20px;
+#pick-saga svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
 }
 
 .aside {
@@ -360,9 +375,61 @@ a {
   clip-path: inset(50%);
 }
 
-#top nav {
+#places,
+#tools,
+#lens {
   display: flex;
   gap: 0.375rem;
+}
+
+/* The three places and the search make one group. */
+#places {
+  gap: 0;
+  margin-left: auto;
+}
+
+#places .tool + .tool {
+  margin-left: -1px;
+}
+
+#places .tool[aria-current] {
+  z-index: 1;
+  border-color: var(--ember);
+  background: var(--plate-high);
+  font-weight: 650;
+}
+
+/* The place where the reader is has a filled icon too. */
+#places [aria-current] svg {
+  color: var(--ember);
+}
+
+#places [aria-current] svg > :is(path:first-child, circle:first-child):not(:only-child),
+#to-home[aria-current] path {
+  fill: color-mix(in srgb, var(--ember), transparent 55%);
+}
+
+#to-sky[aria-current] svg > path:first-child {
+  fill: none;
+}
+
+.solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+#lens {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#lens .tool {
+  padding: 0;
 }
 
 .tool {
@@ -386,6 +453,7 @@ a {
 }
 
 .tool:active,
+.go:active,
 .actions button:active,
 .book:active svg {
   transform: scale(0.97);
@@ -420,7 +488,7 @@ svg {
   display: grid;
   justify-items: center;
   gap: 0.125rem;
-  padding: 0 0.75rem max(0.5rem, env(safe-area-inset-bottom));
+  padding: 0 0.75rem max(1.75rem, calc(1.25rem + env(safe-area-inset-bottom)));
   pointer-events: none;
 }
 
@@ -491,6 +559,12 @@ svg {
 }
 
 #unofficial {
+  position: fixed;
+  right: 0;
+  bottom: max(0.375rem, env(safe-area-inset-bottom));
+  left: 0;
+  pointer-events: none;
+  text-align: center;
   color: var(--ink-soft);
   font-size: 0.8125rem;
   text-shadow: 0 1px 4px rgb(20 6 16 / 0.9);
@@ -579,11 +653,32 @@ svg {
 
 /* Panel */
 
+.back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.125rem -0.25rem 0 -0.625rem;
+  padding: 0;
+  border-radius: 2px;
+}
+
+.back svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+
+.panel-head .names {
+  flex: 1;
+  min-width: 0;
+}
+
 #panel {
   position: fixed;
   top: 5rem;
   right: 1rem;
-  bottom: 6.5rem;
   width: min(23.5rem, 40vw);
   padding: 1.25rem;
   overflow: hidden auto;
@@ -594,7 +689,7 @@ svg {
   border-radius: 2px;
   background: var(--plate);
   height: fit-content;
-  max-height: calc(100dvh - 11.5rem);
+  max-height: calc(100dvh - 9.5rem);
 }
 
 #panel:not([hidden]) {
@@ -805,12 +900,77 @@ dialog > p,
   display: none;
 }
 
-#saga-list {
-  margin: 0.75rem -0.5rem 0;
+/* The title and the way out stay in sight while the list scrolls. */
+#sagas .dialog-head {
+  position: sticky;
+  top: -1.25rem;
+  z-index: 1;
+  margin: -1.25rem -1.25rem 0;
+  padding: 1.25rem 1.25rem 0.5rem;
+  background: var(--plate);
 }
 
-#saga-list [aria-current] {
+#sagas .pick,
+#sagas h3 {
+  scroll-margin: 5rem 1rem;
+}
+
+#saga-list {
+  margin: 0.25rem -0.5rem 0;
+}
+
+#saga-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 1.25rem 0 0.125rem;
+  padding: 0 0.5rem;
+}
+
+.pick {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.5rem 0.5rem calc(0.5rem + 10px + 0.625rem);
+  border-radius: 2px;
+  text-align: left;
+}
+
+.pick .who {
+  font: 400 1.25rem / 1.2 var(--display);
+}
+
+.pick .what {
+  flex: none;
+  font-size: 0.9375rem;
+}
+
+.pick.read .what {
+  color: var(--ember);
+}
+
+.pick[aria-current] {
   box-shadow: inset 0 0 0 1px var(--ember);
+}
+
+dialog ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.125rem;
+}
+
+dialog li {
+  margin-top: 0.375rem;
+}
+
+dialog li::marker {
+  color: var(--ember);
+}
+
+dialog h3 + p {
+  margin-top: 0;
 }
 
 #results {
@@ -855,12 +1015,15 @@ dialog > p,
   inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  align-content: end;
+  grid-template-rows: minmax(0, 1fr) auto;
   align-items: end;
-  justify-items: start;
-  gap: 0.75rem 4rem;
-  padding: 3rem max(1.5rem, 5vw) 5.5rem;
+  gap: 1.5rem 4rem;
+  padding: 5.5rem max(1.5rem, 5vw) 3.5rem;
   overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  /* The words sit on the ground of the sky: it is a little darker there. */
+  background: linear-gradient(to top, color-mix(in srgb, var(--plate), transparent 25%), transparent 85%);
   text-shadow: 0 1px 10px rgb(20 6 16 / 0.7);
   transition:
     opacity 400ms var(--ease-out),
@@ -873,14 +1036,13 @@ dialog > p,
   pointer-events: none;
 }
 
-#home > * {
-  grid-column: 2;
+.hello {
+  grid-row: 1 / span 2;
+  align-self: end;
 }
 
 #home h1 {
-  grid-row: 1 / span 6;
-  grid-column: 1;
-  font-size: clamp(3.5rem, 11.5vw, 11rem);
+  font-size: clamp(3.5rem, 11vw, 10rem);
   line-height: 0.95;
   letter-spacing: -0.02em;
 }
@@ -892,15 +1054,58 @@ dialog > p,
   line-height: 1.35;
 }
 
-#home h2 {
-  margin-top: 1rem;
-  max-width: 24rem;
+.hello .lead {
+  margin-top: 0.75rem;
+}
+
+.stage {
+  display: grid;
+  justify-items: start;
+  transition:
+    transform 260ms var(--ease-out),
+    opacity 260ms var(--ease-out);
+}
+
+.saga-name {
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+}
+
+.where {
+  margin-top: 0.375rem;
+}
+
+.stage h3 {
+  margin: 1.5rem 0 0.5rem;
   font: 650 1.125rem / 1.35 var(--text);
+}
+
+.stage .note {
+  max-width: 27rem;
+  margin-top: 1rem;
 }
 
 .choices {
   display: grid;
   width: 100%;
+}
+
+.go {
+  min-height: 52px;
+  margin-top: 1.25rem;
+  padding: 0 1.5rem;
+  border-radius: 2px;
+  background: var(--ember);
+  color: var(--ember-ink);
+  font-size: 1.1875rem;
+  font-weight: 650;
+  text-shadow: none;
+  transition:
+    background-color 150ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.stage .enter {
+  margin-top: 0.5rem;
 }
 
 .enter {
@@ -912,39 +1117,32 @@ dialog > p,
   text-underline-offset: 0.25em;
 }
 
-.saga {
-  display: grid;
-  justify-items: start;
-  gap: 0.125rem;
-  min-height: 44px;
-  margin-top: 1rem;
-  padding: 0;
-  color: var(--ink);
-  text-align: left;
-  text-shadow: inherit;
-}
-
-.saga .who {
-  font: 400 clamp(1.625rem, 2.4vw, 2.25rem) / 1.1 var(--display);
-  text-wrap: balance;
-}
-
-.saga .what {
+/* Turning from saga to saga: these buttons never move, whatever the page above says. */
+.turn {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  color: var(--ember);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  gap: 0.375rem;
+  width: 100%;
+  text-shadow: none;
 }
 
-.saga svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
+.turn .step {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+
+.turn .all {
+  height: 48px;
+  margin-left: auto;
+  padding: 0 1rem;
+}
+
+.count {
+  min-width: 5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-shadow: 0 1px 6px rgb(20 6 16 / 0.8);
 }
 
 .choice {
@@ -980,21 +1178,13 @@ dialog > p,
   clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
 }
 
-#home .note {
-  max-width: 27rem;
-}
-
-.at-home #top nav,
-.at-home #title,
-.at-home #legend,
-.at-home #books,
-.at-home #names {
+.at-home :is(#title, #open-legend, #legend, #books, #names, #lens) {
   visibility: hidden;
 }
 
 /* Space */
 
-.in-space :is(#open-cosmere, #open-search, #open-legend, #legend, #books, #names, #panel) {
+.in-space :is(#pick-saga, #open-legend, #legend, #books, #names, #panel, #lens) {
   visibility: hidden;
 }
 
@@ -1210,6 +1400,8 @@ div.choice {
 @media (hover: hover) and (pointer: fine) {
   .tool:hover,
   .bond:hover,
+  .pick:hover,
+  .back:hover,
   .result:hover,
   .kind-toggle:hover,
   .close:hover {
@@ -1220,6 +1412,7 @@ div.choice {
     background: color-mix(in srgb, var(--plate-high), var(--ink) 12%);
   }
 
+  .go:hover,
   .actions .primary:hover {
     background: color-mix(in srgb, var(--ember), white 24%);
   }
@@ -1240,12 +1433,122 @@ div.choice {
   }
 }
 
+@media (min-width: 760px) and (max-width: 1099px) {
+  /* The books make room for the view buttons. */
+  #books {
+    width: min(100% - 20rem, 35rem);
+  }
+}
+
+@media (min-width: 760px) and (max-width: 1019px) {
+  #tools .tool {
+    padding: 0;
+  }
+
+  #tools .tool span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 @media (max-width: 759px) {
+  :root {
+    --bar: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+
+  /* The places sit where the thumb is. */
+  #places {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    height: var(--bar);
+    border-top: 1px solid var(--edge);
+    background: var(--plate);
+  }
+
+  #places .tool {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    height: 3.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  #places .tool svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  #places .tool[aria-current] {
+    background: none;
+    color: var(--ink);
+  }
+
+  #unofficial {
+    bottom: calc(0.25rem + env(safe-area-inset-bottom));
+    z-index: 4;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  #foot {
+    bottom: var(--bar);
+    padding-bottom: 0.25rem;
+  }
+
+  #lens {
+    right: 0.5rem;
+    bottom: calc(var(--bar) + 5rem);
+    flex-direction: column;
+    gap: 0;
+  }
+
+  #lens .tool + .tool {
+    margin-top: -1px;
+  }
+
+  /* An open sheet has the lower part of the screen for itself. */
+  .reading :is(#lens, #books) {
+    visibility: hidden;
+  }
+
+  #sagas,
+  #confirm,
+  #about {
+    width: 100%;
+    max-width: none;
+    max-height: min(38rem, calc(100dvh - 3rem));
+    margin: auto 0 0;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+  }
+
+  dialog[open] {
+    transition: transform 320ms var(--ease-sheet);
+  }
+
+  @starting-style {
+    :is(#sagas, #confirm, #about)[open] {
+      transform: translateY(40%);
+    }
+  }
+
   .page {
     grid-template-columns: minmax(0, 1fr);
     right: 1.5rem;
     left: 1.5rem;
-    bottom: 2.25rem;
+    bottom: calc(var(--bar) + 0.5rem);
     width: auto;
   }
 
@@ -1272,7 +1575,8 @@ div.choice {
     max-height: 22dvh;
   }
 
-  .following .aside-world {
+  /* The list below already says who they were on each world. */
+  .following :is(.aside-world, .world .what) {
     opacity: 0;
   }
 
@@ -1293,43 +1597,63 @@ div.choice {
     line-height: 1.1;
   }
 
-  #open-cosmere {
+  #pick-saga {
     margin-top: 0;
     line-height: 1.1;
   }
 
   #home {
     grid-template-columns: minmax(0, 1fr);
-    align-content: safe center;
-    gap: 0.625rem;
-    padding: 1.5rem 1.5rem 2.5rem;
+    grid-template-rows: minmax(min-content, 1fr) auto auto;
+    align-items: start;
+    gap: 1rem;
+    padding: max(0.75rem, env(safe-area-inset-top)) 1.25rem calc(var(--bar) + 0.75rem);
+  }
+
+  .hello {
+    grid-row: auto;
+    align-self: start;
+  }
+
+  #home h1 {
+    font-size: 3rem;
   }
 
   #home .lead {
-    font-size: 1.1875rem;
+    margin-top: 0.25rem;
+    font-size: 1.125rem;
   }
 
-  #home :is(h2, .saga) {
-    margin-top: 0.25rem;
+  .stage h3 {
+    margin: 0.75rem 0 0.25rem;
+  }
+
+  .stage .note {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .go {
+    width: 100%;
+    margin-top: 1rem;
   }
 
   #home .choice {
     min-height: 44px;
     padding: 0.5rem 0;
-    font-size: 1.375rem;
-  }
-
-  #home > *,
-  #home h1 {
-    grid-row: auto;
-    grid-column: 1;
+    font-size: 1.3125rem;
   }
 
   .tool {
     padding: 0;
   }
 
-  .tool span {
+  .tool.all {
+    padding: 0 1rem;
+  }
+
+  #tools .tool span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1338,7 +1662,10 @@ div.choice {
   }
 
   #saga-title {
-    max-width: 11rem;
+    max-width: calc(100vw - 9.5rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   #legend {
@@ -1347,20 +1674,20 @@ div.choice {
     z-index: 2;
   }
 
-  /* A sheet that sits on the books. */
+  /* A sheet that sits on the places. */
   #panel {
     top: auto;
     right: 0.5rem;
-    bottom: var(--foot);
+    bottom: calc(var(--bar) - 1px);
     left: 0.5rem;
     width: auto;
     height: auto;
-    max-height: 44dvh;
+    max-height: 46dvh;
     padding: 0 1rem 1rem;
   }
 
   #panel.tall {
-    max-height: calc(100dvh - 11rem);
+    max-height: calc(100dvh - var(--bar) - 5rem);
   }
 
   #panel.dragging {
@@ -1396,14 +1723,153 @@ div.choice {
     margin-top: 0.25rem;
   }
 
+  /* Only the title of the last book finished fits: it is written under the thread. */
+  #books {
+    position: relative;
+    padding-bottom: 1rem;
+  }
+
+  #books::after {
+    content: attr(data-current);
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-shadow: 0 1px 4px rgb(20 6 16 / 0.9);
+  }
+
   .book {
-    font-size: 0.875rem;
+    min-height: 44px;
+    padding: 0.625rem 0;
+  }
+
+  .book span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .book + .book::before {
+    top: calc(0.625rem + 10px);
   }
 
   @starting-style {
     #panel:not([hidden]) {
       transform: translateY(24px);
     }
+  }
+}
+
+/* A phone on its side: wide, but very low. */
+@media (min-width: 600px) and (max-height: 520px) {
+  #home {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    gap: 0.75rem 2rem;
+    padding: 4.25rem 1.5rem 1.75rem;
+  }
+
+  #home h1 {
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+  }
+
+  .hello .lead {
+    font-size: 1.125rem;
+  }
+
+  .saga-name {
+    font-size: 1.75rem;
+  }
+
+  .where {
+    margin-top: 0;
+  }
+
+  .stage h3 {
+    margin: 0.25rem 0;
+  }
+
+  .stage .note {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
+
+  .stage .go {
+    min-height: 44px;
+    margin-top: 0.5rem;
+  }
+
+  .stage .choices {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.25rem;
+  }
+
+  .stage .choice {
+    min-height: 40px;
+    padding: 0.25rem 0;
+    font-size: 1.0625rem;
+  }
+
+  .turn :is(.step, .all) {
+    height: 44px;
+  }
+
+  /* The page scrolls here: the note goes where the title would be. */
+  .at-home #unofficial {
+    top: 1.375rem;
+    right: auto;
+    bottom: auto;
+    left: 1.5rem;
+  }
+
+  /* The panel needs the whole height. */
+  #panel {
+    top: 4rem;
+    max-height: calc(100dvh - 5rem);
+  }
+
+  .reading :is(#books, #lens) {
+    visibility: hidden;
+  }
+
+  .page {
+    bottom: 1.75rem;
+    max-height: calc(100dvh - 6rem);
+    padding-right: 0.5rem;
+    overflow: hidden auto;
+    pointer-events: auto;
+    scrollbar-color: var(--edge) transparent;
+    scrollbar-width: thin;
+  }
+
+  .page h1 {
+    font-size: 2.5rem;
+  }
+
+  .page .lead {
+    font-size: 1.0625rem;
+  }
+
+  .page .choices {
+    margin-top: 0;
+  }
+
+  .page .choice {
+    font-size: 1.1875rem;
+  }
+
+  .world .who {
+    font-size: 1.0625rem;
+  }
+
+  .sightings {
+    max-height: none;
   }
 }
 

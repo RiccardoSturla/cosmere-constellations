@@ -19,13 +19,13 @@ import {
 } from './atlas/graph';
 import { roams, routes, trail, travellerAt, worldsOf } from './atlas/travellers';
 import type { BondKind, Saga, Sighting, Traveller } from './atlas/types';
-import { lastSaga, loadReading, rememberSaga, saveReading } from './reading';
+import { firstSky, lastSaga, loadReading, rememberSaga, saveReading } from './reading';
 import { Cosmos } from './scene/cosmos';
 import { Observatory } from './scene/observatory';
 import { drawBooks } from './ui/books';
 import { makeCosmere } from './ui/cosmere';
 import { byId, closeIcon, lightDismiss } from './ui/dom';
-import { hideHome, isHome, pickSaga, showHome } from './ui/home';
+import { askAgain, hideHome, isHome, pickSaga, showHome } from './ui/home';
 import { makeLegend } from './ui/legend';
 import { closePanel, makeSheet, type Neighbour, showPath, showStar } from './ui/panel';
 import { openSearch } from './ui/search';
@@ -46,6 +46,10 @@ let focus: Star | undefined;
 let path: Step[] | undefined;
 /** The start of a path that waits for its other end. */
 let tracing: Star | undefined;
+/** Stars seen before the one in front, so the reader can go back. */
+let visited: Star[] = [];
+/** Draws the sky of a saga already chosen on the home page, while the mist is still closing. */
+let waiting: (() => void) | undefined;
 /** Set while the reader is among the worlds, with the one in front or the person being followed. */
 let space: Place | undefined;
 interface Place {
@@ -59,7 +63,6 @@ const cosmos = new Cosmos(atlas);
 const cosmere = makeCosmere(atlas, {
   visit: (world) => goTo({ world }),
   enter: (id) => descend(id),
-  back: () => descend(saga.id),
   follow,
   meet,
   finished,
@@ -67,14 +70,24 @@ const cosmere = makeCosmere(atlas, {
 cosmos.names = cosmere.names;
 let observatory: Observatory | undefined;
 try {
-  observatory = new Observatory(canvas, byId('names'), cosmos, touch, touchWorld, () => {
+  const reshape = () => {
+    waiting?.();
     render();
     settle();
     compose();
+  };
+  observatory = new Observatory(canvas, byId('names'), cosmos, touch, touchWorld, reshape, (way) => {
+    if (space?.world) goTo({ world: besides(space.world, way) });
   });
 } catch {
   document.body.classList.add('no-sky');
 }
+
+/** The world after this one, or before it. */
+const besides = (world: string, way: 1 | -1) => {
+  const { worlds } = atlas;
+  return worlds[(worlds.findIndex((w) => w.id === world) + way + worlds.length) % worlds.length]!.id;
+};
 
 const knownStars = () => sky.stars.filter((s) => isKnown(s, reading));
 
@@ -97,16 +110,18 @@ function render(event?: 'reveal' | 'trace') {
 /** Tells the sky which part of the screen is free. */
 function settle() {
   const top = byId('top').offsetHeight + 8;
-  const bottom = byId('foot').offsetHeight + 4;
-  document.documentElement.style.setProperty('--foot', `${bottom}px`);
+  // On a phone the books stand on the bar of the places.
+  const foot = innerHeight - byId('foot').getBoundingClientRect().top + 4;
   const key = byId('legend');
   const side = panel.hidden ? undefined : panel.getBoundingClientRect();
   const wide = innerWidth >= 760;
+  document.body.classList.toggle('reading', side !== undefined);
   observatory?.setInsets({
     top,
     left: wide && !key.hidden ? key.getBoundingClientRect().right + 8 : 0,
     right: side && wide ? innerWidth - side.left : 0,
-    bottom: bottom + (side && !wide ? panel.offsetHeight : 0),
+    bottom: side && !wide ? innerHeight - side.top + 4 : foot,
+    block: side && !wide ? undefined : byId('lens').getBoundingClientRect(),
   });
 }
 
@@ -121,7 +136,8 @@ function survey(duration?: number) {
     bottom: byId('foot').offsetHeight + 4,
   };
   if (!wide) insets.bottom = innerHeight - page.top;
-  else if (space?.world || space?.traveller) insets.left = page.right;
+  // On a low screen the words need their own side.
+  else if (space?.world || space?.traveller || innerHeight < 560) insets.left = page.right;
   if (space?.world) cosmos.visit(space.world, insets, duration);
   else cosmos.overview(insets, duration);
 }
@@ -140,7 +156,16 @@ function compose(duration?: number) {
 
 const actions = { go: visit, trace: startTrace, close, meet, follow };
 
-function select(star: Star) {
+/** The way back from the star in front. */
+const before = () => {
+  const star = visited.at(-1);
+  return star && { name: nameOf(star, reading), go: () => select(star, true) };
+};
+
+function select(star: Star, returning = false) {
+  if (returning) visited.pop();
+  else if (focus && focus !== star) visited.push(focus);
+  opened(true);
   tracing = undefined;
   path = undefined;
   focus = star;
@@ -152,7 +177,7 @@ function select(star: Star) {
 }
 
 function drawPanel() {
-  if (path) return showPath(path, reading, actions);
+  if (path) return showPath(path, reading, { ...actions, back: before() });
   if (!focus) return closePanel();
   const star = focus;
   const near = linksOf(sky, star, reading).map((link): Neighbour => {
@@ -167,13 +192,16 @@ function drawPanel() {
         .map((s) => ({ ...s, title: titles.get(s.saga)! }))
     : [];
   const elsewhere = traveller && { traveller, sightings, roams: roams(atlas, traveller, reading) };
-  showStar(star, reading, near, elsewhere, actions);
+  showStar(star, reading, near, elsewhere, { ...actions, back: before() });
 }
 
 /** Goes to a star, even one that shines in another saga. */
 function visit(star: Star) {
   if (space) return descend(star.saga.id, undefined, star);
-  if (star.saga === saga) return select(star);
+  if (star.saga === saga) {
+    if (isHome()) enter(1.8);
+    return select(star);
+  }
   const arrive = () => {
     leaveSpace();
     openSaga(star.saga.id);
@@ -182,6 +210,7 @@ function visit(star: Star) {
   if (!observatory) return arrive();
   const from = saga.world;
   close();
+  hideHome();
   enterSpace();
   observatory.voyage(from, star.saga.world, arrive);
 }
@@ -202,6 +231,8 @@ function follow(traveller: Traveller) {
 
 function close() {
   if (!focus && !path && !tracing) return;
+  opened(false);
+  visited = [];
   focus = undefined;
   path = undefined;
   tracing = undefined;
@@ -218,6 +249,7 @@ function startTrace(from: Star) {
     `Connect ${nameOf(from, reading)} to`,
     sky.stars.filter((s) => s !== from),
     reading,
+    saga,
     (to) => trace(from, to),
   );
 }
@@ -229,6 +261,8 @@ function trace(from: Star, to: Star) {
     say(`No bond joins ${nameOf(from, reading)} and ${nameOf(to, reading)} yet`, 4);
     return;
   }
+  if (focus) visited.push(focus);
+  opened(true);
   focus = undefined;
   path = found;
   say('');
@@ -287,6 +321,7 @@ async function readUpTo(book: number) {
   path = undefined;
   tracing = undefined;
   if (focus && !isKnown(focus, reading)) focus = undefined;
+  visited = visited.filter((v) => isKnown(v, reading));
   drawBooks(saga, book, readUpTo);
   drawPanel();
   observatory?.setMood(moodOf(book));
@@ -303,23 +338,56 @@ async function readUpTo(book: number) {
 
 /* Sagas */
 
-/** Opens the sky of a saga, or its home page when there is nothing to show yet. */
-function openSaga(id: string, page?: 'home') {
+/** Puts a saga in front, with its colours. The sky itself is drawn apart. */
+function setSaga(id: string) {
   saga = atlas.sagas.find((s) => s.id === id)!;
   sky = sagaGraph(whole, id);
   focus = undefined;
   path = undefined;
   tracing = undefined;
+  visited = [];
+  waiting = undefined;
   closePanel();
   say('');
   byId('saga-title').textContent = saga.title;
   document.documentElement.dataset.world = saga.world;
   document.documentElement.dataset.saga = saga.id;
   rememberSaga(id);
+}
+
+/** Opens the sky of a saga, or its home page when there is nothing to show yet. */
+function openSaga(id: string, page?: 'home') {
+  setSaga(id);
   observatory?.open(saga, sky, moodOf(bookRead(reading, id)));
   render();
   if (bookRead(reading, id) && page !== 'home') enter(3.2);
   else home();
+}
+
+/** Turns the home page to another saga: the words change at once, and its sky comes round behind them. */
+function turnTo(id: string, way: 1 | -1) {
+  if (id === saga.id) return;
+  setSaga(id);
+  drawHome(way);
+  if (!observatory) return;
+  const draw = () => {
+    if (waiting !== draw) return;
+    waiting = undefined;
+    observatory!.open(saga, sky, moodOf(bookRead(reading, saga.id)));
+    render();
+  };
+  waiting = draw;
+  observatory.turn(way, draw);
+}
+
+/** Lets the reader choose from the whole list. */
+function chooseSaga() {
+  pickSaga(atlas, saga, reading, (id) => {
+    if (id === saga.id) return;
+    const place = (of: string) => atlas.sagas.findIndex((s) => s.id === of);
+    if (isHome()) turnTo(id, place(id) > place(saga.id) ? 1 : -1);
+    else descend(id);
+  });
 }
 
 /* Worlds */
@@ -363,8 +431,10 @@ function finished(id: string, book: number) {
 
 /** Rises from the sky until every world can be seen, or goes on to one place among them. */
 function explore(place: Place = {}) {
+  waiting?.();
   step('cosmere');
   close();
+  say('');
   hideHome();
   enterSpace();
   cosmos.setRoutes(routes(atlas, reading));
@@ -392,6 +462,7 @@ function touchWorld(world: string | undefined) {
 /** Falls from space into the sky of a saga. */
 function descend(id: string, page?: 'home', star?: Star) {
   const { world } = atlas.sagas.find((s) => s.id === id)!;
+  mark(page ?? (bookRead(reading, id) ? 'sky' : 'home'));
   cosmere.hide();
   const arrive = () => {
     leaveSpace();
@@ -404,47 +475,110 @@ function descend(id: string, page?: 'home', star?: Star) {
 
 /* Home, sky and space are steps of the browser history, so its Back button works too. */
 
-const step = (view: 'home' | 'sky' | 'cosmere') => {
+type Page = 'home' | 'sky' | 'cosmere';
+const tabs: Record<Page, HTMLElement> = {
+  home: byId('to-home'),
+  sky: byId('to-sky'),
+  cosmere: byId('to-worlds'),
+};
+/** Shows which place the reader is in. */
+function mark(page: Page) {
+  for (const [name, tab] of Object.entries(tabs)) {
+    if (name === page) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+}
+
+const step = (view: Page) => {
+  mark(view);
   if (history.state?.view === view) return;
   if (history.state?.view) history.pushState({ view }, '');
   else history.replaceState({ view }, '');
 };
 
+/** An open panel is a step too: on a phone, Back closes it. */
+function opened(open: boolean) {
+  const now = history.state;
+  if (now?.view !== 'sky' || (now.open ?? false) === open) return;
+  if (open && now.open === undefined) history.pushState({ view: 'sky', open }, '');
+  else history.replaceState({ view: 'sky', open }, '');
+}
+
 function home() {
-  step('home');
+  waiting?.();
   close();
+  say('');
+  step('home');
   observatory?.rig.fly({ yaw: 0.5, pitch: 0.12, distance: 440 }, 1.8);
-  showHome(
-    saga,
-    bookRead(reading, saga.id),
-    saved === undefined && !Object.keys(reading).length,
-    (book) => {
-      const change = book !== bookRead(reading, saga.id);
-      reading[saga.id] = book;
-      agreed[saga.id] = Math.max(book, bookRead(agreed, saga.id));
-      saveReading(reading);
-      if (change) observatory?.setMood(moodOf(book));
-      enter(change ? 3.2 : 1.8);
-    },
-    () => pickSaga(atlas, saga, reading, (id) => descend(id, 'home')),
-    () => explore(),
-  );
+  drawHome();
   render();
 }
 
+function drawHome(way?: 1 | -1) {
+  const { sagas, worlds } = atlas;
+  const index = sagas.indexOf(saga);
+  showHome(
+    {
+      saga,
+      world: worlds.find((w) => w.id === saga.world)!.name,
+      current: bookRead(reading, saga.id),
+      index,
+      total: sagas.length,
+    },
+    {
+      choose(book) {
+        const change = book !== bookRead(reading, saga.id);
+        reading[saga.id] = book;
+        agreed[saga.id] = Math.max(book, bookRead(agreed, saga.id));
+        saveReading(reading);
+        waiting?.();
+        if (change) observatory?.setMood(moodOf(book));
+        enter(change ? 3.2 : 1.8);
+      },
+      turn: (to) => turnTo(sagas[(index + to + sagas.length) % sagas.length]!.id, to),
+      list: chooseSaga,
+      drag: (dx, seconds) => observatory?.rig.drag(dx * 0.35, 0, seconds),
+    },
+    way,
+  );
+}
+
 function enter(duration: number) {
+  waiting?.();
   step('sky');
   hideHome();
   drawBooks(saga, bookRead(reading, saga.id), readUpTo);
   settle();
   render('reveal');
   compose(duration);
+  if (observatory && firstSky()) {
+    const touch = matchMedia('(pointer: coarse)').matches;
+    say(
+      touch
+        ? 'Touch a star. Two fingers move and zoom.'
+        : 'Click a star to meet somebody. Drag to turn, scroll to zoom.',
+      7,
+    );
+  }
 }
 
 addEventListener('popstate', () => {
   for (const dialog of document.querySelectorAll('dialog')) dialog.close();
   const view = history.state?.view;
-  if (view === 'cosmere') explore();
+  const inSky = !space && !isHome();
+  if (inSky && view === 'sky') {
+    if (focus || path) {
+      visited = [];
+      focus = undefined;
+      path = undefined;
+      closePanel();
+      render();
+      settle();
+      compose(1.2);
+    }
+    // The panel was already closed: this step has nothing more to undo.
+    else history.back();
+  } else if (view === 'cosmere') explore();
   else if (space) descend(saga.id, view === 'home' ? 'home' : undefined);
   else if (view === 'sky' && bookRead(reading, saga.id)) enter(1.8);
   else home();
@@ -459,27 +593,57 @@ makeSheet(close, settle);
 for (const shut of document.querySelectorAll('dialog .close')) shut.append(closeIcon());
 lightDismiss(byId<HTMLDialogElement>('about'));
 byId('open-about').addEventListener('click', () => byId<HTMLDialogElement>('about').showModal());
-byId('go-home').addEventListener('click', () => (space ? descend(saga.id, 'home') : home()));
-byId('open-cosmere').addEventListener('click', () => explore());
+const goHome = () => (space ? descend(saga.id, 'home') : home());
+byId('go-home').addEventListener('click', goHome);
+byId('pick-saga').addEventListener('click', chooseSaga);
+tabs.home.addEventListener('click', goHome);
+tabs.sky.addEventListener('click', () => {
+  if (!bookRead(reading, saga.id)) {
+    if (space) return descend(saga.id, 'home');
+    say('Say how far you have read, and the sky opens', 4);
+    return askAgain();
+  }
+  if (space) descend(saga.id);
+  else if (isHome()) enter(1.8);
+  else if (focus || path) close();
+  else compose(1.2);
+});
+tabs.cosmere.addEventListener('click', () => (space ? goTo({}) : explore()));
 const searchAll = () => {
   tracing = undefined;
   say('');
-  openSearch('Find a character', sky.stars, reading, select);
+  openSearch('Find a character', whole.stars, reading, saga, visit);
 };
 byId('open-search').addEventListener('click', searchAll);
 
+byId('closer').addEventListener('click', () => observatory?.rig.zoom(0.7, undefined, 0.45));
+byId('farther').addEventListener('click', () => observatory?.rig.zoom(1.4, undefined, 0.45));
+byId('show-all').addEventListener('click', () => {
+  observatory?.frameStars(knownStars(), 1.2);
+});
+
 addEventListener('keydown', (e) => {
-  if (document.querySelector('dialog[open]') || isHome()) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === '/') {
+    e.preventDefault();
+    return searchAll();
+  }
+  if (isHome()) {
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key] as 1 | -1 | undefined;
+    const at = atlas.sagas.indexOf(saga) + (way ?? 0);
+    if (way) turnTo(atlas.sagas[(at + atlas.sagas.length) % atlas.sagas.length]!.id, way);
+    return;
+  }
   if (space) {
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key] as 1 | -1 | undefined;
+    const typing = e.target instanceof HTMLSelectElement || e.target === canvas;
+    if (way && space.world && !typing) return goTo({ world: besides(space.world, way) });
     if (e.key !== 'Escape' || byId('cosmere').hidden) return;
     if (space.world || space.traveller) goTo({});
     else descend(saga.id);
     return;
   }
-  if (e.key === '/') {
-    e.preventDefault();
-    searchAll();
-  } else if (e.key === 'Escape') {
+  if (e.key === 'Escape') {
     if (focus || path || tracing) close();
     else if (legend.isOpen() && innerWidth < 1100) legend.close();
   }
@@ -494,9 +658,11 @@ canvas.addEventListener('keydown', (e) => {
   const way = turn[e.key];
   if (way) {
     e.preventDefault();
-    observatory?.pilot.drag(...way, 1);
-  } else if (e.key === '+' || e.key === '=') observatory?.pilot.zoom(0.85);
-  else if (e.key === '-') observatory?.pilot.zoom(1.18);
+    if (e.shiftKey && !space) observatory?.rig.pan(...way);
+    else observatory?.pilot.drag(...way, 1);
+  } else if (e.key === '+' || e.key === '=') observatory?.pilot.zoom(0.8, undefined, 0.25);
+  else if (e.key === '-') observatory?.pilot.zoom(1.25, undefined, 0.25);
+  else if (e.key === '0' && !space) observatory?.frameStars(knownStars(), 1.2);
 });
 addEventListener('resize', () => {
   if (space) survey(0.6);
@@ -504,4 +670,6 @@ addEventListener('resize', () => {
 });
 
 if (!observatory) say('This browser cannot draw the sky, but the search still lists every character.');
+// After a reload no panel is open, whatever the history says.
+if (history.state?.open) history.replaceState({ view: 'sky' }, '');
 openSaga(saga.id);
