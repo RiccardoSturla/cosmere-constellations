@@ -9,7 +9,7 @@ export interface SkyMood {
   sun: string;
   /** 0 to 1. */
   mistAmount: number;
-  /** 0 to 1: how much ash falls. */
+  /** 0 to 1: how much ash falls, or how much light rises on a stormy world. */
   ash: number;
 }
 

@@ -15,7 +15,7 @@ export const stormlightArchive: Saga = {
       mood: {
         zenith: '#07111c',
         haze: '#14344a',
-        horizon: '#587984',
+        horizon: '#466b78',
         mist: '#5c8791',
         sun: '#ffdf9e',
         mistAmount: 0.4,
