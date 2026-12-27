@@ -112,7 +112,10 @@ export type SceneryId =
   | 'islands'
   | 'spores'
   | 'hion'
-  | 'dawn';
+  | 'dawn'
+  | 'trenches'
+  | 'reef'
+  | 'embers';
 
 export interface Saga {
   id: string;

@@ -104,6 +104,36 @@
   --ember-ink: #1c1502;
 }
 
+[data-saga="edgedancer"] {
+  --ink: #fff6e8;
+  --ink-soft: #dcc6a8;
+  --plate: #141a28;
+  --plate-high: #2c3850;
+  --edge: #64708c;
+  --ember: #ffcf7d;
+  --ember-ink: #201403;
+}
+
+[data-saga="dawnshard"] {
+  --ink: #effaf6;
+  --ink-soft: #b2d2cb;
+  --plate: #071b22;
+  --plate-high: #113c45;
+  --edge: #397078;
+  --ember: #ffd98a;
+  --ember-ink: #1c1403;
+}
+
+[data-saga="emberdark"] {
+  --ink: #fff1e6;
+  --ink-soft: #d9b8a8;
+  --plate: #0f0a12;
+  --plate-high: #2b1a24;
+  --edge: #6e4038;
+  --ember: #ffa45a;
+  --ember-ink: #220f03;
+}
+
 [data-world="lumar"] {
   --ink: #f0fbf2;
   --ink-soft: #b0d6bf;
