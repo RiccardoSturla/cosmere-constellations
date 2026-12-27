@@ -54,6 +54,17 @@ export function swatch(kind: BondKind) {
   return icon;
 }
 
+/** A star on its way around a world: it marks people who are known on more than one. */
+export const orbitIcon = () => {
+  const icon = svg(
+    '0 0 24 10',
+    ['ellipse', { cx: 12, cy: 5, rx: 10, ry: 3.8, 'stroke-width': 1 }],
+    ['circle', { cx: 19.5, cy: 2.8, r: 1.7, fill: 'currentColor', stroke: 'none' }],
+  );
+  icon.classList.add('swatch');
+  return icon;
+};
+
 export const closeIcon = () => svg('0 0 24 24', ['path', { d: 'M6 6l12 12M18 6L6 18' }]);
 
 /** Closes a dialog when its backdrop is touched. */

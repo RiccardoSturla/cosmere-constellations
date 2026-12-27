@@ -1,8 +1,8 @@
 import type { Star, Step } from '../atlas/graph';
 import { knownEntries, nameOf, stageOf } from '../atlas/graph';
 import { KINDS } from '../atlas/kinds';
-import type { Reading } from '../atlas/types';
-import { button, byId, closeIcon, el, swatch } from './dom';
+import type { Reading, Sighting, Traveller } from '../atlas/types';
+import { button, byId, closeIcon, el, orbitIcon, swatch } from './dom';
 
 export interface Neighbour {
   star: Star;
@@ -10,22 +10,40 @@ export interface Neighbour {
   text: string;
 }
 
+/** The same person in other sagas, once the reader can tell. */
+export interface Elsewhere {
+  traveller: Traveller;
+  sightings: (Sighting & { title: string })[];
+}
+
 interface Actions {
   go: (star: Star) => void;
+  meet: (traveller: Traveller, sighting: Sighting) => void;
+  follow: (traveller: Traveller) => void;
   trace: (from: Star) => void;
   close: () => void;
 }
 
 const panel = byId('panel');
 
-const row = (title: string, { kind, text }: Omit<Neighbour, 'star'>, onClick: () => void, place?: string) =>
+const row = (title: string, { kind, text }: Omit<Neighbour, 'star'>, onClick: () => void) =>
   button(
     'bond',
     onClick,
     swatch(kind),
     el('span', 'who', title),
-    el('span', 'kind', place ? `${KINDS[kind].name}, in ${place}` : KINDS[kind].name),
+    el('span', 'kind', KINDS[kind].name),
     el('span', 'what', text),
+  );
+
+export const sightingRow = (sighting: Sighting, place: string, onClick: () => void) =>
+  button(
+    'bond sighting',
+    onClick,
+    orbitIcon(),
+    el('span', 'who', sighting.as),
+    el('span', 'kind', place),
+    el('span', 'what', sighting.text),
   );
 
 function head(title: string, subtitle: string, color: string | undefined, close: () => void) {
@@ -57,7 +75,7 @@ export function showStar(
   star: Star,
   reading: Reading,
   near: Neighbour[],
-  beyond: Neighbour[],
+  elsewhere: Elsewhere | undefined,
   actions: Actions,
 ) {
   const entries = knownEntries(star, reading);
@@ -93,10 +111,16 @@ export function showStar(
     actionsRow.append(link);
   }
   content.push(actionsRow);
-  if (beyond.length) {
+  if (elsewhere) {
+    const { traveller, sightings } = elsewhere;
     content.push(
-      el('h3', '', 'Elsewhere in the Cosmere'),
-      ...beyond.map((n) => row(nameOf(n.star, reading), n, () => actions.go(n.star), n.star.saga.title)),
+      el('h3', '', `${traveller.name}, elsewhere in the Cosmere`),
+      ...sightings.map((s) => sightingRow(s, s.title, () => actions.meet(traveller, s))),
+      el(
+        'div',
+        'actions',
+        button('', () => actions.follow(traveller), `Follow ${traveller.name} across the worlds`),
+      ),
     );
   }
   content.push(

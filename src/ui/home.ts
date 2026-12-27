@@ -6,10 +6,12 @@ let leaving = 0;
 
 /** The first page: what this is, and how far the reader is. No name is shown before the answer. */
 export function showHome(
+  sagas: Saga[],
   saga: Saga,
   current: number,
   firstVisit: boolean,
   onChoose: (book: number) => void,
+  onSaga: (id: string) => void,
   onExplore: () => void,
 ) {
   // The page can be asked for again while it is still fading out.
@@ -22,7 +24,16 @@ export function showHome(
   host.replaceChildren(
     el('h1', '', 'Constellore'),
     el('p', 'lead', firstVisit || current ? `${intro} ${rule}` : rule),
-    el('h2', '', el('span', 'home-saga', saga.title), question),
+    el(
+      'div',
+      'sagas',
+      ...sagas.map(({ id, title }) => {
+        const tab = button('saga', () => id !== saga.id && onSaga(id), title);
+        tab.setAttribute('aria-pressed', String(id === saga.id));
+        return tab;
+      }),
+    ),
+    el('h2', '', question),
     el(
       'div',
       'choices',

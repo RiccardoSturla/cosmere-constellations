@@ -2,7 +2,7 @@ import '@fontsource/goudy-bookletter-1911/400.css';
 import '@fontsource-variable/alegreya/wght.css';
 import '@fontsource-variable/alegreya/wght-italic.css';
 import './styles.css';
-import { atlas as published } from './atlas/atlas';
+import { atlas } from './atlas/atlas';
 import {
   bookRead,
   buildGraph,
@@ -17,9 +17,9 @@ import {
   sagaGraph,
   stageOf,
 } from './atlas/graph';
-import { routes } from './atlas/travellers';
-import type { BondKind, Saga } from './atlas/types';
-import { loadReading, saveReading } from './reading';
+import { routes, trail, travellerAt, worldsOf } from './atlas/travellers';
+import type { BondKind, Saga, Sighting, Traveller } from './atlas/types';
+import { lastSaga, loadReading, rememberSaga, saveReading } from './reading';
 import { Cosmos } from './scene/cosmos';
 import { Observatory } from './scene/observatory';
 import { drawBooks } from './ui/books';
@@ -31,10 +31,6 @@ import { closePanel, makeSheet, type Neighbour, showPath, showStar } from './ui/
 import { openSearch } from './ui/search';
 import { look } from './view';
 
-// `vite --mode crossings` opens an invented atlas with two sagas, to try what joins them.
-const atlas =
-  import.meta.env.MODE === 'crossings' ? (await import('./atlas/two-sagas.fixture')).twoSagas : published;
-
 const whole = buildGraph(atlas);
 const saved = loadReading(atlas);
 const reading = saved ?? {};
@@ -42,23 +38,36 @@ const reading = saved ?? {};
 const agreed = { ...reading };
 const muted = new Set<BondKind>();
 
-let saga: Saga = atlas.sagas.find((s) => reading[s.id]) ?? atlas.sagas[0]!;
+const last = lastSaga();
+let saga: Saga =
+  atlas.sagas.find((s) => s.id === last) ?? atlas.sagas.find((s) => reading[s.id]) ?? atlas.sagas[0]!;
 let sky: Graph = sagaGraph(whole, saga.id);
 let focus: Star | undefined;
 let path: Step[] | undefined;
 /** The start of a path that waits for its other end. */
 let tracing: Star | undefined;
-/** Set while the reader is among the worlds, with the one in front if there is one. */
-let space: { world?: string | undefined } | undefined;
+/** Set while the reader is among the worlds, with the one in front or the person being followed. */
+let space: Place | undefined;
+interface Place {
+  world?: string | undefined;
+  traveller?: Traveller | undefined;
+}
 
 const canvas = byId<HTMLCanvasElement>('sky');
 const panel = byId('panel');
 const cosmos = new Cosmos(atlas);
-const cosmere = makeCosmere(atlas, { visit: goTo, enter: descend, back: () => descend(saga.id) });
+const cosmere = makeCosmere(atlas, {
+  visit: (world) => goTo({ world }),
+  enter: (id) => descend(id),
+  back: () => descend(saga.id),
+  follow,
+  meet,
+  finished,
+});
 cosmos.names = cosmere.names;
 let observatory: Observatory | undefined;
 try {
-  observatory = new Observatory(canvas, byId('names'), cosmos, touch, goTo, () => {
+  observatory = new Observatory(canvas, byId('names'), cosmos, touch, touchWorld, () => {
     render();
     settle();
     compose();
@@ -79,7 +88,10 @@ function say(text: string, seconds = 0) {
 }
 
 function render(event?: 'reveal' | 'trace') {
-  observatory?.show(look(sky, reading, { focus, path, muted, asleep: isHome() }), event);
+  const travellers = new Set(
+    sky.stars.filter((s) => isKnown(s, reading) && travellerAt(atlas, saga.id, s.character, reading)),
+  );
+  observatory?.show(look(sky, reading, { focus, path, muted, travellers, asleep: isHome() }), event);
 }
 
 /** Tells the sky which part of the screen is free. */
@@ -109,7 +121,7 @@ function survey(duration?: number) {
     bottom: byId('foot').offsetHeight + 4,
   };
   if (!wide) insets.bottom = innerHeight - page.top;
-  else if (space?.world) insets.left = page.right;
+  else if (space?.world || space?.traveller) insets.left = page.right;
   if (space?.world) cosmos.visit(space.world, insets, duration);
   else cosmos.overview(insets, duration);
 }
@@ -126,7 +138,7 @@ function compose(duration?: number) {
   } else observatory?.frameStars(knownStars(), duration);
 }
 
-const actions = { go: visit, trace: startTrace, close };
+const actions = { go: visit, trace: startTrace, close, meet, follow };
 
 function select(star: Star) {
   tracing = undefined;
@@ -143,23 +155,23 @@ function drawPanel() {
   if (path) return showPath(path, reading, actions);
   if (!focus) return closePanel();
   const star = focus;
-  const all = linksOf(whole, star, reading).map((link): Neighbour => {
+  const near = linksOf(sky, star, reading).map((link): Neighbour => {
     const { kind, text } = stageOf(link, reading)!;
     return { star: otherEnd(link, star), kind, text };
   });
-  const isNear = (n: Neighbour) => n.star.saga === star.saga;
-  showStar(
-    star,
-    reading,
-    all.filter(isNear),
-    all.filter((n) => !isNear(n)),
-    actions,
-  );
+  const traveller = travellerAt(atlas, saga.id, star.character, reading);
+  const titles = new Map([...atlas.sagas, ...atlas.planned].map((s) => [s.id, s.title]));
+  const sightings = traveller
+    ? trail(traveller, reading)
+        .filter((s) => s.saga !== saga.id)
+        .map((s) => ({ ...s, title: titles.get(s.saga)! }))
+    : [];
+  showStar(star, reading, near, traveller && { traveller, sightings }, actions);
 }
 
 /** Goes to a star, even one that shines in another saga. */
 function visit(star: Star) {
-  // A bond is only listed when both of its sagas have been read, so this never stops at the home page.
+  if (space) return descend(star.saga.id, undefined, star);
   if (star.saga === saga) return select(star);
   const arrive = () => {
     leaveSpace();
@@ -171,6 +183,20 @@ function visit(star: Star) {
   close();
   enterSpace();
   observatory.voyage(from, star.saga.world, arrive);
+}
+
+/** Goes where a traveller was seen: to their star, or to the world when its sky is not drawn. */
+function meet(traveller: Traveller, { saga: id }: Sighting) {
+  const star = whole.byKey.get(`${id}/${traveller.character}`);
+  if (star) return visit(star);
+  const world = atlas.planned.find((s) => s.id === id)!.world;
+  if (space) goTo({ world });
+  else explore({ world });
+}
+
+function follow(traveller: Traveller) {
+  if (space) goTo({ traveller });
+  else explore({ traveller });
 }
 
 function close() {
@@ -286,6 +312,8 @@ function openSaga(id: string, page?: 'home') {
   closePanel();
   say('');
   byId('saga-title').textContent = saga.title;
+  document.documentElement.dataset.world = saga.world;
+  rememberSaga(id);
   observatory?.open(saga, sky, moodOf(bookRead(reading, id)));
   render();
   if (bookRead(reading, id) && page !== 'home') enter(3.2);
@@ -296,6 +324,7 @@ function openSaga(id: string, page?: 'home') {
 
 const enterSpace = () => {
   space = {};
+  document.documentElement.dataset.world = '';
   document.body.classList.add('in-space');
 };
 const leaveSpace = () => {
@@ -304,38 +333,66 @@ const leaveSpace = () => {
   document.body.classList.remove('in-space');
 };
 
-/** Rises from the sky until every world can be seen. */
-function explore() {
+const knownTravellers = () => atlas.travellers.filter((t) => trail(t, reading).length);
+
+/** Shows the page and the camera for the place in `space`. */
+function arrange(duration?: number) {
+  const { world, traveller } = space!;
+  const sightings = traveller && trail(traveller, reading);
+  cosmos.setTrail(sightings && worldsOf(atlas, sightings));
+  if (world) cosmere.showWorld(world, reading);
+  else if (sightings) cosmere.showTraveller(traveller, sightings);
+  else cosmere.showAll(knownTravellers());
+  survey(duration);
+}
+
+/** The reader finished a book of a saga that has no sky: somebody may be recognised. */
+function finished(id: string, book: number) {
+  const before = knownTravellers();
+  if (book) reading[id] = book;
+  else delete reading[id];
+  saveReading(reading);
+  cosmos.setRoutes(routes(atlas, reading));
+  const fresh = knownTravellers().filter((t) => !before.includes(t));
+  if (fresh.length) say(`You can now follow ${fresh.map((t) => t.name).join(', ')}`, 4);
+}
+
+/** Rises from the sky until every world can be seen, or goes on to one place among them. */
+function explore(place: Place = {}) {
   step('cosmere');
   close();
   hideHome();
   enterSpace();
-  const joined = routes(atlas, reading);
-  cosmos.setRoutes(joined);
+  cosmos.setRoutes(routes(atlas, reading));
   const arrive = () => {
-    cosmere.showAll(joined.length > 0);
-    survey(3.2);
+    space = place;
+    arrange(3.2);
   };
   if (observatory) observatory.ascend(saga.world, arrive);
   else arrive();
 }
 
 /** Travels to a world, or back to where all of them can be seen. */
-function goTo(world?: string) {
-  if (!space || byId('cosmere').hidden || space.world === world) return;
-  space.world = world;
-  if (world) cosmere.showWorld(world, reading);
-  else cosmere.showAll(routes(atlas, reading).length > 0);
-  survey();
+function goTo(place: Place) {
+  if (!space || byId('cosmere').hidden) return;
+  if (space.world === place.world && space.traveller === place.traveller) return;
+  space = place;
+  arrange();
+}
+
+function touchWorld(world: string | undefined) {
+  // Touching the empty space leaves a world, but does not lose the person being followed.
+  if (world || !space?.traveller) goTo({ world });
 }
 
 /** Falls from space into the sky of a saga. */
-function descend(id: string, page?: 'home') {
+function descend(id: string, page?: 'home', star?: Star) {
   const { world } = atlas.sagas.find((s) => s.id === id)!;
   cosmere.hide();
   const arrive = () => {
     leaveSpace();
     openSaga(id, page);
+    if (star) select(star);
   };
   if (observatory) observatory.descend(world, arrive);
   else arrive();
@@ -354,6 +411,7 @@ function home() {
   close();
   observatory?.rig.fly({ yaw: 0.5, pitch: 0.12, distance: 440 }, 1.8);
   showHome(
+    atlas.sagas,
     saga,
     bookRead(reading, saga.id),
     saved === undefined && !Object.keys(reading).length,
@@ -365,7 +423,8 @@ function home() {
       if (change) observatory?.setMood(moodOf(book));
       enter(change ? 3.2 : 1.8);
     },
-    explore,
+    (id) => descend(id, 'home'),
+    () => explore(),
   );
   render();
 }
@@ -398,7 +457,7 @@ for (const shut of document.querySelectorAll('dialog .close')) shut.append(close
 lightDismiss(byId<HTMLDialogElement>('about'));
 byId('open-about').addEventListener('click', () => byId<HTMLDialogElement>('about').showModal());
 byId('go-home').addEventListener('click', () => (space ? descend(saga.id, 'home') : home()));
-byId('open-cosmere').addEventListener('click', explore);
+byId('open-cosmere').addEventListener('click', () => explore());
 const searchAll = () => {
   tracing = undefined;
   say('');
@@ -410,7 +469,7 @@ addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]') || isHome()) return;
   if (space) {
     if (e.key !== 'Escape' || byId('cosmere').hidden) return;
-    if (space.world) goTo();
+    if (space.world || space.traveller) goTo({});
     else descend(saga.id);
     return;
   }
