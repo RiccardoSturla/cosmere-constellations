@@ -2,13 +2,17 @@
 
 An interactive sky of fantasy sagas. Every character is a star, and every bond is a line between them.
 
-It starts with the first Mistborn trilogy by Brandon Sanderson, and it is built to grow into the rest of the Cosmere, including the characters who travel from one saga to another.
+It covers the first Mistborn trilogy and the five novels of The Stormlight Archive by Brandon Sanderson, and it is built to grow into the rest of the Cosmere. It also follows the characters who walk from one saga to another under different names.
 
 ![The sky of Mistborn after the first book: named stars joined by lines above a city of spires, with a low red sun](docs/sky.png)
 
 The picture shows the sky after *The Final Empire*, so it contains spoilers for that book.
 
 ![The worlds of the Cosmere as planets with rings, with ash-covered Scadrial in front](docs/worlds.png)
+
+![A dashed line that joins eight planets, with the name one traveller used on each of them](docs/traveller.png)
+
+The second picture follows one traveller through every saga, so it contains spoilers for all of them.
 
 Every saga has its own sky above one of these worlds. Their looks and places are imagined and drawn by code: this is not an official map.
 
@@ -17,6 +21,7 @@ Every saga has its own sky above one of these worlds. Their looks and places are
 - **Only shows what you have read.** Pick the last book you finished: characters, bonds, deaths and even names from later books stay hidden.
 - **Changes with the story.** Bonds can turn from friendship to conflict, and the sky itself gets heavier with mist and ash.
 - **Travels between worlds.** Rise through the mists of a sky, fly from planet to planet and come down into another saga.
+- **Follows the travellers.** Some people appear on many worlds as somebody else. Once your books are enough to recognise them, it draws their way from planet to planet.
 - **Traces connections.** Choose two characters and it follows the shortest chain of bonds between them.
 - **Does not rely on colour.** Each kind of bond has its own line: plain, double, dotted, dashed or jagged.
 - **Works on a phone, with a keyboard and with reduced motion.** The search lists every character for people who do not use the map.
@@ -50,13 +55,13 @@ Star positions come from a spring simulation with a fixed seed, so the same data
 
 1. Create a folder in `src/atlas/sagas/` with its books, groups, characters and bonds. Use `mistborn-era-1` as a model.
 2. Add it to `src/atlas/atlas.ts`. If it happens on a new world, describe that in `src/atlas/worlds.ts`: colours, seas, clouds and moons.
-3. If a character already lives in another saga, use the same `character` id and add a `self` crossing in `src/atlas/crossings.ts`. It says which books reveal that they are the same person.
-4. Run `npm test`: it finds unknown names, bonds that start too early and identities that are never explained.
+3. If somebody also appears in another saga, use the same `character` id and add them to `src/atlas/travellers.ts`. `after` says which other books reveal who they are.
+4. Run `npm test`: it finds unknown names, bonds that start too early, names that spoil a later book and people who appear twice without an explanation.
 
-`npx vite --mode crossings` opens two invented sagas joined by one traveller, to see how crossings behave.
+A saga without a sky can still be listed in `planned`, with its books: readers can mark them as finished, and travellers are recognised there too.
 
 ## Unofficial
 
-This is a free fan project. It is not affiliated with or endorsed by Brandon Sanderson or Dragonsteel, who created Mistborn and the Cosmere and own the rights to them. Follow the [Coppermind](https://coppermind.net) links for the full story of each character.
+This is a free fan project. It is not affiliated with or endorsed by Brandon Sanderson or Dragonsteel, who created Mistborn, The Stormlight Archive and the Cosmere and own the rights to them. Follow the [Coppermind](https://coppermind.net) links for the full story of each character.
 
 The code is released under the [MIT license](LICENSE).
