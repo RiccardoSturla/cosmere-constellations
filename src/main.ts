@@ -17,7 +17,7 @@ import {
   sagaGraph,
   stageOf,
 } from './atlas/graph';
-import { routes, trail, travellerAt, worldsOf } from './atlas/travellers';
+import { roams, routes, trail, travellerAt, worldsOf } from './atlas/travellers';
 import type { BondKind, Saga, Sighting, Traveller } from './atlas/types';
 import { lastSaga, loadReading, rememberSaga, saveReading } from './reading';
 import { Cosmos } from './scene/cosmos';
@@ -25,7 +25,7 @@ import { Observatory } from './scene/observatory';
 import { drawBooks } from './ui/books';
 import { makeCosmere } from './ui/cosmere';
 import { byId, closeIcon, lightDismiss } from './ui/dom';
-import { hideHome, isHome, showHome } from './ui/home';
+import { hideHome, isHome, pickSaga, showHome } from './ui/home';
 import { makeLegend } from './ui/legend';
 import { closePanel, makeSheet, type Neighbour, showPath, showStar } from './ui/panel';
 import { openSearch } from './ui/search';
@@ -166,7 +166,8 @@ function drawPanel() {
         .filter((s) => s.saga !== saga.id)
         .map((s) => ({ ...s, title: titles.get(s.saga)! }))
     : [];
-  showStar(star, reading, near, traveller && { traveller, sightings }, actions);
+  const elsewhere = traveller && { traveller, sightings, roams: roams(atlas, traveller, reading) };
+  showStar(star, reading, near, elsewhere, actions);
 }
 
 /** Goes to a star, even one that shines in another saga. */
@@ -313,6 +314,7 @@ function openSaga(id: string, page?: 'home') {
   say('');
   byId('saga-title').textContent = saga.title;
   document.documentElement.dataset.world = saga.world;
+  document.documentElement.dataset.saga = saga.id;
   rememberSaga(id);
   observatory?.open(saga, sky, moodOf(bookRead(reading, id)));
   render();
@@ -325,6 +327,7 @@ function openSaga(id: string, page?: 'home') {
 const enterSpace = () => {
   space = {};
   document.documentElement.dataset.world = '';
+  document.documentElement.dataset.saga = '';
   document.body.classList.add('in-space');
 };
 const leaveSpace = () => {
@@ -333,7 +336,7 @@ const leaveSpace = () => {
   document.body.classList.remove('in-space');
 };
 
-const knownTravellers = () => atlas.travellers.filter((t) => trail(t, reading).length);
+const knownTravellers = () => atlas.travellers.filter((t) => roams(atlas, t, reading));
 
 /** Shows the page and the camera for the place in `space`. */
 function arrange(duration?: number) {
@@ -346,11 +349,12 @@ function arrange(duration?: number) {
   survey(duration);
 }
 
-/** The reader finished a book of a saga that has no sky: somebody may be recognised. */
+/** The reader finished a book of a saga, on the page of its world: somebody may be recognised. */
 function finished(id: string, book: number) {
   const before = knownTravellers();
   if (book) reading[id] = book;
   else delete reading[id];
+  agreed[id] = Math.max(book, bookRead(agreed, id));
   saveReading(reading);
   cosmos.setRoutes(routes(atlas, reading));
   const fresh = knownTravellers().filter((t) => !before.includes(t));
@@ -411,7 +415,6 @@ function home() {
   close();
   observatory?.rig.fly({ yaw: 0.5, pitch: 0.12, distance: 440 }, 1.8);
   showHome(
-    atlas.sagas,
     saga,
     bookRead(reading, saga.id),
     saved === undefined && !Object.keys(reading).length,
@@ -423,7 +426,7 @@ function home() {
       if (change) observatory?.setMood(moodOf(book));
       enter(change ? 3.2 : 1.8);
     },
-    (id) => descend(id, 'home'),
+    () => pickSaga(atlas, saga, reading, (id) => descend(id, 'home')),
     () => explore(),
   );
   render();
