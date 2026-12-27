@@ -7,7 +7,7 @@ export const mistbornEra1: Saga = {
   title: 'Mistborn: The Original Trilogy',
   world: 'scadrial',
   author: 'Brandon Sanderson',
-  skyline: 'spires',
+  scenery: 'spires',
   books: [
     {
       number: 1,

@@ -3,8 +3,12 @@ import * as THREE from 'three';
 import { random } from '../atlas/layout';
 import type { Saga, SkyMood } from '../atlas/types';
 import { CHART, cloudTexture, makeDust, POLE, turned } from './heavens';
+import { SCENERY } from './scenery';
 import { attribute, reducedMotion, shared } from './shared';
+import type { Draw } from './skylines';
 
+/** Moons a sky can have. The shader needs a fixed number. */
+const MOONS = 3;
 const COLORS = ['zenith', 'haze', 'horizon', 'mist', 'sun'] as const;
 
 /** Everything behind the stars: dusk, mists, a low sun, the skyline and what floats in the air. */
@@ -22,8 +26,21 @@ export class Backdrop {
     ash: { value: 0 },
     /** 1 when a skyline hides the ground. */
     ground: { value: 0 },
-    /** 1 on Roshar: lightning far away, three moons, and light that rises instead of ash that falls. */
+  };
+  /** What depends on the world and not on the book. */
+  private readonly scenery = {
     storm: { value: 0 },
+    toSun: { value: new THREE.Vector3(0, 0, -1) },
+    /** Cosine of the size of the sun. */
+    sunEdge: { value: 2 },
+    moonAt: { value: Array.from({ length: MOONS }, () => new THREE.Vector4(0, 0, -1, 0)) },
+    moonColor: { value: Array.from({ length: MOONS }, () => new THREE.Color()) },
+    lightA: { value: new THREE.Color() },
+    lightB: { value: new THREE.Color() },
+    airA: { value: new THREE.Color() },
+    airB: { value: new THREE.Color() },
+    drift: { value: new THREE.Vector2(0, -1) },
+    soft: { value: 0 },
   };
   private skyline: THREE.Mesh | undefined;
   private readonly dust = makeDust();
@@ -34,8 +51,28 @@ export class Backdrop {
   }
 
   open(saga: Saga) {
-    this.mood.ground.value = saga.skyline ? 1 : 0;
-    this.mood.storm.value = saga.skyline === 'plateaus' ? 1 : 0;
+    const { draw, lift = 0, lights, sun, moons, air, storm } = SCENERY[saga.scenery ?? 'spires'];
+    const now = this.scenery;
+    this.mood.ground.value = saga.scenery ? 1 : 0;
+    now.storm.value = storm ? 1 : 0;
+    now.toSun.value.set(...sun.at, -1).normalize();
+    now.sunEdge.value = sun.size ? Math.cos(sun.size) : 2;
+    for (const [i, place] of now.moonAt.value.entries()) {
+      const moon = moons[i];
+      if (!moon) {
+        place.set(0, 0, -1, 0);
+        continue;
+      }
+      const { x, y, z } = new THREE.Vector3(...moon.at, -1).normalize();
+      place.set(x, y, z, moon.size);
+      now.moonColor.value[i]!.set(moon.color);
+    }
+    now.lightA.value.set(lights[0]);
+    now.lightB.value.set(lights[1]);
+    now.airA.value.set(air.tints[0]);
+    now.airB.value.set(air.tints[1]);
+    now.drift.value.set(...air.drift);
+    now.soft.value = air.soft ? 1 : 0;
     if (this.skyline) {
       this.far.remove(this.skyline);
       this.skyline.geometry.dispose();
@@ -43,8 +80,8 @@ export class Backdrop {
       (this.skyline.material as THREE.Material).dispose();
       this.skyline = undefined;
     }
-    if (saga.skyline) {
-      this.skyline = this.horizon(saga.skyline === 'spires' ? drawSpires : drawPlateaus);
+    if (saga.scenery) {
+      this.skyline = this.horizon(draw, lift);
       this.far.add(this.skyline);
     }
   }
@@ -70,7 +107,13 @@ export class Backdrop {
       side: THREE.BackSide,
       depthTest: false,
       depthWrite: false,
-      uniforms: { time: shared.time, turn: shared.turn, noise: { value: cloudTexture() }, ...this.mood },
+      uniforms: {
+        time: shared.time,
+        turn: shared.turn,
+        noise: { value: cloudTexture() },
+        ...this.mood,
+        ...this.scenery,
+      },
       vertexShader: /* glsl */ `
         varying vec3 direction;
         void main() {
@@ -79,17 +122,36 @@ export class Backdrop {
         }`,
       fragmentShader: /* glsl */ `
         varying vec3 direction;
-        uniform float mistAmount, ground, time, storm;
+        uniform float mistAmount, ground, time, storm, sunEdge;
+        uniform vec3 toSun;
+        uniform vec4 moonAt[${MOONS}];
+        uniform vec3 moonColor[${MOONS}];
         ${CHART}
         uniform sampler2D noise;
         uniform vec3 zenith, haze, horizon, mist, sun;
-        // A small moon with its dark side.
-        vec3 moon(vec3 d, vec3 at, float size, vec3 tint) {
-          vec3 to = normalize(at);
-          float away = acos(clamp(dot(d, to), -1.0, 1.0)) / size;
+        // A moon with its dark side. The big ones have seas, and are nearly full.
+        void moon(inout vec3 color, vec3 d, vec4 at, vec3 tint) {
+          if (at.w <= 0.0) return;
+          float near = smoothstep(0.03, 0.09, at.w);
+          vec3 from = (d - at.xyz) / at.w;
+          float away = acos(clamp(dot(d, at.xyz), -1.0, 1.0)) / at.w;
           float edge = fwidth(away);
-          float lit = smoothstep(0.75, 1.15, length((d - to) / size - vec3(0.42, 0.3, 0.0)));
-          return tint * ((1.0 - smoothstep(1.0 - edge, 1.0, away)) * (0.1 + lit * 0.55) + exp(-away * 0.9) * 0.1);
+          float lit = mix(smoothstep(0.75, 1.15, length(from - vec3(0.42, 0.3, 0.0))),
+            smoothstep(2.05, 0.75, length(from - vec3(-0.5, 0.35, 0.0))), near);
+          float seas = texture2D(noise, from.xy * 0.16 + at.xy).r * 0.6 + texture2D(noise, from.xy * 0.4).r * 0.4;
+          vec3 face = tint * mix(1.0, 0.6 + smoothstep(0.3, 0.7, seas) * 0.5, near);
+          color += tint * exp(-away * mix(0.9, 1.5, near)) * mix(0.1, 0.34, near);
+          color = mix(color, color * 0.4 + face * (0.1 + lit * mix(0.62, 0.8, near)), 1.0 - smoothstep(1.0 - edge, 1.0, away));
+        }
+        // Clouds in heaps: rounded on top, and thicker than any noise alone would be.
+        float heaps(vec2 at) {
+          float sum = 0.0, part = 0.5;
+          for (int i = 0; i < 4; i++) {
+            sum += part * (1.0 - abs(texture2D(noise, at).r * 2.0 - 1.0));
+            at = at * 2.1 + 0.37;
+            part *= 0.5;
+          }
+          return sum;
         }
         void main() {
           vec3 d = normalize(direction);
@@ -104,25 +166,40 @@ export class Backdrop {
           color = mix(color, zenith, smoothstep(-0.04, 0.62, height));
           color = mix(color, mist, cloud * mistAmount * 0.55 * smoothstep(0.8, -0.35, height));
 
-          if (storm > 0.0) {
-            // Slow, soft lightning inside the clouds: it never flashes the whole sky.
-            float beat = time * 0.11;
-            float where = fract(sin(floor(beat) * 41.7) * 437.5) * 6.2831853;
-            float bolt = pow(max(0.0, sin(fract(beat) * 3.1415927)), 24.0);
-            float near = pow(max(0.0, cos(atan(d.x, -d.z) - where)), 14.0) * smoothstep(0.42, -0.1, height);
-            color += mix(mist, sun, 0.5) * bolt * near * (0.12 + cloud * 0.5) * mistAmount;
-            color += moon(d, vec3(0.235, 0.27, -1.0), 0.016, vec3(0.72, 0.56, 0.98)) * storm;
-            color += moon(d, vec3(0.105, 0.3, -1.0), 0.025, vec3(0.72, 0.87, 1.0)) * storm;
-            color += moon(d, vec3(0.02, 0.245, -1.0), 0.012, vec3(0.56, 0.92, 0.7)) * storm;
+          for (int i = 0; i < ${MOONS}; i++) moon(color, d, moonAt[i], mix(moonColor[i], sun, 0.22));
+
+          if (storm > 0.0 && height < 0.5) {
+            // The wall of a great storm. It stands all around, and opens in front of the big moon.
+            float side = atan(d.x, -d.z);
+            float gap = abs(atan(sin(side - 0.02), cos(side - 0.02)));
+            float rise = smoothstep(0.1, 0.62, gap) * (0.8 + 0.2 * sin(side * 2.0 + 0.6));
+            vec2 at = vec2(side / 6.2831853 * 2.0 + time * 0.0006, height * 0.62 - time * 0.0004);
+            float pile = heaps(at);
+            float top = -0.37 + rise * 0.6 + (pile - 0.5) * 0.4;
+            float under = top - height;
+            float inside = smoothstep(0.0, 0.02, under);
+            float folds = heaps(at * 1.7 + vec2(0.0, pile * 0.22));
+            float moonlight = exp(-gap * 2.2);
+            vec3 wall = mix(haze * 0.95, zenith * 0.9, smoothstep(0.0, 0.34, under));
+            wall += haze * (folds - 0.42) * 1.15;
+            // The light of the moon catches the edge, more where it is near.
+            wall += mix(mist, sun, 0.35) * exp(-max(under, 0.0) * 30.0) * (0.08 + moonlight * 0.5);
+            wall += mist * max(folds - 0.5, 0.0) * moonlight * 0.4;
+            // Slow, soft lightning inside the wall: it never flashes the whole sky.
+            float beat = time * 0.13;
+            float where = fract(sin(floor(beat) * 41.7) * 437.5) * 3.2 - 1.2;
+            float bolt = pow(max(0.0, sin(fract(beat) * 3.1415927)), 18.0);
+            float close = exp(-pow((side - where) * 3.4, 2.0) - pow((height - top + 0.16) * 5.5, 2.0));
+            wall += mix(mist, sun, 0.55) * bolt * close * (0.25 + folds * 0.9);
+            color = mix(color, wall, inside * 0.94);
           }
 
-          vec3 toSun = normalize(vec3(0.05, -0.2, -1.0));
           float facing = dot(d, toSun);
-          float disc = smoothstep(0.0, 0.0003, facing - mix(0.99555, 0.9984, storm));
-          color += sun * pow(max(facing, 0.0), 18.0) * 0.24;
+          float disc = smoothstep(0.0, 0.0003, facing - sunEdge);
+          color += sun * pow(max(facing, 0.0), 18.0) * 0.24 * (1.0 - storm * 0.55);
           color = mix(color, sun, disc * (0.9 - cloud * 0.45));
           color += sun * chart(d) * 0.2 * smoothstep(-0.4, 0.1, height);
-          color = mix(color, mix(zenith * 0.42, mix(haze, mist, 0.2), 0.55), ground * smoothstep(-0.5, -0.56, height));
+          color = mix(color, mix(zenith * 0.42, mix(haze, mist, 0.2), 0.55), ground * smoothstep(-0.45, -0.5, height));
           // A little dither hides the bands of a dark gradient.
           color += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
           gl_FragColor = vec4(color, 1.0);
@@ -134,7 +211,7 @@ export class Backdrop {
   }
 
   /** A silhouette all around, drawn once on a canvas. */
-  private horizon(draw: (pen: CanvasRenderingContext2D, width: number, height: number) => void) {
+  private horizon(draw: Draw, lift: number) {
     const canvas = document.createElement('canvas');
     canvas.width = 4096;
     canvas.height = 512;
@@ -149,7 +226,7 @@ export class Backdrop {
         transparent: true,
         depthTest: false,
         depthWrite: false,
-        uniforms: { map: { value: map }, ...this.mood },
+        uniforms: { map: { value: map }, ...this.mood, ...this.scenery },
         vertexShader: /* glsl */ `
           varying vec2 at;
           void main() {
@@ -159,7 +236,7 @@ export class Backdrop {
         fragmentShader: /* glsl */ `
           varying vec2 at;
           uniform sampler2D map;
-          uniform vec3 zenith, haze, horizon, mist;
+          uniform vec3 zenith, haze, horizon, mist, lightA, lightB;
           void main() {
             vec4 texel = texture2D(map, at);
             vec3 near = zenith * 0.42;
@@ -167,16 +244,18 @@ export class Backdrop {
             vec3 color = mix(near, distant, texel.r);
             float low = 1.0 - smoothstep(0.14, 0.44, at.y);
             color = mix(color, mix(haze, mist, 0.2), 0.55 * low);
+            color += lightA * texel.g + lightB * texel.b;
             gl_FragColor = vec4(color, texel.a);
           }`,
       }),
     );
-    mesh.position.y = -104;
+    mesh.position.y = lift - 104;
     mesh.rotation.y = 0;
     mesh.renderOrder = -8;
     return mesh;
   }
 
+  /** Flakes, lights, sand or spores: the scenery says what they look like and where they go. */
   private fallingAsh(camera: THREE.Camera) {
     const next = random(31);
     const count = 800;
@@ -193,19 +272,20 @@ export class Backdrop {
           time: shared.time,
           scale: shared.scale,
           ash: this.mood.ash,
-          storm: this.mood.storm,
+          ...this.scenery,
           eye: { value: camera.position },
         },
         vertexShader: /* glsl */ `
           attribute vec2 shape;
-          uniform float time, scale, ash, storm;
+          uniform float time, scale, ash;
+          uniform vec2 drift;
           uniform vec3 eye;
           varying float light, pale;
           void main() {
             // The flakes fill a box that wraps around the viewer.
             vec3 box = vec3(90.0);
             vec3 p = position * box;
-            p.y -= time * (1.6 + shape.x * 2.2) * mix(1.0, -0.4, storm);
+            p.xy += time * (1.6 + shape.x * 2.2) * drift;
             p.x += sin(time * 0.5 + shape.x * 30.0) * 1.8;
             p = mod(p - eye, box) - box * 0.5;
             vec4 view = viewMatrix * vec4(p + eye, 1.0);
@@ -216,15 +296,15 @@ export class Backdrop {
             gl_PointSize = scale * (40.0 + shape.x * 70.0) / max(z, 1.0);
           }`,
         fragmentShader: /* glsl */ `
-          uniform float storm;
+          uniform float soft;
+          uniform vec3 airA, airB;
           varying float light, pale;
           void main() {
             if (light <= 0.0) discard;
             float d = length(gl_PointCoord - 0.5) * 2.0;
-            // Dark flakes show against the sun, pale ones against the night.
-            vec3 flake = mix(vec3(0.1, 0.06, 0.08), vec3(0.72, 0.65, 0.68), pale);
-            float shape = mix(smoothstep(1.0, 0.35, d), pow(max(0.0, 1.0 - d), 2.2) * 1.3, storm);
-            gl_FragColor = vec4(mix(flake, vec3(0.78, 0.93, 1.0), storm), light * shape);
+            // Two tints: dark flakes show against the sun, pale ones against the night.
+            float shape = mix(smoothstep(1.0, 0.35, d), pow(max(0.0, 1.0 - d), 2.2) * 1.3, soft);
+            gl_FragColor = vec4(mix(airA, airB, pale), light * shape);
           }`,
       }),
     );
@@ -232,88 +312,4 @@ export class Backdrop {
     points.frustumCulled = false;
     return points;
   }
-}
-
-/** Red holds the distance: the shader fades far rows into the haze. */
-const depth = (distance: number) => `rgb(${Math.round(distance * 255)},0,0)`;
-
-/** A city of spires, with the palace of a thousand spires in front of the sun. */
-function drawSpires(pen: CanvasRenderingContext2D, width: number, height: number) {
-  const next = random(23);
-  const spire = (x: number, base: number, tall: number, half: number) => {
-    pen.beginPath();
-    pen.moveTo(x - half, base);
-    pen.lineTo(x - half * 0.62, base - tall * 0.5);
-    pen.lineTo(x - half * 0.86, base - tall * 0.53);
-    pen.quadraticCurveTo(x - 1.5, base - tall * 0.66, x, base - tall);
-    pen.quadraticCurveTo(x + 1.5, base - tall * 0.66, x + half * 0.86, base - tall * 0.53);
-    pen.lineTo(x + half * 0.62, base - tall * 0.5);
-    pen.lineTo(x + half, base);
-    pen.fill();
-  };
-  const row = (distance: number, base: number, tall: number, step: number) => {
-    pen.fillStyle = depth(distance);
-    pen.fillRect(0, base, width, height);
-    for (let x = 0; x < width; x += step * (0.45 + next())) {
-      // Few tall towers among many low ones, all slender.
-      const top = tall * (0.3 + next() ** 3 * 1.3);
-      spire(x, base + 2, top, Math.min(step * 0.34, 3 + top * 0.075));
-    }
-  };
-  row(1, 334, 120, 17);
-  row(0.55, 376, 128, 24);
-  pen.fillStyle = depth(0.157);
-  const palace = [
-    [-104, 118, 13],
-    [-78, 176, 14],
-    [-52, 226, 16],
-    [-27, 292, 18],
-    [0, 330, 20],
-    [28, 270, 17],
-    [53, 306, 18],
-    [78, 204, 15],
-    [101, 150, 13],
-    [122, 98, 11],
-  ] as const;
-  for (const [x, tall, half] of palace) spire(width / 2 + x, 424, tall, half);
-  row(0, 436, 84, 34);
-}
-
-/** Bare plateaus cut by chasms, with a few bridges between them. */
-function drawPlateaus(pen: CanvasRenderingContext2D, width: number, height: number) {
-  const next = random(61);
-  const row = (distance: number, base: number, tall: number, step: number, bridges: boolean) => {
-    pen.fillStyle = depth(distance);
-    let x = -step;
-    let before: [number, number] | undefined;
-    while (x < width) {
-      const wide = step * (0.6 + next() * 1.5);
-      const top = base - tall * (0.35 + next() * 0.65);
-      const lean = 3 + next() * step * 0.12;
-      // Flat tops with small steps, as wind and rain would leave them.
-      pen.beginPath();
-      pen.moveTo(x - lean, height);
-      pen.lineTo(x, top + 6 + next() * 8);
-      pen.lineTo(x + wide * (0.08 + next() * 0.1), top);
-      pen.lineTo(x + wide * (0.4 + next() * 0.3), top + next() * 4);
-      pen.lineTo(x + wide * 0.9, top + 2 + next() * 5);
-      pen.lineTo(x + wide, top + 10 + next() * 12);
-      pen.lineTo(x + wide + lean, height);
-      pen.fill();
-      if (bridges && before && next() > 0.45) {
-        pen.beginPath();
-        pen.moveTo(before[0] - 8, before[1] + 5);
-        pen.lineTo(x + 10, top + 7);
-        pen.lineTo(x + 10, top + 11);
-        pen.lineTo(before[0] - 8, before[1] + 9);
-        pen.fill();
-      }
-      before = [x + wide * 0.92, top + 4];
-      x += wide + step * (0.1 + next() * 0.22);
-    }
-  };
-  row(1, 366, 70, 46, false);
-  row(0.62, 392, 74, 64, true);
-  row(0.28, 424, 72, 96, true);
-  row(0, 462, 70, 150, true);
 }
