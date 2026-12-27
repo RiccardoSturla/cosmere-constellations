@@ -11,11 +11,16 @@ import {
 } from './atlas/graph';
 import type { BondKind, Reading } from './atlas/types';
 
+/** With more bonds than this, a sky at rest draws the lesser ones faintly. */
+const CROWD = 110;
+
 export interface Attention {
   focus?: Star | undefined;
   path?: Step[] | undefined;
   /** Kinds of bond switched off in the legend. */
   muted?: ReadonlySet<BondKind>;
+  /** People the reader has met in other sagas too. */
+  travellers?: ReadonlySet<Star>;
   /** Dims everything, when a page lies over the sky. */
   asleep?: boolean;
 }
@@ -24,6 +29,7 @@ export interface StarView {
   known: boolean;
   lit: boolean;
   dead: boolean;
+  travels: boolean;
   name: string;
 }
 
@@ -31,6 +37,8 @@ export interface LinkView {
   /** Missing when the bond must not be drawn. */
   stage: Stage | undefined;
   lit: boolean;
+  /** Still there, but it leaves room for the bonds that matter more. */
+  faint: boolean;
   active: boolean;
   /** Position along the traced path. */
   step: number | undefined;
@@ -44,7 +52,11 @@ export interface View {
 }
 
 /** Decides what is drawn and what stands out, without knowing anything about WebGL. */
-export function look(graph: Graph, reading: Reading, { focus, path, muted, asleep }: Attention): View {
+export function look(
+  graph: Graph,
+  reading: Reading,
+  { focus, path, muted, travellers, asleep }: Attention,
+): View {
   const lit = new Set<Star>();
   const active = new Set<Link>();
   const stages = new Map<Link, Stage>();
@@ -67,6 +79,10 @@ export function look(graph: Graph, reading: Reading, { focus, path, muted, aslee
     }
   }
   const calm = !lit.size && !asleep;
+  const weight = (l: Link) => l.from.weight * l.to.weight;
+  const faint = new Set(
+    calm ? [...stages.keys()].sort((a, b) => weight(b) - weight(a)).slice(CROWD) : undefined,
+  );
   return {
     stars: new Map(
       graph.stars.map((s) => [
@@ -75,6 +91,7 @@ export function look(graph: Graph, reading: Reading, { focus, path, muted, aslee
           known: isKnown(s, reading),
           lit: calm || lit.has(s),
           dead: isDead(s, reading),
+          travels: travellers?.has(s) ?? false,
           name: nameOf(s, reading),
         },
       ]),
@@ -87,6 +104,7 @@ export function look(graph: Graph, reading: Reading, { focus, path, muted, aslee
           {
             stage: stages.get(l),
             lit: calm || active.has(l),
+            faint: faint.has(l),
             active: active.has(l),
             step: step < 0 ? undefined : step,
             reversed: step >= 0 && path![step]!.from !== l.from,

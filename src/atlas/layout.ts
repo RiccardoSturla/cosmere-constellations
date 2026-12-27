@@ -22,9 +22,12 @@ const REST_LENGTH = 19;
 export function layout(graph: Graph, landscape: boolean): Map<string, Point> {
   const next = random(7);
   const { stars, links } = graph;
+  // A wide screen turns the sky on its side. A tall sky would become a thin strip, so it is folded shorter.
+  const heights = stars.map((s) => s.group.center[1]);
+  const fold = Math.min(1, Math.sqrt(115 / (Math.max(...heights) - Math.min(...heights) || 1)));
   const home = stars.map(({ group: { center } }): Point => {
     const [x, y, z] = center;
-    return landscape ? [y * 1.75, -x * 0.8, z] : [x, y, z];
+    return landscape ? [y * 1.75 * fold, (-x * 0.8) / fold ** 2, z] : [x, y, z];
   });
   // Flat lists of numbers: a big saga has thousands of pairs of stars, and a phone has to be quick too.
   const goal = Float64Array.from(home.flat());

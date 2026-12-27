@@ -33,7 +33,7 @@ export class Rig {
     private readonly limits: Limits,
     fov = 50,
   ) {
-    this.camera = new THREE.PerspectiveCamera(fov, 1, 0.5, 900);
+    this.camera = new THREE.PerspectiveCamera(fov, 1, 0.5, 1200);
   }
 
   fly(shot: Shot, duration = 1.5) {

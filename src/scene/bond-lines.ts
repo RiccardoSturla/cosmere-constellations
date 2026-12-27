@@ -181,7 +181,7 @@ export class BondLines {
     const ease = instant ? 1 : 1 - Math.exp(-delta * 5);
     let changed = false;
     this.threads.forEach((thread, i) => {
-      const { stage, active, lit, reversed, step } = view.links.get(thread.link)!;
+      const { stage, active, lit, faint, reversed, step } = view.links.get(thread.link)!;
       const before = thread.drawn + thread.active + thread.light;
       if (instant) {
         thread.drawn = stage ? 1 : 0;
@@ -190,7 +190,7 @@ export class BondLines {
       else if (thread.delay > 0) thread.delay -= delta;
       else thread.drawn = Math.min(1, thread.drawn + delta * (step === undefined ? 1.1 : 1.7));
       thread.active += ((active ? 1 : 0) - thread.active) * ease;
-      thread.light += ((lit ? 1 : 0.13) - thread.light) * ease;
+      thread.light += ((faint ? 0.24 : lit ? 1 : 0.13) - thread.light) * ease;
       if (!this.dirty && Math.abs(thread.drawn + thread.active + thread.light - before) < 1e-5) return;
       changed = true;
       if (stage) {

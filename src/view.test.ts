@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { atlas } from './atlas/atlas';
-import { buildGraph, findPath, sagaGraph } from './atlas/graph';
+import { buildGraph, findPath, type Star, sagaGraph } from './atlas/graph';
 import { look } from './view';
 
 const graph = sagaGraph(buildGraph(atlas), 'mistborn-era-1');
@@ -23,6 +23,17 @@ describe('look', () => {
     const lit = [...stars].filter(([, v]) => v.lit).map(([s]) => s.name);
     expect(lit.sort()).toEqual(['Kelsier', 'Mare', 'Marsh']);
     expect([...links.values()].filter((l) => l.active)).toHaveLength(2);
+  });
+
+  it('draws the lesser bonds of a crowded sky faintly, until somebody is chosen', () => {
+    const big = sagaGraph(buildGraph(atlas), 'stormlight-archive');
+    const all = { 'stormlight-archive': 5 };
+    const faint = (focus?: Star) =>
+      [...look(big, all, { focus }).links].filter(([, v]) => v.faint).map(([l]) => l.id);
+    expect(faint().length).toBeGreaterThan(200);
+    expect(faint()).not.toContain('stormlight-archive/kaladin~stormlight-archive/syl');
+    expect(faint(big.byKey.get('stormlight-archive/ym'))).toEqual([]);
+    expect([...look(graph, reading, {}).links.values()].some((l) => l.faint)).toBe(false);
   });
 
   it('hides the kinds of bond that are switched off', () => {
