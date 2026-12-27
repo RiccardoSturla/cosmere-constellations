@@ -65,10 +65,14 @@ export const twoSagas: Atlas = {
     }),
   ],
   planned: [],
-  crossings: [
+  travellers: [
     {
-      between: ['first/wanderer', 'second/wanderer'],
-      stages: [{ after: { first: 1, second: 2 }, kind: 'self', text: 'They are the same person.' }],
+      character: 'wanderer',
+      name: 'The Wanderer',
+      sightings: [
+        { saga: 'first', book: 1, as: 'The Wanderer', text: 'At home.' },
+        { saga: 'second', book: 2, as: 'A Stranger', text: 'Far away.' },
+      ],
     },
   ],
 };

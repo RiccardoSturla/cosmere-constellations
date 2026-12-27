@@ -618,4 +618,22 @@ export const bonds: Bond[] = [
       },
     ],
   },
+
+  // Passing through
+  {
+    between: ['hoid', 'kelsier'],
+    stages: [
+      { book: 1, kind: 'alliance', text: 'He sells him what the street says about the great houses.' },
+    ],
+  },
+  {
+    between: ['hoid', 'vin'],
+    stages: [
+      { book: 3, kind: 'conflict', text: 'Her instinct says to stay away from him, and she listens.' },
+    ],
+  },
+  {
+    between: ['felt', 'straff'],
+    stages: [{ book: 2, kind: 'alliance', text: 'He spied for his house.' }],
+  },
 ];

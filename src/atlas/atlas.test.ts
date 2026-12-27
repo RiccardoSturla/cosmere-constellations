@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { atlas } from './atlas';
 import { buildGraph, findPath, isDead, knownEntries, linksOf, nameOf, sagaGraph, stageOf } from './graph';
 import { layout } from './layout';
-import { routes } from './routes';
+import { routes, trail, travellerAt, worldsOf } from './travellers';
 import { twoSagas } from './two-sagas.fixture';
+import type { Reading } from './types';
 import { validate } from './validate';
 
 const graph = buildGraph(atlas);
 const era1 = sagaGraph(graph, 'mistborn-era-1');
+const skies = atlas.sagas.map((saga) => ({
+  saga,
+  sky: sagaGraph(graph, saga.id),
+  last: { [saga.id]: saga.books.length },
+}));
 const star = (id: string) => era1.byKey.get(`mistborn-era-1/${id}`)!;
 const finished = (book: number) => ({ 'mistborn-era-1': book });
 
@@ -15,24 +21,29 @@ describe('the published atlas', () => {
   it('has no mistakes in its data', () => expect(validate(atlas)).toEqual([]));
 
   it('gives every character at least one bond', () => {
-    const last = { 'mistborn-era-1': 3 };
-    expect(era1.stars.filter((s) => !linksOf(era1, s, last).length).map((s) => s.key)).toEqual([]);
+    const alone = skies.flatMap(({ sky, last }) =>
+      sky.stars.filter((s) => !linksOf(sky, s, last).length).map((s) => s.key),
+    );
+    expect(alone).toEqual([]);
   });
 
   it('never names a hidden character in the texts of an earlier book', () => {
     const leaks: string[] = [];
-    for (const book of [1, 2]) {
-      const secret = era1.stars.flatMap((s) => {
-        const known = knownEntries(s, finished(book));
-        return known.length && !known.at(-1)!.alias ? [] : [s.name.split(' ')[0]!];
-      });
-      const texts = [
-        ...era1.stars.flatMap((s) => knownEntries(s, finished(book)).flatMap((e) => [e.role, e.text])),
-        ...era1.links.flatMap((l) => stageOf(l, finished(book))?.text ?? []),
-      ];
-      for (const name of secret) {
-        if (name === 'Human' || name === 'The') continue;
-        leaks.push(...texts.filter((t) => new RegExp(`\\b${name}\\b`).test(t)).map((t) => `${name}: ${t}`));
+    for (const { sky, saga } of skies) {
+      for (const { number } of saga.books.slice(0, -1)) {
+        const reading = { [saga.id]: number };
+        const secret = sky.stars.flatMap((s) => {
+          const known = knownEntries(s, reading);
+          return known.length && !known.at(-1)!.alias ? [] : [s.name.replace(/^The /, '').split(' ')[0]!];
+        });
+        const texts = [
+          ...sky.stars.flatMap((s) => knownEntries(s, reading).flatMap((e) => [e.role, e.text])),
+          ...sky.links.flatMap((l) => stageOf(l, reading)?.text ?? []),
+        ];
+        for (const name of secret) {
+          if (name === 'Human') continue;
+          leaks.push(...texts.filter((t) => new RegExp(`\\b${name}\\b`).test(t)).map((t) => `${name}: ${t}`));
+        }
       }
     }
     expect(leaks).toEqual([]);
@@ -81,9 +92,12 @@ describe('paths', () => {
 });
 
 describe('layout', () => {
-  it.each([true, false])('is repeatable and keeps stars apart (landscape: %s)', (landscape) => {
-    const points = layout(era1, landscape);
-    expect(points).toEqual(layout(era1, landscape));
+  const cases = skies.flatMap(({ saga, sky }) =>
+    [true, false].map((wide) => [saga.title, wide, sky] as const),
+  );
+  it.each(cases)('is repeatable and keeps stars apart (%s, landscape: %s)', (_, landscape, sky) => {
+    const points = layout(sky, landscape);
+    expect(points).toEqual(layout(sky, landscape));
     const all = [...points.values()];
     let nearest = Number.POSITIVE_INFINITY;
     all.forEach((p, i) => {
@@ -107,27 +121,53 @@ describe('several sagas', () => {
     expect(here).not.toBe(there);
   });
 
-  it('reveals a crossing only when both sagas have been read far enough', () => {
-    const crossing = both.links.find((l) => l.from === here && l.to === there)!;
-    expect(stageOf(crossing, { first: 1 })).toBeUndefined();
-    expect(stageOf(crossing, { first: 1, second: 1 })).toBeUndefined();
-    expect(stageOf(crossing, { first: 1, second: 2 })?.kind).toBe('self');
-  });
-
-  it('finds paths from one saga to another', () => {
-    const path = findPath(both, both.byKey.get('first/friend')!, both.byKey.get('second/rival')!, {
-      first: 1,
-      second: 2,
-    });
-    expect(path?.map((s) => s.to.key)).toEqual(['first/wanderer', 'second/wanderer', 'second/rival']);
-  });
-
-  it('keeps crossings out of the sky of a single saga', () => {
+  it('keeps every sky to its own saga', () => {
     expect(sagaGraph(both, 'first').links).toHaveLength(1);
+    expect(sagaGraph(both, 'first').stars).toHaveLength(2);
   });
 
-  it('reports a wanderer whose identity is never explained', () => {
-    expect(validate({ ...twoSagas, crossings: [] })).toEqual([expect.stringContaining('wanderer')]);
+  it('reports somebody who appears twice without being a traveller', () => {
+    expect(validate({ ...twoSagas, travellers: [] })).toEqual([expect.stringContaining('wanderer')]);
+  });
+
+  it('reports a traveller seen where there is no star, or too early', () => {
+    const [wanderer] = twoSagas.travellers;
+    const lost = { ...wanderer!, character: 'ghost' };
+    expect(validate({ ...twoSagas, travellers: [wanderer!, lost] })).toHaveLength(2);
+    const early = { ...wanderer!, sightings: wanderer!.sightings.map((s) => ({ ...s, book: 0 })) };
+    expect(validate({ ...twoSagas, travellers: [early] })).not.toEqual([]);
+  });
+});
+
+describe('travellers', () => {
+  const find = (id: string) => atlas.travellers.find((t) => t.character === id)!;
+  const names = (id: string, reading: Reading) => trail(find(id), reading).map((s) => s.as);
+
+  it('are nobody special until they are met in two sagas', () => {
+    expect(names('hoid', { 'mistborn-era-1': 3 })).toEqual([]);
+    expect(names('hoid', { 'mistborn-era-1': 1, 'stormlight-archive': 1 })).toEqual(['An informant', 'Wit']);
+  });
+
+  it('are followed through sagas that have no sky yet', () => {
+    expect(names('hoid', { elantris: 1, warbreaker: 1 })).toEqual(['A beggar', 'A storyteller']);
+  });
+
+  it('never tell that Kelsier is on Roshar before the book that says so', () => {
+    const both = { 'mistborn-era-1': 3, 'stormlight-archive': 5 };
+    expect(names('kelsier', both)).toEqual([]);
+    expect(names('kelsier', { ...both, 'mistborn-era-2': 3 })).toEqual([]);
+    expect(names('kelsier', { ...both, 'mistborn-era-2': 4 })).toContain('Thaidakar');
+  });
+
+  it('are found from their star in each sky', () => {
+    const reading = { 'mistborn-era-1': 1, 'stormlight-archive': 1 };
+    expect(travellerAt(atlas, 'stormlight-archive', 'hoid', reading)?.name).toBe('Hoid');
+    expect(travellerAt(atlas, 'stormlight-archive', 'kaladin', reading)).toBeUndefined();
+  });
+
+  it('do not stand still in the list of their worlds', () => {
+    const sightings = trail(find('hoid'), { 'mistborn-era-1': 3, 'stormlight-archive': 1 });
+    expect(worldsOf(atlas, sightings)).toEqual(['scadrial', 'roshar']);
   });
 });
 

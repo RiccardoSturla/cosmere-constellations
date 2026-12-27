@@ -1,4 +1,4 @@
-import type { Atlas, BondKind, Entry, Group, Reading, Saga } from './types';
+import type { Atlas, Bond, Entry, Group, Reading, Saga } from './types';
 
 export interface Star {
   /** `saga-id/character-id`: one star for each saga a character appears in. */
@@ -7,17 +7,13 @@ export interface Star {
   saga: Saga;
   group: Group;
   name: string;
-  wiki: string;
+  wiki: string | undefined;
   weight: number;
   diesIn: number | undefined;
   entries: Entry[];
 }
 
-export interface Stage {
-  after: Reading;
-  kind: BondKind;
-  text: string;
-}
+export type Stage = Bond['stages'][number];
 
 export interface Link {
   id: string;
@@ -62,38 +58,23 @@ export function buildGraph(atlas: Atlas): Graph {
     if (!found) throw new Error(`Bond with an unknown character: ${key}`);
     return found;
   };
-  const join = (a: string, b: string, stages: Stage[]): Link => ({
-    id: `${a}~${b}`,
-    from: star(a),
-    to: star(b),
-    stages,
-  });
-  const links = [
-    ...atlas.sagas.flatMap((saga) =>
-      saga.bonds.map(({ between: [a, b], stages }) =>
-        join(
-          `${saga.id}/${a}`,
-          `${saga.id}/${b}`,
-          stages.map(({ book, kind, text }) => ({ after: { [saga.id]: book }, kind, text })),
-        ),
-      ),
-    ),
-    ...atlas.crossings.map(({ between: [a, b], stages }) => join(a, b, stages)),
-  ];
+  const links = atlas.sagas.flatMap((saga) =>
+    saga.bonds.map(({ between: [a, b], stages }): Link => {
+      const [from, to] = [star(`${saga.id}/${a}`), star(`${saga.id}/${b}`)];
+      return { id: `${from.key}~${to.key}`, from, to, stages };
+    }),
+  );
   return { stars, links, byKey };
 }
 
-/** The part of the graph drawn when one saga is open. Crossings stay out: they lead elsewhere. */
+/** The part of the graph drawn when one saga is open. */
 export function sagaGraph(graph: Graph, sagaId: string): Graph {
   const stars = graph.stars.filter((s) => s.saga.id === sagaId);
-  const links = graph.links.filter((l) => l.from.saga.id === sagaId && l.to.saga.id === sagaId);
+  const links = graph.links.filter((l) => l.from.saga.id === sagaId);
   return { stars, links, byKey: new Map(stars.map((s) => [s.key, s])) };
 }
 
 export const bookRead = (reading: Reading, sagaId: string) => reading[sagaId] ?? 0;
-
-const reached = (after: Reading, reading: Reading) =>
-  Object.entries(after).every(([saga, book]) => bookRead(reading, saga) >= book);
 
 /** Entries the reader can see, oldest first. */
 export const knownEntries = (star: Star, reading: Reading) =>
@@ -110,7 +91,7 @@ export const isDead = (star: Star, reading: Reading) =>
 /** The latest stage the reader has reached, or nothing if the bond is still a secret. */
 export const stageOf = (link: Link, reading: Reading): Stage | undefined =>
   isKnown(link.from, reading) && isKnown(link.to, reading)
-    ? link.stages.filter((s) => reached(s.after, reading)).at(-1)
+    ? link.stages.filter((s) => s.book <= bookRead(reading, link.from.saga.id)).at(-1)
     : undefined;
 
 export const otherEnd = (link: Link, star: Star) => (link.from === star ? link.to : link.from);

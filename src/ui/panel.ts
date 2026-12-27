@@ -85,7 +85,7 @@ export function showStar(
     button('primary', () => actions.trace(star), 'Trace a connection'),
   );
   // The address of the wiki page would give away a name that is still hidden.
-  if (!latest.alias) {
+  if (star.wiki && !latest.alias) {
     const link = el('a', '', 'Coppermind (spoilers)');
     link.href = `https://coppermind.net/wiki/${star.wiki}`;
     link.target = '_blank';

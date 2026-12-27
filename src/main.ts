@@ -17,7 +17,7 @@ import {
   sagaGraph,
   stageOf,
 } from './atlas/graph';
-import { routes } from './atlas/routes';
+import { routes } from './atlas/travellers';
 import type { BondKind, Saga } from './atlas/types';
 import { loadReading, saveReading } from './reading';
 import { Cosmos } from './scene/cosmos';

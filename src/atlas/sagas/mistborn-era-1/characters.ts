@@ -831,4 +831,39 @@ export const characters: Appearance[] = [
       },
     ],
   },
+
+  // Passing through
+  {
+    character: 'hoid',
+    name: 'Hoid',
+    wiki: 'Hoid',
+    group: 'strangers',
+    weight: 4,
+    entries: [
+      {
+        book: 1,
+        role: 'An informant on a street corner',
+        text: 'He sells news to whoever drops a coin in his hand. He has one scene and a name, and nothing explains him.',
+      },
+      {
+        book: 3,
+        role: 'A beggar in Fadrex',
+        text: 'He is in another city, still selling news. Vin is about to talk to him when something tells her not to.',
+      },
+    ],
+  },
+  {
+    character: 'felt',
+    name: 'Felt',
+    wiki: 'Felt_(Mistborn)',
+    group: 'strangers',
+    weight: 2,
+    entries: [
+      {
+        book: 2,
+        role: 'A spy of House Venture',
+        text: 'His work is to watch without being seen, and he is good at it: almost nobody remembers his name.',
+      },
+    ],
+  },
 ];

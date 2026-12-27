@@ -18,5 +18,4 @@ export const KINDS: Record<
     pattern: 4,
     swatch: { d: 'M1 8L5 2L9 8L13 2L17 8L21 2L23 5' },
   },
-  self: { name: 'Same person', color: '#ffffff', pattern: 5, swatch: { d: 'M1 5H23', dash: '1 3' } },
 };

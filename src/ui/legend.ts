@@ -7,7 +7,7 @@ const toggle = byId('open-legend');
 
 /** The key to the lines, which is also a filter. */
 export function makeLegend(muted: Set<BondKind>, onChange: () => void, onResize: () => void) {
-  const kinds = (Object.keys(KINDS) as BondKind[]).filter((k) => k !== 'self');
+  const kinds = Object.keys(KINDS) as BondKind[];
   const dead = svg('0 0 24 24', ['circle', { cx: 12, cy: 12, r: 5, fill: 'none', stroke: 'currentColor' }]);
   dead.classList.add('ember');
   legend.replaceChildren(

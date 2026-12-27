@@ -1,5 +1,4 @@
-/** Kinds of bond. `self` joins two appearances of one person in different sagas. */
-export type BondKind = 'family' | 'love' | 'mentor' | 'alliance' | 'conflict' | 'self';
+export type BondKind = 'family' | 'love' | 'mentor' | 'alliance' | 'conflict';
 
 /** How the sky of a saga looks once a given book is finished. Colours are sRGB hex. */
 export interface SkyMood {
@@ -42,8 +41,8 @@ export interface Entry {
 export interface Appearance {
   character: string;
   name: string;
-  /** Page on the Coppermind. */
-  wiki: string;
+  /** Page on the Coppermind, if there is one. */
+  wiki?: string;
   group: string;
   /** Importance in this saga, from 1 to 10. */
   weight: number;
@@ -111,29 +110,43 @@ export interface Saga {
   appearances: Appearance[];
   bonds: Bond[];
   /** Silhouette on the horizon. */
-  skyline?: 'spires';
+  skyline?: 'spires' | 'plateaus';
 }
 
-/** A saga that is announced on its world but has no data yet. */
+/** A saga that has no sky yet. Its books still count, because travellers pass through them. */
 export interface PlannedSaga {
   id: string;
   title: string;
   world: string;
+  /** Titles in reading order. */
+  books: string[];
 }
 
 /** Last finished book for each saga. A missing saga has not been read. */
 export type Reading = Record<string, number>;
 
-/** A bond that leaves its saga. Ends are written as `saga-id/character-id`. */
-export interface Crossing {
-  between: [string, string];
-  /** Every saga in `after` must be read at least up to that book. */
-  stages: { after: Reading; kind: BondKind; text: string }[];
+/** A traveller met in one book. If that saga has a sky, its star has the same `character` id. */
+export interface Sighting {
+  saga: string;
+  book: number;
+  /** Who they seem to be there. */
+  as: string;
+  text: string;
+  /** Other books that must be finished before readers can tell who this is. */
+  after?: Reading;
+}
+
+/** Somebody who walks from one saga to another, often under a new name. */
+export interface Traveller {
+  character: string;
+  /** Shown only to readers who can tell, so it is the real one. */
+  name: string;
+  sightings: Sighting[];
 }
 
 export interface Atlas {
   worlds: World[];
   sagas: Saga[];
   planned: PlannedSaga[];
-  crossings: Crossing[];
+  travellers: Traveller[];
 }
