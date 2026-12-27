@@ -142,7 +142,7 @@ export const worlds: World[] = [
     id: 'lumar',
     name: 'Lumar',
     premise: 'Twelve moons pour down seas of spores.',
-    place: [-34, -20, 4],
+    place: [64, -33, -4],
     radius: 7.5,
     look: {
       sea: '#1f9e63',
