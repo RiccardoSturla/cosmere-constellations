@@ -148,8 +148,15 @@ describe('travellers', () => {
     expect(names('hoid', { 'mistborn-era-1': 1, 'stormlight-archive': 1 })).toEqual(['An informant', 'Wit']);
   });
 
-  it('are followed through sagas that have no sky yet', () => {
+  it('keep their name when their story goes on', () => {
     expect(names('dusk', { 'sixth-of-the-dusk': 1, emberdark: 1 })).toEqual(['Sixth of the Dusk', 'Dusk']);
+  });
+
+  it('are followed through sagas that have no sky yet', () => {
+    const [first, second] = atlas.sagas;
+    const sparse = { ...atlas, sagas: [first!], planned: [{ ...second!, books: ['Secret History'] }] };
+    const reading = { 'mistborn-era-1': 1, 'secret-history': 1 };
+    expect(travellerAt(sparse, 'secret-history', 'vin', reading)?.name).toBe('Vin');
   });
 
   it('roam only when they leave their world', () => {

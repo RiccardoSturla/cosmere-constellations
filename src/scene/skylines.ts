@@ -617,45 +617,48 @@ export const islands: Draw = (pen, width, height) => {
   }
 };
 
+/** A ship with three masts. */
+const sails = (pen: CanvasRenderingContext2D, x: number, y: number, size: number, distance: number) => {
+  pen.fillStyle = depth(distance);
+  pen.beginPath();
+  pen.moveTo(x - 46 * size, y - 16 * size);
+  pen.quadraticCurveTo(x - 38 * size, y + 6 * size, x - 24 * size, y + 8 * size);
+  pen.lineTo(x + 28 * size, y + 8 * size);
+  pen.quadraticCurveTo(x + 42 * size, y, x + 60 * size, y - 20 * size);
+  pen.lineTo(x + 30 * size, y - 9 * size);
+  pen.lineTo(x - 26 * size, y - 9 * size);
+  pen.fill();
+  for (const [mast, tall] of [
+    [-24, 72],
+    [4, 92],
+    [30, 66],
+  ] as const) {
+    pen.fillRect(x + (mast - 0.9) * size, y - tall * size, 1.8 * size, tall * size);
+    for (const [from, to, half] of [
+      [0.94, 0.68, 10],
+      [0.64, 0.24, 14],
+    ] as const) {
+      pen.beginPath();
+      pen.moveTo(x + (mast - half) * size, y - tall * from * size);
+      pen.lineTo(x + (mast + half) * size, y - tall * from * size);
+      pen.quadraticCurveTo(
+        x + (mast + half * 1.5) * size,
+        y - (tall * (from + to) * size) / 2,
+        x + (mast + half * 1.1) * size,
+        y - tall * to * size,
+      );
+      pen.lineTo(x + (mast - half) * size, y - tall * to * size);
+      pen.fill();
+    }
+  }
+  pen.fillStyle = lamp(0, 0.95);
+  pen.fillRect(x - 40 * size, y - 21 * size, 3.4 * size, 4 * size);
+};
+
 /** A sea of spores: green waves that never wet anything, and ships that sail on them. */
 export const spores: Draw = (pen, width, height) => {
   const next = random(59);
-  const ship = (x: number, y: number, size: number, distance: number) => {
-    pen.fillStyle = depth(distance);
-    pen.beginPath();
-    pen.moveTo(x - 46 * size, y - 16 * size);
-    pen.quadraticCurveTo(x - 38 * size, y + 6 * size, x - 24 * size, y + 8 * size);
-    pen.lineTo(x + 28 * size, y + 8 * size);
-    pen.quadraticCurveTo(x + 42 * size, y, x + 60 * size, y - 20 * size);
-    pen.lineTo(x + 30 * size, y - 9 * size);
-    pen.lineTo(x - 26 * size, y - 9 * size);
-    pen.fill();
-    for (const [mast, tall] of [
-      [-24, 72],
-      [4, 92],
-      [30, 66],
-    ] as const) {
-      pen.fillRect(x + (mast - 0.9) * size, y - tall * size, 1.8 * size, tall * size);
-      for (const [from, to, half] of [
-        [0.94, 0.68, 10],
-        [0.64, 0.24, 14],
-      ] as const) {
-        pen.beginPath();
-        pen.moveTo(x + (mast - half) * size, y - tall * from * size);
-        pen.lineTo(x + (mast + half) * size, y - tall * from * size);
-        pen.quadraticCurveTo(
-          x + (mast + half * 1.5) * size,
-          y - (tall * (from + to) * size) / 2,
-          x + (mast + half * 1.1) * size,
-          y - tall * to * size,
-        );
-        pen.lineTo(x + (mast - half) * size, y - tall * to * size);
-        pen.fill();
-      }
-    }
-    pen.fillStyle = lamp(0, 0.95);
-    pen.fillRect(x - 40 * size, y - 21 * size, 3.4 * size, 4 * size);
-  };
+  const ship = (x: number, y: number, size: number, distance: number) => sails(pen, x, y, size, distance);
   const waves = (distance: number, base: number, tall: number, step: number, crest: number) => {
     pen.fillStyle = depth(distance);
     pen.beginPath();
@@ -802,4 +805,193 @@ export const dawn: Draw = (pen, width, height) => {
     pen.fillRect(next() * width, 412 + next() * 40, 4 + next() * 16, 1.3);
   }
   ground(0, 468, 40, 54);
+};
+
+/** Yeddaw: a city cut into the plain, with houses in the walls of its trenches. */
+export const trenches: Draw = (pen, width, height) => {
+  const next = random(97);
+  // The land outside, flat, with fields and a few towers.
+  pen.fillStyle = depth(1);
+  hills(pen, width, height, 372, 26, [
+    [3, 1],
+    [8, 2.4],
+  ]);
+  for (let x = 0; x < width; x += 60 + next() * 130) pen.fillRect(x, 330 + next() * 14, 5 + next() * 7, 60);
+  // A wall of rock: steps, doors, windows, and bridges that hang from one side to the other.
+  const wall = (from: number, to: number, top: number, floors: number, distance: number, lit: number) => {
+    const way = Math.sign(to - from);
+    const step = (to - from) / floors;
+    for (let floor = 0; floor < floors; floor++) {
+      const edge = from + step * (floor + 1);
+      const y = top + floor * 30;
+      pen.fillStyle = depth(distance + floor * 0.035);
+      pen.fillRect(Math.min(from - way * 4, edge), y, Math.abs(edge - from) + 4, height - y);
+      // Awnings and railings on the edge of every floor.
+      pen.fillRect(Math.min(edge, edge + way * 9), y, 9, 2.5);
+      for (let x = from + way * 9; way * (edge - x) > 9; x += way * (11 + next() * 9)) {
+        if (next() > lit) continue;
+        const wide = 4 + next() * 2;
+        pen.fillStyle = lamp(0.45 + next() * 0.5);
+        pen.fillRect(x, y + 10, wide, 9);
+        pen.beginPath();
+        pen.arc(x + wide / 2, y + 10, wide / 2, Math.PI, 0);
+        pen.fill();
+      }
+    }
+  };
+  for (let x = 40; x < width; x += 250 + next() * 90) {
+    wall(x - 96, x - 26, 352, 5, 0.5, 0.3);
+    wall(x + 96, x + 26, 352, 5, 0.5, 0.3);
+  }
+  const middle = width / 2;
+  wall(middle - 300, middle - 74, 292, 7, 0.1, 0.62);
+  wall(middle + 330, middle + 96, 268, 8, 0.1, 0.62);
+  pen.fillStyle = depth(0.1);
+  pen.fillRect(middle - 420, 292, 124, 220);
+  pen.fillRect(middle + 326, 268, 150, 244);
+  pen.strokeStyle = depth(0.1);
+  for (const [y, left, right] of [
+    [330, -236, 208],
+    [392, -166, 150],
+  ] as const) {
+    pen.lineWidth = 3;
+    pen.beginPath();
+    pen.moveTo(middle + left, y);
+    pen.quadraticCurveTo(middle, y + 34, middle + right, y);
+    pen.stroke();
+    // Small flags along the rope.
+    for (let t = 0.1; t < 0.95; t += 0.09) {
+      const x = middle + left + (right - left) * t;
+      const sag = y + 68 * t * (1 - t);
+      pen.fillStyle = next() > 0.5 ? lamp(0.5) : lamp(0, 0.6);
+      shape(pen, [x, sag], [x + 8, sag], [x + 4, sag + 11]);
+    }
+  }
+  pen.fillStyle = depth(0);
+  pen.fillRect(0, 486, width, 40);
+};
+
+/** Akinah: broken towers of rock in the eye of a storm, and the ship that found them. */
+export const reef: Draw = (pen, width, height) => {
+  const next = random(103);
+  const rock = (x: number, base: number, tall: number, half: number, distance: number) => {
+    pen.fillStyle = depth(distance);
+    const cut = 0.72 + next() * 0.2;
+    shape(
+      pen,
+      [x - half, base],
+      [x - half * 0.72, base - tall * 0.4],
+      [x - half * 0.5, base - tall * cut],
+      [x - half * 0.1, base - tall],
+      [x + half * 0.22, base - tall * (cut + 0.06)],
+      [x + half * 0.5, base - tall * 0.62],
+      [x + half * 0.8, base - tall * 0.3],
+      [x + half, base],
+    );
+  };
+  for (let x = 0; x < width; x += 26 + next() * 60) rock(x, 380, 24 + next() ** 2 * 92, 10 + next() * 14, 1);
+  // The city that was here: walls with empty arches.
+  const ruin = (x: number, base: number, arches: number, tall: number, distance: number) => {
+    for (let i = 0; i < arches; i++) {
+      const left = x + i * tall * 0.62;
+      const high = tall * (0.7 + next() * 0.45);
+      pen.fillStyle = depth(distance);
+      pen.fillRect(left, base - high, tall * 0.14, high);
+      if (next() < 0.25) continue;
+      pen.beginPath();
+      pen.arc(left + tall * 0.38, base - tall * 0.66, tall * 0.31, Math.PI, 0);
+      pen.arc(left + tall * 0.38, base - tall * 0.66, tall * 0.2, 0, Math.PI, true);
+      pen.fill();
+    }
+    pen.fillStyle = depth(distance);
+    pen.fillRect(x, base - tall * 0.12, arches * tall * 0.62, tall * 0.2);
+  };
+  for (const [x, tall, half] of [
+    [120, 150, 40],
+    [184, 262, 52],
+    [250, 196, 44],
+    [318, 118, 38],
+  ] as const) {
+    rock(width / 2 + x, 420, tall, half, 0.34);
+  }
+  ruin(width / 2 + 60, 424, 6, 66, 0.24);
+  ruin(width * 0.16, 416, 9, 54, 0.4);
+  ruin(width * 0.8, 418, 7, 60, 0.36);
+  pen.fillStyle = depth(0.5);
+  pen.fillRect(0, 404, width, height);
+  for (let i = 0; i < 700; i++) {
+    const y = 408 + next() ** 1.6 * 80;
+    pen.fillStyle = lamp(0.12 + next() * 0.3);
+    pen.fillRect(next() * width, y, 5 + next() * 22, 0.9);
+  }
+  sails(pen, width / 2 - 150, 424, 1.5, 0.12);
+  // Lamps on the ship.
+  pen.fillStyle = lamp(0, 0.95);
+  for (const x of [-206, -132, -72]) pen.fillRect(width / 2 + x, 402, 3, 4);
+  pen.fillStyle = depth(0.06);
+  hills(pen, width, height, 484, 16, [
+    [11, 1],
+    [23, 3],
+  ]);
+};
+
+/** The emberdark: a floor of black glass, islands that nobody has counted, and one canoe. */
+export const embers: Draw = (pen, width) => {
+  const next = random(109);
+  // Islands stand on the dark, and hang under it as reflections.
+  const island = (x: number, y: number, wide: number, tall: number, distance: number, lit: number) => {
+    pen.fillStyle = depth(distance);
+    pen.beginPath();
+    pen.moveTo(x - wide, y);
+    pen.quadraticCurveTo(x - wide * 0.5, y - tall * 0.5, x - wide * 0.16, y - tall);
+    pen.lineTo(x + wide * 0.08, y - tall * 0.92);
+    pen.quadraticCurveTo(x + wide * 0.42, y - tall * 0.34, x + wide, y);
+    pen.quadraticCurveTo(x + wide * 0.3, y + tall * 0.36, x - wide * 0.1, y + tall * 0.52);
+    pen.quadraticCurveTo(x - wide * 0.4, y + tall * 0.2, x - wide, y);
+    pen.fill();
+    for (let i = 0; i < lit; i++) {
+      pen.fillStyle = lamp(0.5 + next() * 0.5);
+      const at = (next() - 0.5) * 1.1;
+      pen.fillRect(x + wide * at, y - tall * (0.5 - Math.abs(at)) * next() - 2, 2, 2);
+    }
+  };
+  for (let x = 0; x < width; x += 70 + next() * 160) {
+    island(x, 356 + next() * 14, 18 + next() * 34, 10 + next() * 34, 1, 1);
+  }
+  for (let x = 30; x < width; x += 190 + next() * 260) {
+    island(x, 388 + next() * 10, 40 + next() * 50, 26 + next() * 60, 0.6, 5);
+  }
+  island(width / 2 + 210, 408, 150, 176, 0.24, 26);
+  island(width / 2 - 330, 404, 96, 92, 0.3, 12);
+  // Embers far below the glass.
+  for (let i = 0; i < 900; i++) {
+    const y = 400 + next() ** 1.4 * 110;
+    pen.fillStyle = lamp(0.15 + next() * 0.55);
+    pen.fillRect(next() * width, y, 1 + next() * 3, 1);
+  }
+  // The canoe, a man who stands in it and a bird on his shoulder.
+  const [x, y] = [width / 2 - 60, 428];
+  pen.fillStyle = depth(0);
+  pen.beginPath();
+  pen.moveTo(x - 62, y - 17);
+  pen.quadraticCurveTo(x - 40, y + 5, x, y + 5);
+  pen.quadraticCurveTo(x + 42, y + 5, x + 66, y - 19);
+  pen.quadraticCurveTo(x + 38, y - 5, x, y - 5);
+  pen.quadraticCurveTo(x - 38, y - 5, x - 62, y - 17);
+  pen.fill();
+  shape(pen, [x - 8, y - 4], [x - 6, y - 36], [x + 5, y - 36], [x + 8, y - 4]);
+  pen.beginPath();
+  pen.arc(x, y - 43, 5.6, 0, 7);
+  pen.fill();
+  shape(pen, [x + 4, y - 36], [x + 6, y - 45], [x + 11, y - 47], [x + 10, y - 38], [x + 15, y - 30]);
+  pen.strokeStyle = depth(0);
+  pen.lineWidth = 2.4;
+  pen.beginPath();
+  pen.moveTo(x - 24, y - 50);
+  pen.lineTo(x + 26, y + 16);
+  pen.stroke();
+  shape(pen, [x + 22, y + 9], [x + 30, y + 14], [x + 36, y + 30], [x + 26, y + 24]);
+  // A lantern in the bow.
+  pen.fillStyle = lamp(0, 1);
+  pen.fillRect(x + 56, y - 27, 5, 7);
 };

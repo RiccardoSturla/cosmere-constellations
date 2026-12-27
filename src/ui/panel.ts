@@ -2,7 +2,7 @@ import type { Star, Step } from '../atlas/graph';
 import { knownEntries, nameOf, stageOf } from '../atlas/graph';
 import { KINDS } from '../atlas/kinds';
 import type { Reading, Sighting, Traveller } from '../atlas/types';
-import { button, byId, closeIcon, el, orbitIcon, swatch } from './dom';
+import { button, byId, chevron, closeIcon, el, orbitIcon, swatch } from './dom';
 
 export interface Neighbour {
   star: Star;
@@ -24,6 +24,8 @@ interface Actions {
   follow: (traveller: Traveller) => void;
   trace: (from: Star) => void;
   close: () => void;
+  /** Goes back to the star seen before this one, if there is one. */
+  back?: { name: string; go: () => void } | undefined;
 }
 
 const panel = byId('panel');
@@ -48,7 +50,7 @@ export const sightingRow = (sighting: Sighting, place: string, onClick: () => vo
     el('span', 'what', sighting.text),
   );
 
-function head(title: string, subtitle: string, color: string | undefined, close: () => void) {
+function head(title: string, subtitle: string, color: string | undefined, { close, back }: Actions) {
   const heading = el('h2', '', title);
   heading.tabIndex = -1;
   const role = el('p', 'role', subtitle);
@@ -57,7 +59,11 @@ function head(title: string, subtitle: string, color: string | undefined, close:
   shut.setAttribute('aria-label', 'Close');
   const grip = el('span', 'grip');
   grip.setAttribute('aria-hidden', 'true');
-  return el('div', 'panel-head', grip, el('div', '', heading, role), shut);
+  const names = el('div', 'names', heading, role);
+  if (!back) return el('div', 'panel-head', grip, names, shut);
+  const before = button('back', back.go, chevron('left'));
+  before.setAttribute('aria-label', `Back to ${back.name}`);
+  return el('div', 'panel-head', grip, before, names, shut);
 }
 
 function open(...content: Node[]) {
@@ -84,7 +90,7 @@ export function showStar(
   const latest = entries.at(-1)!;
   const earlier = entries.slice(0, -1);
   const content: Node[] = [
-    head(nameOf(star, reading), latest.role, star.group.color, actions.close),
+    head(nameOf(star, reading), latest.role, star.group.color, actions),
     el('p', 'story', latest.text),
   ];
   if (earlier.length) {
@@ -154,12 +160,7 @@ export function showPath(path: Step[], reading: Reading, actions: Actions) {
     }),
   );
   open(
-    head(
-      title,
-      path.length === 1 ? 'Directly linked' : `${path.length} bonds apart`,
-      undefined,
-      actions.close,
-    ),
+    head(title, path.length === 1 ? 'Directly linked' : `${path.length} bonds apart`, undefined, actions),
     steps,
     el(
       'div',
@@ -200,8 +201,19 @@ export function makeSheet(close: () => void, onResize: () => void) {
     panel.classList.remove('dragging');
     panel.style.transform = '';
     if (e.type === 'pointercancel') return;
-    if (moved > panel.offsetHeight * 0.4 || speed > 0.5) close();
-    else if (moved < -30 || speed < -0.4) {
+    const tall = panel.classList.contains('tall');
+    if (moved > panel.offsetHeight * 0.4 || speed > 0.5) {
+      // A tall sheet first goes back to its usual size.
+      if (tall && moved < panel.offsetHeight * 0.6) {
+        panel.classList.remove('tall');
+        panel.scrollTop = 0;
+        onResize();
+      } else close();
+    } else if (Math.abs(moved) < 4) {
+      // A touch on the head does the same as a pull.
+      panel.classList.toggle('tall');
+      onResize();
+    } else if (moved < -30 || speed < -0.4) {
       panel.classList.add('tall');
       onResize();
     }

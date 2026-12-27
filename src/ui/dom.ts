@@ -65,6 +65,12 @@ export const orbitIcon = () => {
   return icon;
 };
 
+export const chevron = (way: 'left' | 'right' | 'down') =>
+  svg('0 0 24 24', [
+    'path',
+    { d: { left: 'M14.5 6l-6 6 6 6', right: 'M9.5 6l6 6-6 6', down: 'M6 9.5l6 6 6-6' }[way] },
+  ]);
+
 export const closeIcon = () => svg('0 0 24 24', ['path', { d: 'M6 6l12 12M18 6L6 18' }]);
 
 /** Closes a dialog when its backdrop is touched. */

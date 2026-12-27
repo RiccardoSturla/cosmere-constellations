@@ -49,6 +49,8 @@ export class Observatory {
     private readonly onWorld: (id: string | undefined) => void,
     /** Called when the screen turns and the sky has a new shape. */
     private readonly onReshape: () => void,
+    /** A quick swipe among the worlds: 1 goes on, -1 goes back. */
+    private readonly onSwipe: (way: 1 | -1) => void,
   ) {
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -84,7 +86,7 @@ export class Observatory {
   }
 
   /** Hides the screen with mist, makes the change and clears it. Calling it again drops a change still waiting. */
-  private pass(change: () => void, closing = 1, wait = 0) {
+  private pass(change: () => void, closing = 1, wait = 0, opening = 1.5) {
     const still = reducedMotion();
     this.passage?.kill();
     this.passage = gsap
@@ -95,7 +97,23 @@ export class Observatory {
         still ? 0 : wait,
       )
       .add(change)
-      .to(this.mist.amount, { value: 0, duration: still ? 0.25 : 1.5, ease: 'power1.out' });
+      .to(this.mist.amount, { value: 0, duration: still ? 0.25 : opening, ease: 'power1.out' });
+  }
+
+  /** Turns on the spot, and another sky comes round. */
+  turn(way: 1 | -1, change: () => void) {
+    const home = { yaw: 0.5, pitch: 0.12, distance: 440 };
+    this.rig.fly({ yaw: this.rig.at.yaw + way * 0.4 }, 0.7);
+    this.pass(
+      () => {
+        change();
+        this.rig.jump({ yaw: home.yaw - way * 0.4 });
+        this.rig.fly(home, 1.3);
+      },
+      0.28,
+      0,
+      0.9,
+    );
   }
 
   /** Rises from the sky of a world into space. */
@@ -145,6 +163,9 @@ export class Observatory {
     }
     this.labels?.dispose();
     this.places = layout(this.graph, this.landscape);
+    this.rig.room = new THREE.Box3().setFromPoints(
+      [...this.places.values()].map((p) => new THREE.Vector3(...p)),
+    );
     this.stars = new StarField(this.graph.stars, this.places);
     this.bonds = new BondLines(this.graph.links, this.places);
     this.labels = new Labels(this.names, this.graph.stars, this.places);
@@ -305,21 +326,31 @@ export class Observatory {
     const target = (x: number, y: number) => (this.outside ? this.cosmos.at(x, y) : this.starAt(x, y, 22));
     const fingers = new Map<number, { x: number; y: number; time: number }>();
     let travelled = 0;
-    let spread = 0;
+    let start = { x: 0, y: 0, time: 0 };
+    let moving = false;
+    /** The last touch on the empty sky: a second one near it comes closer. */
+    let tap = { x: 0, y: 0, time: Number.NEGATIVE_INFINITY };
+    /** Middle of two fingers and the gap between them. */
     const measure = () => {
       const [a, b] = [...fingers.values()];
-      return Math.hypot(a!.x - b!.x, a!.y - b!.y);
+      return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2, gap: Math.hypot(a!.x - b!.x, a!.y - b!.y) };
     };
+    let pinch = { x: 0, y: 0, gap: 0 };
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    // Or the browser takes a flick for a scroll, and swallows the touch that comes after it.
+    canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     canvas.addEventListener('pointerdown', (e) => {
       if (this.mist.amount.value > 0.4) return;
       canvas.setPointerCapture(e.pointerId);
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, time: e.timeStamp });
       if (fingers.size === 1) {
         travelled = 0;
+        start = { x: e.clientX, y: e.clientY, time: e.timeStamp };
+        moving = e.button > 0 || e.shiftKey;
         this.pilot.grab();
       } else {
         travelled = Number.POSITIVE_INFINITY;
-        if (fingers.size === 2) spread = measure();
+        if (fingers.size === 2) pinch = measure();
       }
     });
     canvas.addEventListener('pointermove', (e) => {
@@ -340,12 +371,15 @@ export class Observatory {
         travelled += Math.hypot(dx, dy);
         if (travelled > 6) {
           canvas.style.cursor = 'grabbing';
-          this.pilot.drag(dx, dy, elapsed);
+          if (moving && !this.outside) this.rig.pan(dx, dy);
+          else this.pilot.drag(dx, dy, elapsed);
         }
       } else if (fingers.size === 2) {
         const now = measure();
-        if (now > 10 && spread > 10) this.pilot.zoom(spread / now);
-        spread = now;
+        if (!this.outside) this.rig.pan(now.x - pinch.x, now.y - pinch.y);
+        if (now.gap > 10 && pinch.gap > 10)
+          this.pilot.zoom(pinch.gap / now.gap, this.outside ? undefined : now);
+        pinch = now;
       }
     });
     const lift = (e: PointerEvent) => {
@@ -355,9 +389,19 @@ export class Observatory {
       if (fingers.size) return;
       canvas.style.cursor = '';
       this.pilot.release(travelled === Number.POSITIVE_INFINITY || e.timeStamp - finger.time > 60);
-      if (e.type === 'pointerup' && travelled <= 6) {
-        if (this.outside) this.onWorld(this.cosmos.at(e.clientX, e.clientY));
-        else this.onPick(this.starAt(e.clientX, e.clientY, e.pointerType === 'mouse' ? 24 : 34));
+      if (e.type !== 'pointerup' || e.button > 0) return;
+      const { clientX: x, clientY: y } = e;
+      if (travelled <= 6) {
+        if (this.outside) return this.onWorld(this.cosmos.at(x, y));
+        const star = this.starAt(x, y, e.pointerType === 'mouse' ? 24 : 34);
+        const twice = !star && e.timeStamp - tap.time < 320 && Math.hypot(x - tap.x, y - tap.y) < 32;
+        tap = { x, y, time: star || twice ? Number.NEGATIVE_INFINITY : e.timeStamp };
+        if (twice) this.rig.zoom(0.55, { x, y }, 0.5);
+        else this.onPick(star);
+      } else if (this.outside && e.pointerType !== 'mouse' && travelled < Number.POSITIVE_INFINITY) {
+        const [dx, dy] = [x - start.x, y - start.y];
+        const quick = e.timeStamp - start.time < 450;
+        if (quick && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) this.onSwipe(dx < 0 ? 1 : -1);
       }
     };
     canvas.addEventListener('pointerup', lift);
@@ -366,7 +410,8 @@ export class Observatory {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.pilot.zoom(Math.exp(e.deltaY * (e.ctrlKey ? 0.008 : 0.0011)));
+        const at = this.outside ? undefined : { x: e.clientX, y: e.clientY };
+        this.pilot.zoom(Math.exp(e.deltaY * (e.ctrlKey ? 0.008 : 0.0013)), at, 0.35);
       },
       { passive: false },
     );

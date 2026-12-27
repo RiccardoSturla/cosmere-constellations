@@ -1,4 +1,7 @@
+import { dawnshard } from './sagas/dawnshard';
+import { edgedancer } from './sagas/edgedancer';
 import { elantris } from './sagas/elantris';
+import { emberdark } from './sagas/emberdark';
 import { emperorsSoul } from './sagas/emperors-soul';
 import { mistbornEra1 } from './sagas/mistborn-era-1';
 import { mistbornEra2 } from './sagas/mistborn-era-2';
@@ -22,23 +25,19 @@ export const atlas: Atlas = {
     secretHistory,
     mistbornEra2,
     stormlightArchive,
+    edgedancer,
+    dawnshard,
     elantris,
     emperorsSoul,
     warbreaker,
     whiteSand,
     shadowsForSilence,
     sixthOfTheDusk,
+    emberdark,
     tress,
     yumi,
     sunlitMan,
   ],
-  planned: [
-    {
-      id: 'emberdark',
-      title: 'Isles of the Emberdark',
-      world: 'first-of-the-sun',
-      books: ['Isles of the Emberdark'],
-    },
-  ],
+  planned: [],
   travellers,
 };

@@ -6,7 +6,6 @@ interface Actions {
   /** Travels to a world, or back to all of them. */
   visit: (world?: string) => void;
   enter: (saga: string) => void;
-  back: () => void;
   follow: (traveller: Traveller) => void;
   meet: (traveller: Traveller, sighting: Sighting) => void;
   /** The reader says how many books of a saga they have finished. */
@@ -17,7 +16,7 @@ const host = byId('cosmere');
 const UNCHARTED = 'Not charted yet';
 
 /** The page over the space between the worlds: their names, and the sagas of the one in front. */
-export function makeCosmere(atlas: Atlas, { visit, enter, back, follow, meet, finished }: Actions) {
+export function makeCosmere(atlas: Atlas, { visit, enter, follow, meet, finished }: Actions) {
   const charted = (world: World) => atlas.sagas.some((s) => s.world === world.id);
   const names = new Map<string, HTMLElement>();
   const list = el(
@@ -92,7 +91,6 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back, follow, meet, fi
             : 'Every saga has its own sky, above one of these worlds. Open a world to say which of its books you know: some people walk from one to another.',
         ),
         el('div', 'travellers', ...known.map((t) => button('traveller', () => follow(t), t.name))),
-        button('enter', back, 'Back to the sky'),
       );
     },
     showTraveller(traveller: Traveller, sightings: Sighting[]) {
