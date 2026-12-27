@@ -1,0 +1,95 @@
+import type { Saga } from '../../types';
+import { bonds } from './bonds';
+import { characters } from './characters';
+
+export const stormlightArchive: Saga = {
+  id: 'stormlight-archive',
+  title: 'The Stormlight Archive',
+  world: 'roshar',
+  author: 'Brandon Sanderson',
+  skyline: 'plateaus',
+  books: [
+    {
+      number: 1,
+      title: 'The Way of Kings',
+      mood: {
+        zenith: '#07111c',
+        haze: '#14344a',
+        horizon: '#587984',
+        mist: '#5c8791',
+        sun: '#ffdf9e',
+        mistAmount: 0.4,
+        ash: 0.2,
+      },
+    },
+    {
+      number: 2,
+      title: 'Words of Radiance',
+      mood: {
+        zenith: '#060c1a',
+        haze: '#122c48',
+        horizon: '#3a6684',
+        mist: '#6c9cb6',
+        sun: '#bfe6ff',
+        mistAmount: 0.75,
+        ash: 0.55,
+      },
+    },
+    {
+      number: 3,
+      title: 'Oathbringer',
+      mood: {
+        zenith: '#0c0a1d',
+        haze: '#2a1d42',
+        horizon: '#75384c',
+        mist: '#6a4a76',
+        sun: '#ff9a6a',
+        mistAmount: 0.65,
+        ash: 0.45,
+      },
+    },
+    {
+      number: 4,
+      title: 'Rhythm of War',
+      mood: {
+        zenith: '#07131b',
+        haze: '#17404c',
+        horizon: '#5f8a84',
+        mist: '#8ab4b2',
+        sun: '#e6fbf4',
+        mistAmount: 0.8,
+        ash: 0.35,
+      },
+    },
+    {
+      number: 5,
+      title: 'Wind and Truth',
+      mood: {
+        zenith: '#05060f',
+        haze: '#17172f',
+        horizon: '#644a30',
+        mist: '#4c496c',
+        sun: '#ffc861',
+        mistAmount: 0.7,
+        ash: 0.9,
+      },
+    },
+  ],
+  groups: [
+    { id: 'kholin', name: 'House Kholin', color: '#8fbcff', center: [4, 30, 8] },
+    { id: 'bridge', name: 'Bridge Four', color: '#ffd9a0', center: [-22, -4, 10] },
+    { id: 'davar', name: "Shallan's people", color: '#ffab9c', center: [28, -22, 2] },
+    { id: 'hearth', name: 'Hearthstone', color: '#d9c7a4', center: [-38, -40, -2] },
+    { id: 'camps', name: 'The highprinces', color: '#c9b6f2', center: [-30, 50, -6] },
+    { id: 'ghosts', name: 'The Ghostbloods', color: '#e6a3c8', center: [36, -62, -8] },
+    { id: 'singers', name: 'Singers and Fused', color: '#f59a86', center: [-22, -88, -6] },
+    { id: 'heralds', name: 'The Heralds', color: '#f4ecc4', center: [32, 84, -10] },
+    { id: 'gods', name: 'Gods and legends', color: '#f6f3ff', center: [-2, 122, -22] },
+    { id: 'kharbranth', name: 'Kharbranth', color: '#a9d6b0', center: [-34, 92, -8] },
+    { id: 'shin', name: 'Shinovar', color: '#b9e58c', center: [38, 40, -4] },
+    { id: 'nations', name: 'Nations and roads', color: '#7fdcd0', center: [16, -100, 0] },
+    { id: 'strangers', name: 'Strangers', color: '#c8d6e8', center: [-4, -136, -8] },
+  ],
+  appearances: characters,
+  bonds,
+};
