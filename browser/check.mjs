@@ -1,5 +1,5 @@
 // Walks through the site in the installed Chrome or Edge and saves screenshots.
-// All visits run at the same time, each in its own context.
+// Several visits run at the same time, each in its own context. More of them would slow each other down.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
@@ -30,10 +30,37 @@ const finish = async (page, book) => {
   if (await page.locator('#confirm[open]').count()) await page.click('#confirm [value=yes]');
 };
 const open = async (page, saga) => {
-  await page.click('.saga');
+  await page.click('.all');
   await page.click(`#saga-list >> text="${saga}"`);
-  await page.waitForFunction((title) => document.querySelector('.saga .who')?.textContent === title, saga);
+  await page.waitForFunction((title) => document.querySelector('.saga-name')?.textContent === title, saga);
 };
+/** Moves one or two fingers from place to place, with the timing of a real hand even on a busy computer. */
+const swipe = async (page, from, to, steps = 8) => {
+  const touch = await page.context().newCDPSession(page);
+  const at = (t) =>
+    from.map(([x, y], i) => ({ x: x + (to[i][0] - x) * t, y: y + (to[i][1] - y) * t, id: i }));
+  let timestamp = Date.now() / 1000;
+  const send = (type, touchPoints) => {
+    timestamp += 0.016;
+    return touch.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp });
+  };
+  await send('touchStart', at(0));
+  for (let i = 1; i <= steps; i++) await send('touchMove', at(i / steps));
+  await send('touchEnd', []);
+};
+/** Pixels between two names in the sky. */
+const gap = (page, one, other) =>
+  page.evaluate(
+    (names) => {
+      const [a, b] = names.map((name) =>
+        [...document.querySelectorAll('#names .name')]
+          .find((n) => n.textContent === name)
+          .getBoundingClientRect(),
+      );
+      return Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y - b.y);
+    },
+    [one, other],
+  );
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 const visits = {
@@ -91,7 +118,7 @@ const visits = {
       await page.waitForTimeout(2000);
       await shot('home');
       assert.equal(await page.locator('.choice[aria-pressed=true]').textContent(), 'All of them');
-      await page.click('.enter');
+      await page.click('.go');
       await page.waitForSelector('#home', { state: 'hidden' });
       await page.goBack();
       await page.waitForSelector('#home h1');
@@ -140,12 +167,157 @@ const visits = {
       assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
     },
   },
+  gestures: {
+    context: { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+    async run(page, shot) {
+      const title = () => page.locator('.saga-name').textContent();
+      const first = await title();
+      await page.tap('#to-sky');
+      assert(await page.locator('#home').isVisible(), 'the sky waits for an answer');
+      await swipe(page, [[300, 380]], [[80, 390]]);
+      assert.notEqual(await title(), first, 'a swipe turns to the next saga');
+      assert.equal(await page.locator('.count').textContent(), '2 of 16');
+      await page.waitForTimeout(500);
+      await swipe(page, [[80, 420]], [[300, 425]]);
+      assert.equal(await title(), first, 'and the other way comes back');
+      await swipe(page, [[200, 420]], [[180, 424]], 3);
+      assert.equal(await title(), first, 'a short pull does nothing');
+      await swipe(page, [[300, 380]], [[80, 390]]);
+      await page.tap('.step >> nth=0');
+      assert.equal(await title(), first, 'a touch right after a swipe counts');
+      // Choosing while the mist still closes must open the right sky.
+      await page.tap('.step >> nth=1');
+      await page.tap('.step >> nth=0');
+      await page.tap('.choice >> nth=2');
+      await page.waitForTimeout(5500);
+      const before = await gap(page, 'Vin', 'Sazed');
+      await swipe(
+        page,
+        [
+          [150, 330],
+          [210, 330],
+        ],
+        [
+          [70, 330],
+          [290, 330],
+        ],
+      );
+      await page.waitForTimeout(300);
+      const pinched = await gap(page, 'Vin', 'Sazed');
+      assert(pinched > before * 1.6, `two fingers zoom (${before} to ${pinched})`);
+      await swipe(
+        page,
+        [
+          [150, 300],
+          [210, 300],
+        ],
+        [
+          [150, 420],
+          [210, 420],
+        ],
+      );
+      await shot('moved');
+      await page.tap('#show-all');
+      await page.waitForTimeout(1600);
+      const framed = await gap(page, 'Vin', 'Sazed');
+      assert(
+        Math.abs(framed - before) < before * 0.15,
+        `the button shows everything again (${before} to ${framed})`,
+      );
+      await page.tap('#closer');
+      await page.waitForTimeout(700);
+      assert((await gap(page, 'Vin', 'Sazed')) > framed * 1.25, 'the button zooms');
+      await page.tap('#show-all');
+      await page.waitForTimeout(1500);
+      // From one star to the next, and back.
+      await pick(page, 'vin');
+      await page.tap('#panel .bond >> nth=0');
+      const second = await page.locator('#panel h2').textContent();
+      assert.notEqual(second, 'Vin');
+      await page.tap('#panel .back');
+      assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
+      assert.equal(await page.locator('#panel .back').count(), 0);
+      await page.goBack();
+      await page.waitForSelector('#panel', { state: 'hidden' });
+      assert(await page.locator('#home').isHidden(), 'Back closes the sheet and stays in the sky');
+      await page.goBack();
+      await page.waitForSelector('#home h1');
+      // Among the worlds a quick swipe goes to the next one.
+      await page.tap('#to-worlds');
+      await page.waitForSelector('#cosmere h1');
+      await page.waitForTimeout(2500);
+      await page.tap('.world >> text=Scadrial');
+      await page.waitForTimeout(3000);
+      await swipe(page, [[290, 200]], [[90, 205]], 5);
+      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'Roshar');
+      // The search finds people of other sagas too, from anywhere.
+      await page.tap('#open-search');
+      await page.fill('#query', 'vin');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#panel:not([hidden])');
+      assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
+    },
+  },
+  keys: {
+    context: { viewport: { width: 1280, height: 800 } },
+    reading: { 'mistborn-era-1': 3, warbreaker: 1 },
+    async run(page, shot) {
+      await page.waitForSelector('.book');
+      await page.click('#to-home');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('.saga-name').textContent(), 'Mistborn: Wax and Wayne');
+      await page.waitForTimeout(1800);
+      await shot('turned');
+      await page.keyboard.press('/');
+      await page.fill('#query', 'siri');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'Siri');
+      await page.waitForTimeout(2500);
+      await shot('siri');
+      await page.keyboard.press('Escape');
+      await page.click('#pick-saga');
+      await page.click('#saga-list >> text="Mistborn: The Original Trilogy"');
+      await page.waitForFunction(() =>
+        document.querySelector('#saga-title').textContent.includes('Original'),
+      );
+      await page.waitForTimeout(4500);
+      // The wheel zooms where the pointer is: the star under it stays there.
+      const spot = async () => {
+        const box = await page.locator('#names .name', { hasText: /^Marsh$/ }).boundingBox();
+        return [box.x + box.width / 2, box.y];
+      };
+      const [x, y] = await spot();
+      const wide = await gap(page, 'Marsh', 'Vin');
+      await page.mouse.move(x, y - 14);
+      await page.mouse.wheel(0, -400);
+      await page.waitForTimeout(900);
+      const [nx, ny] = await spot();
+      assert((await gap(page, 'Marsh', 'Vin')) > wide * 1.3, 'the wheel zooms');
+      assert(Math.hypot(nx - x, ny - y) < 45, `the star stays under the pointer (${nx - x}, ${ny - y})`);
+    },
+  },
+  sideways: {
+    context: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true },
+    reading: { 'stormlight-archive': 5 },
+    async run(page, shot) {
+      await page.waitForTimeout(4500);
+      await pick(page, 'dalinar');
+      await page.waitForTimeout(2000);
+      await shot('dalinar');
+      await page.tap('#to-home');
+      await page.tap('.stage .enter');
+      await page.waitForTimeout(1500);
+      await shot('home');
+      assert(await noSideScroll(page));
+    },
+  },
   cosmere: {
     context: { viewport: { width: 1440, height: 900 } },
     reading: { 'mistborn-era-1': 1 },
     async run(page, shot) {
       await page.waitForSelector('.book');
-      await page.click('#open-cosmere');
+      await page.click('#to-worlds');
       await page.waitForTimeout(900);
       await shot('leaving');
       await page.waitForSelector('#cosmere h1');
@@ -173,7 +345,7 @@ const visits = {
       await page.click('#cosmere .open');
       await page.waitForTimeout(1500);
       await shot('landing');
-      await page.waitForSelector('#open-cosmere', { state: 'visible' });
+      await page.waitForSelector('#pick-saga', { state: 'visible' });
       assert.equal(await page.locator('#cosmere').isHidden(), true);
       await page.goBack();
       await page.waitForSelector('#cosmere h1');
@@ -182,7 +354,7 @@ const visits = {
       await page.goForward();
       await page.waitForSelector('#cosmere h1');
       await page.goBack();
-      await page.waitForSelector('#open-cosmere', { state: 'visible' });
+      await page.waitForSelector('#pick-saga', { state: 'visible' });
     },
   },
   phoneCosmere: {
@@ -190,7 +362,7 @@ const visits = {
     reading: { 'mistborn-era-1': 1 },
     async run(page, shot) {
       await page.waitForSelector('.book');
-      await page.tap('#open-cosmere');
+      await page.tap('#to-worlds');
       await page.waitForSelector('#cosmere h1');
       await page.waitForTimeout(5000);
       await shot('worlds');
@@ -216,7 +388,7 @@ const visits = {
       await page.waitForTimeout(1200);
       await shot('book-1');
       assert((await page.locator('#names .name.shown').count()) > 8, 'names are there at once');
-      await page.click('#open-cosmere');
+      await page.click('#to-worlds');
       await page.click('.world >> text=Scadrial');
       await page.waitForTimeout(300);
       await shot('scadrial');
@@ -227,7 +399,7 @@ const visits = {
     reading: { 'mistborn-era-1': 1 },
     async run(page, shot) {
       await page.waitForSelector('.no-sky');
-      await page.click('#open-cosmere');
+      await page.click('#to-worlds');
       await page.click('.world >> text=Scadrial');
       await shot('worlds');
       await page.click('#cosmere .open');
@@ -288,7 +460,7 @@ const visits = {
       await pick(page, 'kelsier');
       assert.equal(await page.locator('.sighting').count(), 0, 'nothing says that Kelsier is elsewhere');
       await page.keyboard.press('Escape');
-      await page.click('#open-cosmere');
+      await page.click('#to-worlds');
       await page.waitForSelector('.traveller');
       const met = () => page.locator('.traveller').allTextContents();
       assert.deepEqual(await met(), ['Hoid', 'Demoux', 'Felt']);
@@ -337,7 +509,7 @@ const visits = {
       await shot('kelsier');
       await page.reload();
       await page.waitForSelector('.book');
-      await page.click('#open-cosmere');
+      await page.click('#to-worlds');
       await page.waitForSelector('.traveller >> text=Kelsier');
     },
   },
@@ -352,7 +524,7 @@ const visits = {
     },
     async run(page, shot) {
       await page.waitForSelector('.book');
-      await page.tap('#open-cosmere');
+      await page.tap('#to-worlds');
       await page.waitForSelector('.traveller');
       await page.waitForTimeout(4000);
       await shot('worlds');
@@ -421,41 +593,46 @@ const server = await createServer({
 await server.listen();
 const url = server.resolvedUrls.local[0];
 const browser = await launch();
-const outcomes = await Promise.all(
-  chosen.map(async ([name, { context, reading, saga, run }]) => {
-    const page = await (await browser.newContext(context)).newPage();
-    if (reading) {
-      await page.addInitScript(
-        (saved) =>
-          localStorage.getItem('constellore-reading') ?? localStorage.setItem('constellore-reading', saved),
-        JSON.stringify(reading),
-      );
-    }
-    if (saga) await page.addInitScript((id) => localStorage.setItem('constellore-saga', id), saga);
-    if (name === 'noWebgl') {
-      await page.addInitScript(() => {
-        HTMLCanvasElement.prototype.getContext = () => null;
-      });
-    }
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(m.text()));
-    page.setDefaultTimeout(15000);
-    try {
-      await page.goto(url);
-      await run(page, (shot) => page.screenshot({ path: `screenshots/${name}-${shot}.png` }));
-      const real = errors.filter(
-        (e) => !/GPU stall|swiftshader|GL Driver Message|Error creating WebGL context/i.test(e),
-      );
-      assert.deepEqual(real, [], 'the console is clean');
-      return [name, 'ok'];
-    } catch (error) {
-      await page.screenshot({ path: `screenshots/${name}-failed.png` }).catch(() => {});
-      return [
-        name,
-        `FAILED: ${error.message.slice(0, 600)}\n${[...new Set(errors)].join('\n').slice(0, 1500)}`,
-      ];
-    }
+const outcomes = [];
+const visit = async ([name, { context, reading, saga, run }]) => {
+  const page = await (await browser.newContext(context)).newPage();
+  if (reading) {
+    await page.addInitScript(
+      (saved) =>
+        localStorage.getItem('constellore-reading') ?? localStorage.setItem('constellore-reading', saved),
+      JSON.stringify(reading),
+    );
+  }
+  if (saga) await page.addInitScript((id) => localStorage.setItem('constellore-saga', id), saga);
+  if (name === 'noWebgl') {
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+  }
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(m.text()));
+  page.setDefaultTimeout(15000);
+  try {
+    await page.goto(url);
+    await run(page, (shot) => page.screenshot({ path: `screenshots/${name}-${shot}.png` }));
+    const real = errors.filter(
+      (e) => !/GPU stall|swiftshader|GL Driver Message|Error creating WebGL context/i.test(e),
+    );
+    assert.deepEqual(real, [], 'the console is clean');
+    return [name, 'ok'];
+  } catch (error) {
+    await page.screenshot({ path: `screenshots/${name}-failed.png` }).catch(() => {});
+    return [
+      name,
+      `FAILED: ${error.message.slice(0, 600)}\n${[...new Set(errors)].join('\n').slice(0, 1500)}`,
+    ];
+  }
+};
+const queue = [...chosen];
+await Promise.all(
+  Array.from({ length: 12 }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) outcomes.push(await visit(next));
   }),
 );
 await Promise.all([browser.close(), server.close()]);
