@@ -5,19 +5,9 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
-const only = process.argv[2];
+const only = process.argv.slice(2);
 await mkdir('screenshots', { recursive: true });
 
-const serve = async (mode, port) => {
-  const server = await createServer({
-    mode,
-    logLevel: 'error',
-    server: { port },
-    cacheDir: `node_modules/.vite-${mode}`,
-  });
-  await server.listen();
-  return { server, url: server.resolvedUrls.local[0] };
-};
 const launch = () =>
   chromium
     .launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
@@ -71,7 +61,7 @@ const visits = {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(6500);
       await shot('book-3');
-      assert.equal((await known(page)).length, 43);
+      assert.equal((await known(page)).length, 45);
     },
   },
   returning: {
@@ -156,17 +146,20 @@ const visits = {
       await page.waitForSelector('#cosmere h1');
       await page.waitForTimeout(5000);
       await shot('worlds');
-      assert.equal(await page.locator('.world').count(), 7);
-      await page.click('.world >> text=Roshar');
+      assert.equal(await page.locator('.world').count(), 10);
+      await page.click('.world >> text=Sel');
       await page.waitForTimeout(1300);
       await shot('travelling');
       await page.waitForTimeout(2600);
-      await shot('roshar');
+      await shot('sel');
       assert.equal(
         await page.locator('#cosmere button.choice').count(),
         0,
         'an uncharted saga cannot be opened',
       );
+      await page.click('.previous');
+      await page.waitForTimeout(4000);
+      await shot('roshar');
       await page.click('.previous');
       await page.waitForTimeout(4000);
       await shot('scadrial');
@@ -241,53 +234,163 @@ const visits = {
       assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
     },
   },
-  crossings: {
-    mode: 'crossings',
-    context: { viewport: { width: 1280, height: 800 } },
+  roshar: {
+    context: { viewport: { width: 1440, height: 900 } },
     async run(page, shot) {
-      await page.click('.choice >> nth=0');
-      await page.waitForSelector('.book');
-      await pick(page, 'wanderer');
-      assert.equal(
-        await page.locator('#panel h3', { hasText: 'Elsewhere' }).count(),
-        0,
-        'the crossing is hidden',
-      );
-      await page.click('#open-cosmere');
-      await page.click('.world >> nth=1');
-      await page.click('#cosmere button.choice');
-      await page.click('.choice >> nth=1');
-      await page.waitForSelector('#home', { state: 'hidden' });
-      await pick(page, 'stranger');
-      assert.equal(await page.locator('#panel h3', { hasText: 'Elsewhere' }).count(), 1, 'now it is known');
+      await page.click('.saga >> text=Stormlight');
+      await page.waitForFunction(() => document.querySelectorAll('#home .choice').length === 5);
       await page.waitForTimeout(2500);
-      await shot('second-saga');
-      await page.click('#open-cosmere');
-      await page.waitForSelector('#cosmere h1');
-      await page.waitForTimeout(5000);
-      await shot('joined-worlds');
-      assert.match(await page.locator('#cosmere .lead').textContent(), /dashed line/);
+      await shot('home');
+      await page.click('.choice >> nth=0');
+      await page.waitForTimeout(6500);
+      await shot('book-1');
+      const first = await known(page);
+      assert(first.includes('Shen') && !first.includes('Rlain'), 'the alias covers the name');
+      assert(!first.includes('Thaidakar') && !first.includes('Venli'), 'book 1 hides later characters');
+      for (const book of [2, 3, 4, 5]) {
+        await finish(page, book);
+        await page.waitForTimeout(5500);
+        await shot(`book-${book}`);
+      }
+      assert.equal((await known(page)).length, 138);
+      await pick(page, 'kaladin');
+      await page.waitForTimeout(2600);
+      await shot('kaladin');
+      // The sky that was open is the one that comes back.
+      await page.reload();
+      await page.waitForSelector('.book.done:nth-child(5)');
+      assert.equal(await page.locator('#saga-title').textContent(), 'The Stormlight Archive');
+    },
+  },
+  phoneRoshar: {
+    context: { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+    async run(page, shot) {
+      await page.tap('.saga >> text=Stormlight');
+      await page.waitForFunction(() => document.querySelectorAll('#home .choice').length === 5);
+      await page.waitForTimeout(2500);
+      await shot('home');
+      assert(await noSideScroll(page));
+      await page.tap('.choice >> nth=4');
+      await page.waitForTimeout(6500);
+      await shot('sky');
+      await pick(page, 'wit');
+      await page.waitForTimeout(2600);
+      await shot('wit');
+      assert(await noSideScroll(page));
+    },
+  },
+  travellers: {
+    context: { viewport: { width: 1440, height: 900 } },
+    reading: { 'mistborn-era-1': 3, 'stormlight-archive': 5 },
+    async run(page, shot) {
+      await page.waitForSelector('.book');
+      await pick(page, 'kelsier');
+      assert.equal(await page.locator('.sighting').count(), 0, 'nothing says that Kelsier is elsewhere');
       await page.keyboard.press('Escape');
-      await page.waitForSelector('#open-cosmere', { state: 'visible' });
-      await pick(page, 'stranger');
-      await page.click('#panel .bond >> nth=0');
+      await page.click('#open-cosmere');
+      await page.waitForSelector('.traveller');
+      const met = () => page.locator('.traveller').allTextContents();
+      assert.deepEqual(await met(), ['Hoid', 'Demoux', 'Felt']);
+      await page.waitForTimeout(3500);
+      await shot('worlds');
+      await page.click('.world >> text=Scadrial');
+      await page.selectOption('.choice:has-text("Wax and Wayne") select', '4');
+      await page.waitForSelector('#status.shown');
+      await page.waitForTimeout(3000);
+      await shot('scadrial');
+      await page.click('.beside >> text=All worlds');
+      assert((await met()).includes('Kelsier'), 'now it can be told');
+      for (const [world, saga] of [
+        ['Sel', 'Elantris'],
+        ['Nalthis', 'Warbreaker'],
+        ['Lumar', 'Tress'],
+        ['Komashi', 'Yumi'],
+        ['Canticle', 'Sunlit'],
+      ]) {
+        await page.click(`.world >> text=${world}`);
+        await page.selectOption(`.choice:has-text("${saga}") select`, '1');
+        await page.click('.beside >> text=All worlds');
+      }
+      await page.waitForTimeout(3000);
+      await page.click('.traveller >> text=Hoid');
+      await page.waitForTimeout(3000);
+      await shot('hoid-on-his-way');
+      await page.waitForTimeout(5500);
+      await shot('hoid');
+      assert.equal(await page.locator('.sighting').count(), 10);
+      await page.click('.sighting .who >> text="Wit"');
+      await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'Wit');
+      await page.waitForTimeout(3000);
+      await shot('wit');
+      await pick(page, 'thaidakar');
+      await page.waitForTimeout(2500);
+      await shot('thaidakar');
+      await page.click('#panel .sighting >> nth=0');
       await page.waitForTimeout(3000);
       await shot('voyage');
-      await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'The Wanderer');
-      assert.equal(await page.locator('#saga-title').textContent(), 'First saga');
+      await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'Kelsier');
+      assert.equal(await page.locator('#saga-title').textContent(), 'Mistborn: The Original Trilogy');
+      await page.click('#panel >> text=Follow Kelsier');
+      await page.waitForSelector('.following h1');
+      await page.waitForTimeout(6000);
+      await shot('kelsier');
+      await page.reload();
+      await page.waitForSelector('.book');
+      await page.click('#open-cosmere');
+      await page.waitForSelector('.traveller >> text=Kelsier');
+    },
+  },
+  phoneTravellers: {
+    context: { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+    reading: {
+      'mistborn-era-1': 3,
+      'stormlight-archive': 5,
+      'mistborn-era-2': 4,
+      warbreaker: 1,
+      elantris: 1,
+    },
+    async run(page, shot) {
+      await page.waitForSelector('.book');
+      await page.tap('#open-cosmere');
+      await page.waitForSelector('.traveller');
+      await page.waitForTimeout(4000);
+      await shot('worlds');
+      await page.tap('.traveller >> text=Hoid');
+      await page.waitForTimeout(8000);
+      await shot('hoid');
+      assert(await noSideScroll(page));
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll('#cosmere :is(button, select)')]
+          .filter((b) => b.getBoundingClientRect().height < 40)
+          .map((b) => b.textContent),
+      );
+      assert.deepEqual(small, [], 'everything is big enough to touch');
+      await page.tap('.enter');
+      await page.waitForTimeout(3000);
+      await page.tap('.world >> text=Scadrial');
+      await page.waitForTimeout(3500);
+      await shot('scadrial');
+      assert(await noSideScroll(page));
     },
   },
 };
 
-const chosen = Object.entries(visits).filter(([name]) => !only || name === only);
-const [main, crossings] = await Promise.all([serve('development', 5311), serve('crossings', 5312)]);
+const chosen = Object.entries(visits).filter(([name]) => !only.length || only.includes(name));
+const server = await createServer({
+  logLevel: 'error',
+  server: { port: 5311 },
+  cacheDir: 'node_modules/.vite-check',
+});
+await server.listen();
+const url = server.resolvedUrls.local[0];
 const browser = await launch();
 const outcomes = await Promise.all(
-  chosen.map(async ([name, { mode, context, reading, run }]) => {
+  chosen.map(async ([name, { context, reading, run }]) => {
     const page = await (await browser.newContext(context)).newPage();
     if (reading) {
       await page.addInitScript(
-        (saved) => localStorage.setItem('constellore-reading', saved),
+        (saved) =>
+          localStorage.getItem('constellore-reading') ?? localStorage.setItem('constellore-reading', saved),
         JSON.stringify(reading),
       );
     }
@@ -301,7 +404,7 @@ const outcomes = await Promise.all(
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(m.text()));
     page.setDefaultTimeout(15000);
     try {
-      await page.goto(mode === 'crossings' ? crossings.url : main.url);
+      await page.goto(url);
       await run(page, (shot) => page.screenshot({ path: `screenshots/${name}-${shot}.png` }));
       const real = errors.filter(
         (e) => !/GPU stall|swiftshader|GL Driver Message|Error creating WebGL context/i.test(e),
@@ -310,10 +413,13 @@ const outcomes = await Promise.all(
       return [name, 'ok'];
     } catch (error) {
       await page.screenshot({ path: `screenshots/${name}-failed.png` }).catch(() => {});
-      return [name, `FAILED: ${error.message}\n${errors.join('\n')}`];
+      return [
+        name,
+        `FAILED: ${error.message.slice(0, 600)}\n${[...new Set(errors)].join('\n').slice(0, 1500)}`,
+      ];
     }
   }),
 );
-await Promise.all([browser.close(), main.server.close(), crossings.server.close()]);
+await Promise.all([browser.close(), server.close()]);
 for (const [name, outcome] of outcomes) console.log(`${name}: ${outcome}`);
 process.exit(outcomes.every(([, o]) => o === 'ok') ? 0 : 1);

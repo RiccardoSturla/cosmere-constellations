@@ -57,24 +57,26 @@ export function validate(atlas: Atlas): string[] {
     }
   }
 
+  const length = new Map([...atlas.sagas, ...atlas.planned].map((s) => [s.id, s.books.length]));
+  if (length.size < atlas.sagas.length + atlas.planned.length) problems.push('two sagas share an id');
   const told = new Set<string>();
-  for (const { between, stages } of atlas.crossings) {
-    const where = between.join(' ~ ');
-    const sagas = between.map((key) => key.split('/')[0]!);
-    if (sagas[0] === sagas[1]) problems.push(`${where}: a crossing must join two sagas`);
-    for (const key of between) if (!first.has(key)) problems.push(`${where}: unknown character "${key}"`);
-    for (const { after, kind } of stages) {
-      if (!sagas.every((s) => (after[s] ?? 0) > 0)) {
-        problems.push(`${where}: "after" must name both sagas, or it spoils one of them`);
+  for (const { character, sightings } of atlas.travellers) {
+    for (const { saga, book, after = {} } of sightings) {
+      const key = `${saga}/${character}`;
+      const say = (what: string) => problems.push(`${character}, seen in ${saga}: ${what}`);
+      for (const [id, b] of [[saga, book] as const, ...Object.entries(after)]) {
+        if (b < 1 || b > (length.get(id) ?? 0)) say(`"${id}" has no book ${b}`);
       }
-      if (kind === 'self') for (const key of between) told.add(key);
+      if (!atlas.sagas.some((s) => s.id === saga)) continue;
+      const from = first.get(key);
+      if (from === undefined) say('has no star there');
+      else if (book < from) say('comes before the star is introduced');
+      told.add(key);
     }
   }
   for (const [character, keys] of homes) {
     if (keys.length > 1 && !keys.every((k) => told.has(k))) {
-      problems.push(
-        `${character}: appears in several sagas, so a "self" crossing must say when readers learn it`,
-      );
+      problems.push(`${character}: appears in several sagas but is not a traveller`);
     }
   }
   return problems;

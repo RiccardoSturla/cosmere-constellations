@@ -57,6 +57,7 @@ export const mistbornEra1: Saga = {
     { id: 'kandra', name: 'The kandra', color: '#ecbd92', center: [23, -45, -8] },
     { id: 'rulers', name: 'Soldiers and rulers', color: '#ece0b2', center: [-12, -50, -4] },
     { id: 'urteau', name: 'Urteau', color: '#f5a8c0', center: [-31, -20, 4] },
+    { id: 'strangers', name: 'Passing through', color: '#c8d6a4', center: [-36, 8, 6] },
     { id: 'powers', name: 'The powers', color: '#f6f3ff', center: [0, 62, -24] },
   ],
   appearances: characters,

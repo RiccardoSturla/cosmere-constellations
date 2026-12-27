@@ -68,9 +68,11 @@ export class Labels {
 
   setView(view: View) {
     for (const name of this.names) {
-      const text = view.stars.get(name.star)!.name;
-      if (name.element.textContent === text) continue;
+      const { name: text, travels } = view.stars.get(name.star)!;
+      if (name.element.textContent === text && name.element.classList.contains('travels') === travels)
+        continue;
       name.element.textContent = text;
+      name.element.classList.toggle('travels', travels);
       name.width = 0;
     }
     for (const label of this.groups) {
@@ -113,18 +115,20 @@ export class Labels {
     if (this.countdown > 0) return;
     this.countdown = 0.16;
 
-    const taken: [number, number, number, number][] = [];
-    const fits = (x: number, y: number, w: number, h: number) => {
+    type Box = [number, number, number, number];
+    const taken: Box[] = [];
+    const stars: Box[] = [];
+    const fits = (x: number, y: number, w: number, h: number, overStars = false) => {
       if (x < insets.left + 4 || x + w > width - insets.right - 4) return false;
       if (y < insets.top || y + h > height - insets.bottom) return false;
-      if (taken.some(([a, b, c, d]) => x < a + c + 6 && x + w + 6 > a && y < b + d + 1 && y + h + 1 > b))
-        return false;
+      const hits = ([a, b, c, d]: Box) => x < a + c + 6 && x + w + 6 > a && y < b + d + 1 && y + h + 1 > b;
+      if (taken.some(hits) || (!overStars && stars.some(hits))) return false;
       taken.push([x, y, w, h]);
       return true;
     };
-    // No name may cover an important star.
+    // No name may cover an important star, except those of the main characters: they are always worth reading.
     this.names.forEach((n, i) => {
-      if (seen(i) && n.star.weight > 5) taken.push([n.x - 4, n.y - 4, 8, 8]);
+      if (seen(i) && n.star.weight > 5) stars.push([n.x - 4, n.y - 4, 8, 8]);
     });
     const order = this.names
       .map((name, i) => ({ name, i }))
@@ -132,7 +136,8 @@ export class Labels {
     for (const { name, i } of order) {
       let visible = seen(i) && name.depth > 0;
       if (visible) {
-        const tryPlace = () => fits(name.x - name.width / 2, name.y + this.offset(name), name.width, 20);
+        const tryPlace = () =>
+          fits(name.x - name.width / 2, name.y + this.offset(name), name.width, 20, name.star.weight > 8);
         visible = tryPlace();
         if (!visible) {
           name.above = !name.above;

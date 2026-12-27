@@ -13,6 +13,17 @@
   color-scheme: dark;
 }
 
+/* Every world has its own light. */
+[data-world="roshar"] {
+  --ink: #eef6ff;
+  --ink-soft: #b4cbdb;
+  --plate: #081521;
+  --plate-high: #12304a;
+  --edge: #315a78;
+  --ember: #ffcf70;
+  --ember-ink: #1a1203;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -126,6 +137,19 @@ a {
 
 .name.major {
   font: 400 1.5rem / 22px var(--display);
+}
+
+/* A small orbit marks who is known on other worlds. */
+.name.travels::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.38em;
+  margin-right: 0.3em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  rotate: -18deg;
+  vertical-align: 0.14em;
 }
 
 .region {
@@ -628,12 +652,12 @@ dialog > p,
   padding: 0 1rem;
   border: 1px solid var(--edge);
   border-radius: 2px;
-  background: #14060b;
+  background: color-mix(in srgb, var(--plate), black 35%);
   caret-color: var(--ember);
 }
 
 #query::placeholder {
-  color: #c3a59e;
+  color: var(--ink-soft);
   opacity: 1;
 }
 
@@ -706,7 +730,7 @@ dialog > p,
 }
 
 #home h1 {
-  grid-row: 1 / span 5;
+  grid-row: 1 / span 6;
   grid-column: 1;
   font-size: clamp(3.5rem, 11.5vw, 11rem);
   line-height: 0.95;
@@ -740,8 +764,26 @@ dialog > p,
   text-underline-offset: 0.25em;
 }
 
-.home-saga {
-  display: block;
+.sagas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1rem;
+}
+
+.saga {
+  min-height: 44px;
+  padding: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-soft);
+  font: 400 1.375rem / 1.2 var(--display);
+  text-align: left;
+  text-shadow: inherit;
+}
+
+.saga[aria-pressed="true"] {
+  border-color: var(--ember);
+  color: var(--ink);
 }
 
 .choice {
@@ -779,7 +821,6 @@ dialog > p,
 
 #home .note {
   max-width: 27rem;
-  color: var(--ink-soft);
 }
 
 .at-home #top nav,
@@ -803,7 +844,7 @@ dialog > p,
   text-shadow: 0 1px 10px rgb(12 5 12 / 0.8);
 }
 
-#cosmere button {
+#cosmere :is(button, label, select, .sightings, .travellers) {
   pointer-events: auto;
 }
 
@@ -848,6 +889,67 @@ dialog > p,
 .choice .what {
   flex: none;
   font-family: var(--text);
+}
+
+.choice select {
+  flex: none;
+  max-width: 55%;
+  min-height: 40px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  background: var(--plate);
+  color: var(--ink);
+  font: 400 1rem / 1.2 var(--text);
+}
+
+.page .note {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.travellers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.traveller {
+  min-height: 44px;
+  padding: 0;
+  font: 400 1.375rem / 1.2 var(--display);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+  text-shadow: inherit;
+}
+
+.sightings {
+  width: calc(100% + 1rem);
+  max-height: 46dvh;
+  margin: 0.5rem -0.5rem;
+  padding: 0 0.5rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--edge) transparent;
+  scrollbar-width: thin;
+  text-shadow: none;
+}
+
+.sighting {
+  grid-template-columns: 36px 1fr;
+}
+
+.sighting .kind {
+  grid-column: 2;
+}
+
+.sightings .sighting {
+  border-radius: 0;
+  background: color-mix(in srgb, var(--plate), transparent 12%);
+}
+
+.following .aside-world {
+  opacity: 0.45;
 }
 
 .beside {
@@ -939,11 +1041,11 @@ dialog > p,
   }
 
   .actions button:hover {
-    background: #4c1b25;
+    background: color-mix(in srgb, var(--plate-high), var(--ink) 12%);
   }
 
   .actions .primary:hover {
-    background: #ff9c80;
+    background: color-mix(in srgb, var(--ember), white 24%);
   }
 
   button.choice:hover,
@@ -978,6 +1080,25 @@ dialog > p,
     font-size: 1.25rem;
   }
 
+  /* The planets need the room: long lists scroll. */
+  .travellers {
+    flex-wrap: nowrap;
+    width: calc(100% + 3rem);
+    margin: 0 -1.5rem;
+    padding: 0 1.5rem;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .sightings {
+    max-height: 22dvh;
+  }
+
+  .following .aside-world {
+    opacity: 0;
+  }
+
   .beside {
     flex-wrap: nowrap;
     gap: 0.75rem;
@@ -1002,8 +1123,27 @@ dialog > p,
 
   #home {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    padding-bottom: 3rem;
+    align-content: safe center;
+    gap: 0.625rem;
+    padding: 1.5rem 1.5rem 2.5rem;
+  }
+
+  #home .lead {
+    font-size: 1.1875rem;
+  }
+
+  #home :is(h2, .sagas) {
+    margin-top: 0.25rem;
+  }
+
+  #home .choice {
+    min-height: 44px;
+    padding: 0.5rem 0;
+    font-size: 1.375rem;
+  }
+
+  .saga {
+    font-size: 1.25rem;
   }
 
   #home > *,

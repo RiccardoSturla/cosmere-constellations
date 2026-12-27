@@ -1,13 +1,13 @@
 import { KINDS } from '../atlas/kinds';
 import type { BondKind } from '../atlas/types';
-import { button, byId, el, svg, swatch } from './dom';
+import { button, byId, el, orbitIcon, svg, swatch } from './dom';
 
 const legend = byId('legend');
 const toggle = byId('open-legend');
 
 /** The key to the lines, which is also a filter. */
 export function makeLegend(muted: Set<BondKind>, onChange: () => void, onResize: () => void) {
-  const kinds = (Object.keys(KINDS) as BondKind[]).filter((k) => k !== 'self');
+  const kinds = Object.keys(KINDS) as BondKind[];
   const dead = svg('0 0 24 24', ['circle', { cx: 12, cy: 12, r: 5, fill: 'none', stroke: 'currentColor' }]);
   dead.classList.add('ember');
   legend.replaceChildren(
@@ -26,6 +26,7 @@ export function makeLegend(muted: Set<BondKind>, onChange: () => void, onResize:
       return item;
     }),
     el('p', 'fallen', dead, 'A hollow star has died'),
+    el('p', 'fallen', orbitIcon(), 'Known on other worlds'),
   );
   const set = (open: boolean) => {
     legend.hidden = !open;

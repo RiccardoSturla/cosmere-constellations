@@ -7,6 +7,7 @@ import type { Insets } from './labels';
 import { Planet } from './planet';
 import { Rig } from './rig';
 import { attribute, glow, reducedMotion, shared } from './shared';
+import { Trail } from './trail';
 
 /** Distance of the camera, in radii, when it is about to enter the air of a world. */
 const DOOR = 1.45;
@@ -22,6 +23,8 @@ export class Cosmos {
   private readonly planets: Planet[];
   private readonly lines = new THREE.Group();
   private pairs: [string, string][] = [];
+  private readonly trail = new Trail();
+  private stops: string[] | undefined;
   private portrait = false;
   private width = 1;
   private height = 1;
@@ -30,8 +33,13 @@ export class Cosmos {
     const charted = new Set(atlas.sagas.map((s) => s.world));
     this.planets = atlas.worlds.map((world, i) => new Planet(world, charted.has(world.id), i));
     this.far.add(this.dome(), this.dust);
-    this.lines.renderOrder = 1;
-    this.scene.add(this.far, this.nearDust(), this.lines, ...this.planets.map((p) => p.object));
+    this.scene.add(
+      this.far,
+      this.nearDust(),
+      this.lines,
+      this.trail.object,
+      ...this.planets.map((p) => p.object),
+    );
     this.arrange();
   }
 
@@ -60,16 +68,24 @@ export class Cosmos {
     }
   }
 
-  /** On a tall screen the worlds go down in two columns, so the names have room. */
+  /** Shows the way of one person through the worlds, instead of the lines that join them all. */
+  setTrail(stops: string[] | undefined) {
+    this.stops = stops;
+    this.lines.visible = !stops;
+    if (stops) this.trail.draw(stops.map((id) => this.planet(id).centre));
+    else this.trail.clear();
+  }
+
+  /** On a tall screen the worlds go down in three columns, so the names have room. */
   private arrange() {
     const inOrder = this.planets.toSorted((a, b) => a.world.place[0] - b.world.place[0]);
-    let row = 0;
     inOrder.forEach((planet, i) => {
-      if (this.portrait) planet.moveTo(i % 2 ? 24 : -24, row, 0);
+      const column = (i % 3) - 1;
+      if (this.portrait) planet.moveTo(column * 31, Math.floor(i / 3) * -33 - (column ? 0 : 14), 0);
       else planet.moveTo(...planet.world.place);
-      row -= 12 + planet.radius * planet.hem * 0.42;
     });
     this.setRoutes(this.pairs);
+    this.setTrail(this.stops);
   }
 
   resize(width: number, height: number) {
@@ -88,8 +104,9 @@ export class Cosmos {
   private stage(front: string | undefined, duration: number) {
     for (const planet of this.planets) {
       const far = this.portrait ? 0 : 0.42;
-      const together = this.portrait ? 0.74 : 1;
-      const size = !front ? together : planet.world.id === front ? 1 : far;
+      const together = !this.portrait ? 1 : this.stops ? 0.62 : 0.74;
+      const idle = this.stops && !this.stops.includes(planet.world.id);
+      const size = !front ? together * (idle ? 0.45 : 1) : planet.world.id === front ? 1 : far;
       gsap.to(planet, {
         size,
         duration: reducedMotion() ? 0 : duration,

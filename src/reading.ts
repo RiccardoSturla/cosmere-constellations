@@ -1,6 +1,7 @@
 import type { Atlas, Reading } from './atlas/types';
 
 const KEY = 'constellore-reading';
+const LAST = 'constellore-saga';
 
 /** What the reader has finished, kept in this browser only. Nothing means a first visit. */
 export function loadReading(atlas: Atlas): Reading | undefined {
@@ -8,7 +9,7 @@ export function loadReading(atlas: Atlas): Reading | undefined {
     const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (!saved || typeof saved !== 'object') return undefined;
     const reading: Reading = {};
-    for (const { id, books } of atlas.sagas) {
+    for (const { id, books } of [...atlas.sagas, ...atlas.planned]) {
       const book = Number((saved as Record<string, unknown>)[id]);
       if (Number.isInteger(book) && book > 0) reading[id] = Math.min(book, books.length);
     }
@@ -23,5 +24,22 @@ export function saveReading(reading: Reading) {
     localStorage.setItem(KEY, JSON.stringify(reading));
   } catch {
     // Private windows may refuse storage: the site still works, it just forgets.
+  }
+}
+
+/** The sky that was open last time. */
+export function lastSaga(): string | null {
+  try {
+    return localStorage.getItem(LAST);
+  } catch {
+    return null;
+  }
+}
+
+export function rememberSaga(id: string) {
+  try {
+    localStorage.setItem(LAST, id);
+  } catch {
+    // As above.
   }
 }

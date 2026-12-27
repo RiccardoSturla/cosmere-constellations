@@ -1,17 +1,23 @@
-import type { Atlas, Reading, World } from '../atlas/types';
+import type { Atlas, PlannedSaga, Reading, Sighting, Traveller, World } from '../atlas/types';
 import { button, byId, el } from './dom';
+import { sightingRow } from './panel';
 
 interface Actions {
   /** Travels to a world, or back to all of them. */
   visit: (world?: string) => void;
   enter: (saga: string) => void;
   back: () => void;
+  follow: (traveller: Traveller) => void;
+  meet: (traveller: Traveller, sighting: Sighting) => void;
+  /** The reader says how many books of a saga without a sky they have finished. */
+  finished: (saga: string, book: number) => void;
 }
 
 const host = byId('cosmere');
+const UNCHARTED = 'Not charted yet';
 
 /** The page over the space between the worlds: their names, and the sagas of the one in front. */
-export function makeCosmere(atlas: Atlas, { visit, enter, back }: Actions) {
+export function makeCosmere(atlas: Atlas, { visit, enter, back, follow, meet, finished }: Actions) {
   const charted = (world: World) => atlas.sagas.some((s) => s.world === world.id);
   const names = new Map<string, HTMLElement>();
   const list = el(
@@ -22,7 +28,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back }: Actions) {
         'world',
         () => visit(world.id),
         el('span', 'who', world.name),
-        !charted(world) && el('span', 'what', 'Not charted yet'),
+        el('span', 'what', charted(world) ? '' : UNCHARTED),
       );
       const item = el('li', '', name);
       names.set(world.id, item);
@@ -37,8 +43,34 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back }: Actions) {
     h1.tabIndex = -1;
     return h1;
   };
-  const show = (...content: Node[]) => {
-    page.replaceChildren(...content);
+  /** Under each planet: who the traveller was there, or that nobody has drawn its sky. */
+  const caption = (roles?: Map<string, string[]>) => {
+    for (const world of atlas.worlds) {
+      const [first, ...others] = new Set(roles?.get(world.id) ?? []);
+      const more = others.length ? ` +${others.length}` : '';
+      names.get(world.id)!.classList.toggle('aside-world', roles !== undefined && !first);
+      names.get(world.id)!.querySelector('.what')!.textContent = first
+        ? first + more
+        : roles || charted(world)
+          ? ''
+          : UNCHARTED;
+    }
+  };
+  const progress = ({ id, title, books }: PlannedSaga, reading: Reading) => {
+    const select = el(
+      'select',
+      '',
+      new Option('Not read yet', '0'),
+      ...books.map((name, i) =>
+        books.length === 1 ? new Option('Finished', '1') : new Option(`Up to ${name}`, String(i + 1)),
+      ),
+    );
+    select.value = String(reading[id] ?? 0);
+    select.addEventListener('change', () => finished(id, Number(select.value)));
+    return el('label', 'choice', title, select);
+  };
+  const show = (...content: (Node | false)[]) => {
+    page.replaceChildren(...content.filter((c) => c !== false));
     host.hidden = false;
     page.querySelector('h1')!.focus({ preventScroll: true });
   };
@@ -46,18 +78,41 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back }: Actions) {
   return {
     names,
     page,
-    showAll(joined: boolean) {
-      host.classList.remove('close-up');
+    showAll(known: Traveller[]) {
+      host.classList.remove('close-up', 'following');
+      caption();
       show(
         heading('The Cosmere'),
         el(
           'p',
           'lead',
-          joined
-            ? 'Choose a world. A dashed line joins two that share someone you know.'
-            : 'Every saga has its own sky, above one of these worlds. Choose where to go.',
+          known.length
+            ? 'Choose a world, or somebody who has walked on more than one.'
+            : 'Every saga has its own sky, above one of these worlds. Open a world to say which of its books you know: some people walk from one to another.',
         ),
+        el('div', 'travellers', ...known.map((t) => button('traveller', () => follow(t), t.name))),
         button('enter', back, 'Back to the sky'),
+      );
+    },
+    showTraveller(traveller: Traveller, sightings: Sighting[]) {
+      const sagas = new Map([...atlas.sagas, ...atlas.planned].map((s) => [s.id, s]));
+      const roles = new Map<string, string[]>();
+      for (const { saga, as } of sightings) {
+        const { world } = sagas.get(saga)!;
+        roles.set(world, [...(roles.get(world) ?? []), as]);
+      }
+      host.classList.remove('close-up');
+      host.classList.add('following');
+      caption(roles);
+      show(
+        heading(traveller.name),
+        el('p', 'lead', `Met in ${new Set(sightings.map((s) => s.saga)).size} of the sagas you know.`),
+        el(
+          'div',
+          'sightings',
+          ...sightings.map((s) => sightingRow(s, sagas.get(s.saga)!.title, () => meet(traveller, s))),
+        ),
+        button('enter', () => visit(), 'All worlds'),
       );
     },
     showWorld(id: string, reading: Reading) {
@@ -70,6 +125,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back }: Actions) {
         way.classList.add(step < 0 ? 'previous' : 'next');
         return way;
       };
+      host.classList.remove('following');
       host.classList.add('close-up');
       show(
         heading(world.name),
@@ -84,10 +140,10 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back }: Actions) {
               const progress = read ? `${read} of ${saga.books.length} books finished` : 'Not started';
               return button('choice', () => enter(saga.id), saga.title, el('span', 'what', progress));
             }),
-          ...atlas.planned
-            .filter((s) => s.world === id)
-            .map((saga) => el('p', 'choice', saga.title, el('span', 'what', 'Not charted yet'))),
+          ...atlas.planned.filter((s) => s.world === id).map((saga) => progress(saga, reading)),
         ),
+        atlas.planned.some((s) => s.world === id) &&
+          el('p', 'note', 'A saga without a sky still counts: it tells who has been here.'),
         el(
           'nav',
           'beside',

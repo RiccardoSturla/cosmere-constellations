@@ -18,7 +18,7 @@ const REVEAL = 3.2;
 
 /** Owns the canvas: draws the sky, moves the camera and tells which star was touched. */
 export class Observatory {
-  readonly rig = new Rig({ pitch: [-0.4, 0.75], distance: [24, 460] });
+  readonly rig = new Rig({ pitch: [-0.4, 0.75], distance: [24, 640] });
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly backdrop: Backdrop;
@@ -191,7 +191,7 @@ export class Observatory {
       ) +
       size.z / 2;
     const { x, y, z } = middle;
-    this.rig.fly({ x, y, z, yaw: 0, pitch: 0.05, distance: Math.min(420, Math.max(46, distance)) }, duration);
+    this.rig.fly({ x, y, z, yaw: 0, pitch: 0.05, distance: Math.min(600, Math.max(46, distance)) }, duration);
   }
 
   /** Flies to one star, far enough to see most of its neighbours. */
@@ -202,13 +202,15 @@ export class Observatory {
     const reach = gaps[Math.floor(gaps.length * 0.7)] ?? 20;
     const [x, y, z] = here;
     const portrait = this.width < this.height ? 1.6 : 1;
+    // Somebody with many bonds is seen from further away, or their neighbours would all be off the screen.
+    const farthest = 112 + Math.max(0, neighbours.length - 15) * 2.5;
     this.rig.fly({
       x,
       y,
       z,
       yaw: this.rig.at.yaw + (star.weight % 2 ? 0.3 : -0.3),
       pitch: 0.08,
-      distance: Math.min(112, Math.max(52, reach * 2.2)) * portrait,
+      distance: Math.min(farthest, Math.max(52, reach * 2.2)) * portrait,
     });
   }
 
