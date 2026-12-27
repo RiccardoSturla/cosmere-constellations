@@ -21,13 +21,18 @@ const pick = async (page, name) => {
 };
 const known = async (page) => {
   await page.click('#open-search');
-  const names = await page.locator('.result .who').allTextContents();
+  const names = await page.locator('#results .who').allTextContents();
   await page.keyboard.press('Escape');
   return names;
 };
 const finish = async (page, book) => {
   await page.click(`.book:nth-child(${book})`);
   if (await page.locator('#confirm[open]').count()) await page.click('#confirm [value=yes]');
+};
+const open = async (page, saga) => {
+  await page.click('.saga');
+  await page.click(`#saga-list >> text="${saga}"`);
+  await page.waitForFunction((title) => document.querySelector('.saga .who')?.textContent === title, saga);
 };
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
@@ -152,11 +157,7 @@ const visits = {
       await shot('travelling');
       await page.waitForTimeout(2600);
       await shot('sel');
-      assert.equal(
-        await page.locator('#cosmere button.choice').count(),
-        0,
-        'an uncharted saga cannot be opened',
-      );
+      assert.equal(await page.locator('#cosmere .open').count(), 2, 'two sagas share this world');
       await page.click('.previous');
       await page.waitForTimeout(4000);
       await shot('roshar');
@@ -169,7 +170,7 @@ const visits = {
       // Touch the planet itself, above its name.
       const name = await page.locator('.world', { hasText: 'Scadrial' }).boundingBox();
       await page.mouse.click(name.x + name.width / 2, name.y - 40);
-      await page.click('#cosmere button.choice');
+      await page.click('#cosmere .open');
       await page.waitForTimeout(1500);
       await shot('landing');
       await page.waitForSelector('#open-cosmere', { state: 'visible' });
@@ -229,7 +230,7 @@ const visits = {
       await page.click('#open-cosmere');
       await page.click('.world >> text=Scadrial');
       await shot('worlds');
-      await page.click('#cosmere button.choice');
+      await page.click('#cosmere .open');
       await pick(page, 'vin');
       assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
     },
@@ -237,7 +238,7 @@ const visits = {
   roshar: {
     context: { viewport: { width: 1440, height: 900 } },
     async run(page, shot) {
-      await page.click('.saga >> text=Stormlight');
+      await open(page, 'The Stormlight Archive');
       await page.waitForFunction(() => document.querySelectorAll('#home .choice').length === 5);
       await page.waitForTimeout(2500);
       await shot('home');
@@ -265,7 +266,7 @@ const visits = {
   phoneRoshar: {
     context: { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
     async run(page, shot) {
-      await page.tap('.saga >> text=Stormlight');
+      await open(page, 'The Stormlight Archive');
       await page.waitForFunction(() => document.querySelectorAll('#home .choice').length === 5);
       await page.waitForTimeout(2500);
       await shot('home');
@@ -317,7 +318,7 @@ const visits = {
       await shot('hoid-on-his-way');
       await page.waitForTimeout(5500);
       await shot('hoid');
-      assert.equal(await page.locator('.sighting').count(), 10);
+      assert.equal(await page.locator('.sighting').count(), 11);
       await page.click('.sighting .who >> text="Wit"');
       await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'Wit');
       await page.waitForTimeout(3000);
@@ -375,6 +376,39 @@ const visits = {
   },
 };
 
+/** The skies with one visit each: how many books, and how many people at the end. */
+const skies = {
+  'secret-history': [1, 15],
+  'mistborn-era-2': [4, 51],
+  elantris: [1, 32],
+  'emperors-soul': [1, 8],
+  warbreaker: [1, 28],
+  'white-sand': [1, 18],
+  'shadows-for-silence': [1, 11],
+  'sixth-of-the-dusk': [1, 8],
+  tress: [1, 15],
+  yumi: [1, 15],
+  'sunlit-man': [1, 15],
+};
+for (const [id, [books, people]] of Object.entries(skies)) {
+  visits[id] = {
+    context: { viewport: { width: 1440, height: 900 } },
+    reading: { [id]: books },
+    saga: id,
+    async run(page, shot) {
+      await page.waitForSelector('#names .shown');
+      await page.waitForTimeout(5000);
+      await shot('sky');
+      assert.equal((await known(page)).length, people);
+      await page.click('#open-legend');
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.waitForTimeout(4500);
+      await shot('phone');
+      assert(await noSideScroll(page));
+    },
+  };
+}
+
 const chosen = Object.entries(visits).filter(([name]) => !only.length || only.includes(name));
 const server = await createServer({
   logLevel: 'error',
@@ -385,7 +419,7 @@ await server.listen();
 const url = server.resolvedUrls.local[0];
 const browser = await launch();
 const outcomes = await Promise.all(
-  chosen.map(async ([name, { context, reading, run }]) => {
+  chosen.map(async ([name, { context, reading, saga, run }]) => {
     const page = await (await browser.newContext(context)).newPage();
     if (reading) {
       await page.addInitScript(
@@ -394,6 +428,7 @@ const outcomes = await Promise.all(
         JSON.stringify(reading),
       );
     }
+    if (saga) await page.addInitScript((id) => localStorage.setItem('constellore-saga', id), saga);
     if (name === 'noWebgl') {
       await page.addInitScript(() => {
         HTMLCanvasElement.prototype.getContext = () => null;

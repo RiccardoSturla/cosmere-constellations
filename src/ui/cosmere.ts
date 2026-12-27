@@ -1,4 +1,4 @@
-import type { Atlas, PlannedSaga, Reading, Sighting, Traveller, World } from '../atlas/types';
+import type { Atlas, PlannedSaga, Reading, Saga, Sighting, Traveller, World } from '../atlas/types';
 import { button, byId, el } from './dom';
 import { sightingRow } from './panel';
 
@@ -9,7 +9,7 @@ interface Actions {
   back: () => void;
   follow: (traveller: Traveller) => void;
   meet: (traveller: Traveller, sighting: Sighting) => void;
-  /** The reader says how many books of a saga without a sky they have finished. */
+  /** The reader says how many books of a saga they have finished. */
   finished: (saga: string, book: number) => void;
 }
 
@@ -56,7 +56,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back, follow, meet, fi
           : UNCHARTED;
     }
   };
-  const progress = ({ id, title, books }: PlannedSaga, reading: Reading) => {
+  const progress = ({ id, title }: Saga | PlannedSaga, books: string[], reading: Reading) => {
     const select = el(
       'select',
       '',
@@ -66,8 +66,9 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back, follow, meet, fi
       ),
     );
     select.value = String(reading[id] ?? 0);
+    select.setAttribute('aria-label', `${title}, books you have finished`);
     select.addEventListener('change', () => finished(id, Number(select.value)));
-    return el('label', 'choice', title, select);
+    return select;
   };
   const show = (...content: (Node | false)[]) => {
     page.replaceChildren(...content.filter((c) => c !== false));
@@ -136,14 +137,15 @@ export function makeCosmere(atlas: Atlas, { visit, enter, back, follow, meet, fi
           ...atlas.sagas
             .filter((s) => s.world === id)
             .map((saga) => {
-              const read = reading[saga.id] ?? 0;
-              const progress = read ? `${read} of ${saga.books.length} books finished` : 'Not started';
-              return button('choice', () => enter(saga.id), saga.title, el('span', 'what', progress));
+              const titles = saga.books.map((b) => b.title);
+              const open = button('open', () => enter(saga.id), saga.title);
+              return el('div', 'choice', open, progress(saga, titles, reading));
             }),
-          ...atlas.planned.filter((s) => s.world === id).map((saga) => progress(saga, reading)),
+          ...atlas.planned
+            .filter((s) => s.world === id)
+            .map((saga) => el('div', 'choice', saga.title, progress(saga, saga.books, reading))),
         ),
-        atlas.planned.some((s) => s.world === id) &&
-          el('p', 'note', 'A saga without a sky still counts: it tells who has been here.'),
+        el('p', 'note', 'Touch a title to see its sky. Your books also tell who has been here.'),
         el(
           'nav',
           'beside',

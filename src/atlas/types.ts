@@ -9,7 +9,7 @@ export interface SkyMood {
   sun: string;
   /** 0 to 1. */
   mistAmount: number;
-  /** 0 to 1: how much ash falls, or how much light rises on a stormy world. */
+  /** 0 to 1: how much floats in the air, be it ash, light, sand or spores. */
   ash: number;
 }
 
@@ -99,6 +99,21 @@ export interface World {
   look: WorldLook;
 }
 
+export type SceneryId =
+  | 'spires'
+  | 'afterlife'
+  | 'elendel'
+  | 'storm'
+  | 'elantris'
+  | 'palace'
+  | 'tropics'
+  | 'dunes'
+  | 'forest'
+  | 'islands'
+  | 'spores'
+  | 'hion'
+  | 'dawn';
+
 export interface Saga {
   id: string;
   title: string;
@@ -109,8 +124,10 @@ export interface Saga {
   groups: Group[];
   appearances: Appearance[];
   bonds: Bond[];
-  /** Silhouette on the horizon. */
-  skyline?: 'spires' | 'plateaus';
+  /** What stands on the horizon and floats in the air. */
+  scenery?: SceneryId;
+  /** Said before opening the sky, when it would spoil another saga. */
+  notice?: string;
 }
 
 /** A saga that has no sky yet. Its books still count, because travellers pass through them. */

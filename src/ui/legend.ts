@@ -26,7 +26,7 @@ export function makeLegend(muted: Set<BondKind>, onChange: () => void, onResize:
       return item;
     }),
     el('p', 'fallen', dead, 'A hollow star has died'),
-    el('p', 'fallen', orbitIcon(), 'Known on other worlds'),
+    el('p', 'fallen', orbitIcon(), 'Known in other sagas'),
   );
   const set = (open: boolean) => {
     legend.hidden = !open;

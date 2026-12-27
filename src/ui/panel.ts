@@ -14,6 +14,8 @@ export interface Neighbour {
 export interface Elsewhere {
   traveller: Traveller;
   sightings: (Sighting & { title: string })[];
+  /** Known on more than one world, so there is a way to draw. */
+  roams: boolean;
 }
 
 interface Actions {
@@ -112,16 +114,20 @@ export function showStar(
   }
   content.push(actionsRow);
   if (elsewhere) {
-    const { traveller, sightings } = elsewhere;
+    const { traveller, sightings, roams } = elsewhere;
     content.push(
       el('h3', '', `${traveller.name}, elsewhere in the Cosmere`),
       ...sightings.map((s) => sightingRow(s, s.title, () => actions.meet(traveller, s))),
-      el(
-        'div',
-        'actions',
-        button('', () => actions.follow(traveller), `Follow ${traveller.name} across the worlds`),
-      ),
     );
+    if (roams) {
+      content.push(
+        el(
+          'div',
+          'actions',
+          button('', () => actions.follow(traveller), `Follow ${traveller.name} across the worlds`),
+        ),
+      );
+    }
   }
   content.push(
     el('h3', '', near.length === 1 ? '1 bond' : `${near.length} bonds`),

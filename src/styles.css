@@ -13,7 +13,7 @@
   color-scheme: dark;
 }
 
-/* Every world has its own light. */
+/* Every world has its own light, and some sagas a different one. */
 [data-world="roshar"] {
   --ink: #eef6ff;
   --ink-soft: #b4cbdb;
@@ -22,6 +22,116 @@
   --edge: #315a78;
   --ember: #ffcf70;
   --ember-ink: #1a1203;
+}
+
+[data-saga="mistborn-era-2"] {
+  --ink: #f4f3e6;
+  --ink-soft: #c3cfc4;
+  --plate: #0b1a1c;
+  --plate-high: #17343a;
+  --edge: #3f6468;
+  --ember: #f2b45c;
+  --ember-ink: #201303;
+}
+
+[data-saga="secret-history"] {
+  --ink: #f1f4fc;
+  --ink-soft: #b9c3d8;
+  --plate: #10141f;
+  --plate-high: #252e44;
+  --edge: #4c5a7a;
+  --ember: #c9d9ff;
+  --ember-ink: #0b1020;
+}
+
+[data-world="sel"] {
+  --ink: #f3f8f4;
+  --ink-soft: #bcd0cd;
+  --plate: #0b1a22;
+  --plate-high: #18383f;
+  --edge: #45707a;
+  --ember: #ffe3a0;
+  --ember-ink: #1d1503;
+}
+
+[data-saga="emperors-soul"] {
+  --ink: #fff3e2;
+  --ink-soft: #e2c3a4;
+  --plate: #200f0a;
+  --plate-high: #3e2014;
+  --edge: #7a4a30;
+  --ember: #ffc270;
+  --ember-ink: #241103;
+}
+
+[data-world="nalthis"] {
+  --ink: #fff0f6;
+  --ink-soft: #e3bdd2;
+  --plate: #171030;
+  --plate-high: #33215a;
+  --edge: #6b4690;
+  --ember: #ffc36a;
+  --ember-ink: #241303;
+}
+
+[data-world="taldain"] {
+  --ink: #fffaf0;
+  --ink-soft: #d8ceb8;
+  --plate: #101c30;
+  --plate-high: #24405c;
+  --edge: #5a7690;
+  --ember: #ffe6a3;
+  --ember-ink: #1f1603;
+}
+
+[data-world="threnody"] {
+  --ink: #ecf8f2;
+  --ink-soft: #a9c6ba;
+  --plate: #08130f;
+  --plate-high: #143028;
+  --edge: #386355;
+  --ember: #8fe3b8;
+  --ember-ink: #03170d;
+}
+
+[data-world="first-of-the-sun"] {
+  --ink: #effaf6;
+  --ink-soft: #b3d3cb;
+  --plate: #071a24;
+  --plate-high: #103a48;
+  --edge: #34707c;
+  --ember: #ffe08a;
+  --ember-ink: #1c1502;
+}
+
+[data-world="lumar"] {
+  --ink: #f0fbf2;
+  --ink-soft: #b0d6bf;
+  --plate: #06191a;
+  --plate-high: #0f3b38;
+  --edge: #2f7564;
+  --ember: #9ff0b4;
+  --ember-ink: #04180b;
+}
+
+[data-world="komashi"] {
+  --ink: #fbf0fb;
+  --ink-soft: #c9b6d6;
+  --plate: #0d0a1c;
+  --plate-high: #231a40;
+  --edge: #54407a;
+  --ember: #ff8fdc;
+  --ember-ink: #26031b;
+}
+
+[data-world="canticle"] {
+  --ink: #fff3e6;
+  --ink-soft: #e6bfa6;
+  --plate: #1c0a10;
+  --plate-high: #3b1822;
+  --edge: #7c3c34;
+  --ember: #ffc061;
+  --ember-ink: #241103;
 }
 
 * {
@@ -665,6 +775,14 @@ dialog > p,
   display: none;
 }
 
+#saga-list {
+  margin: 0.75rem -0.5rem 0;
+}
+
+#saga-list [aria-current] {
+  box-shadow: inset 0 0 0 1px var(--ember);
+}
+
 #results {
   flex: 1;
   margin: 0 -0.5rem;
@@ -764,26 +882,39 @@ dialog > p,
   text-underline-offset: 0.25em;
 }
 
-.sagas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  margin-top: 1rem;
-}
-
 .saga {
+  display: grid;
+  justify-items: start;
+  gap: 0.125rem;
   min-height: 44px;
+  margin-top: 1rem;
   padding: 0;
-  border-bottom: 2px solid transparent;
-  color: var(--ink-soft);
-  font: 400 1.375rem / 1.2 var(--display);
+  color: var(--ink);
   text-align: left;
   text-shadow: inherit;
 }
 
-.saga[aria-pressed="true"] {
-  border-color: var(--ember);
-  color: var(--ink);
+.saga .who {
+  font: 400 clamp(1.625rem, 2.4vw, 2.25rem) / 1.1 var(--display);
+  text-wrap: balance;
+}
+
+.saga .what {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ember);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.saga svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
 .choice {
@@ -889,6 +1020,21 @@ dialog > p,
 .choice .what {
   flex: none;
   font-family: var(--text);
+}
+
+.choice .open {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline 1px;
+  text-shadow: inherit;
+  text-underline-offset: 0.2em;
+}
+
+div.choice {
+  padding: 0.375rem 0;
 }
 
 .choice select {
@@ -1066,6 +1212,7 @@ dialog > p,
 
 @media (max-width: 759px) {
   .page {
+    grid-template-columns: minmax(0, 1fr);
     right: 1.5rem;
     left: 1.5rem;
     bottom: 2.25rem;
@@ -1132,7 +1279,7 @@ dialog > p,
     font-size: 1.1875rem;
   }
 
-  #home :is(h2, .sagas) {
+  #home :is(h2, .saga) {
     margin-top: 0.25rem;
   }
 
@@ -1140,10 +1287,6 @@ dialog > p,
     min-height: 44px;
     padding: 0.5rem 0;
     font-size: 1.375rem;
-  }
-
-  .saga {
-    font-size: 1.25rem;
   }
 
   #home > *,

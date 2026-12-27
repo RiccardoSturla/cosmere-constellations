@@ -2,19 +2,21 @@
 
 An interactive sky of fantasy sagas. Every character is a star, and every bond is a line between them.
 
-It covers the first Mistborn trilogy and the five novels of The Stormlight Archive by Brandon Sanderson, and it is built to grow into the rest of the Cosmere. It also follows the characters who walk from one saga to another under different names.
+It covers thirteen sagas of the Cosmere by Brandon Sanderson, from Mistborn and The Stormlight Archive to Elantris, Warbreaker and Tress of the Emerald Sea. It also follows the characters who walk from one saga to another under different names.
 
 ![The sky of Mistborn after the first book: named stars joined by lines above a city of spires, with a low red sun](docs/sky.png)
 
-The picture shows the sky after *The Final Empire*, so it contains spoilers for that book.
+![The sky of The Stormlight Archive: a great blue moon in the gap of a storm wall, above blades of stone](docs/storm.png)
+
+These pictures show the skies after *The Final Empire* and *The Way of Kings*, so they contain spoilers for those books.
 
 ![The worlds of the Cosmere as planets with rings, with ash-covered Scadrial in front](docs/worlds.png)
 
-![A dashed line that joins eight planets, with the name one traveller used on each of them](docs/traveller.png)
+![A dashed line that joins seven planets, with the name one traveller used on each of them](docs/traveller.png)
 
-The second picture follows one traveller through every saga, so it contains spoilers for all of them.
+The last picture follows one traveller through every saga, so it contains spoilers for all of them.
 
-Every saga has its own sky above one of these worlds. Their looks and places are imagined and drawn by code: this is not an official map.
+Every saga has its own sky, with its own horizon, above one of these worlds. Their looks and places are imagined and drawn by code: this is not an official map.
 
 ## What it does
 
@@ -53,7 +55,7 @@ Star positions come from a spring simulation with a fixed seed, so the same data
 
 ### Add a saga
 
-1. Create a folder in `src/atlas/sagas/` with its books, groups, characters and bonds. Use `mistborn-era-1` as a model.
+1. Create a folder in `src/atlas/sagas/` with its books, groups, characters and bonds. Use `mistborn-era-1` as a model. `scenery` chooses what stands on the horizon: a new one needs a drawing in `src/scene/skylines.ts` and an entry in `src/scene/scenery.ts`.
 2. Add it to `src/atlas/atlas.ts`. If it happens on a new world, describe that in `src/atlas/worlds.ts`: colours, seas, clouds and moons.
 3. If somebody also appears in another saga, use the same `character` id and add them to `src/atlas/travellers.ts`. `after` says which other books reveal who they are.
 4. Run `npm test`: it finds unknown names, bonds that start too early, names that spoil a later book and people who appear twice without an explanation.
