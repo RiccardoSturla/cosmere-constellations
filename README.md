@@ -2,7 +2,7 @@
 
 An interactive sky of fantasy sagas. Every character is a star, and every bond is a line between them.
 
-It covers thirteen sagas of the Cosmere by Brandon Sanderson, from Mistborn and The Stormlight Archive to Elantris, Warbreaker and Tress of the Emerald Sea. It also follows the characters who walk from one saga to another under different names.
+It covers sixteen sagas of the Cosmere by Brandon Sanderson, from Mistborn and The Stormlight Archive to Elantris, Warbreaker and Isles of the Emberdark. It also follows the characters who walk from one saga to another under different names.
 
 ![The sky of Mistborn after the first book: named stars joined by lines above a city of spires, with a low red sun](docs/sky.png)
 
@@ -17,6 +17,23 @@ These pictures show the skies after *The Final Empire* and *The Way of Kings*, s
 The last picture follows one traveller through every saga, so it contains spoilers for all of them.
 
 Every saga has its own sky, with its own horizon, above one of these worlds. Their looks and places are imagined and drawn by code: this is not an official map.
+
+![The home page: a saga with its own sky behind it, and arrows that turn to the next one](docs/home.png)
+
+## Find your way
+
+- **Home** shows one saga at a time. Turn to the next with the arrows, the arrow keys or a swipe, and say how far you have read.
+- **Sky** is the map of that saga. Touch a star to meet somebody, and one of their bonds to go on from there.
+- **Worlds** shows the planets, and the people who travel between them.
+- **Search** finds everybody you know, in every saga.
+
+| | Touch | Mouse | Keyboard |
+| --- | --- | --- | --- |
+| Turn | one finger | drag | arrows |
+| Move | two fingers | drag with the right button | Shift and arrows |
+| Zoom | pinch, or touch twice | wheel | `+` and `-` |
+| See everything | the button with four corners | the same button | `0` |
+| Search | Search | Search | `/` |
 
 ## What it does
 
