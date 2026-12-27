@@ -7,6 +7,8 @@ interface Limits {
   distance: readonly [number, number];
 }
 
+type Zoomed = { x: number; y: number; z: number; distance: number };
+
 export interface Shot {
   yaw?: number;
   pitch?: number;
@@ -28,6 +30,11 @@ export class Rig {
   /** A slow sway when nobody touches the sky. */
   private sway = 0;
   swaying = true;
+  /** Where the camera may look: the sky is not lost by moving too far. */
+  room: THREE.Box3 | undefined;
+  /** Where a smooth zoom will end, so that the next one starts from there. */
+  private goal: Zoomed | undefined;
+  private height = 1;
 
   constructor(
     private readonly limits: Limits,
@@ -39,6 +46,7 @@ export class Rig {
   fly(shot: Shot, duration = 1.5) {
     this.spin = { yaw: 0, pitch: 0 };
     this.idle = 0;
+    this.goal = undefined;
     // Take the short way round.
     const turn = Math.PI * 2;
     if (shot.yaw !== undefined) shot.yaw += Math.round((this.at.yaw - shot.yaw) / turn) * turn;
@@ -76,6 +84,7 @@ export class Rig {
   /** Goes somewhere at once. */
   jump(shot: Shot) {
     gsap.killTweensOf(this.at);
+    this.goal = undefined;
     this.spin = { yaw: 0, pitch: 0 };
     Object.assign(this.at, shot);
   }
@@ -86,6 +95,7 @@ export class Rig {
 
   grab() {
     this.held = true;
+    this.goal = undefined;
     this.spin = { yaw: 0, pitch: 0 };
     gsap.killTweensOf(this.at);
   }
@@ -111,14 +121,67 @@ export class Rig {
     if (rested || reducedMotion()) this.spin = { yaw: 0, pitch: 0 };
   }
 
-  zoom(factor: number) {
-    gsap.killTweensOf(this.at);
-    const [near, far] = this.limits.distance;
-    this.at.distance = Math.min(far, Math.max(near, this.at.distance * factor));
+  /** Moves the point it looks at by some pixels, so the sky stays under the fingers. */
+  pan(dx: number, dy: number) {
+    Object.assign(
+      this.at,
+      this.moved(this.at, -dx * this.unit(this.at.distance), dy * this.unit(this.at.distance)),
+    );
     this.idle = 0;
   }
 
+  /** Comes closer or goes away. The point of the screen given in pixels stays where it is. */
+  zoom(factor: number, point?: { x: number; y: number }, duration = 0) {
+    const from = this.goal ?? this.at;
+    const [near, far] = this.limits.distance;
+    const distance = Math.min(far, Math.max(near, from.distance * factor));
+    let place: Omit<Zoomed, 'distance'> = { x: from.x, y: from.y, z: from.z };
+    if (point) {
+      const { fullWidth = 0, offsetX = 0, offsetY = 0 } = this.camera.view ?? {};
+      const change = this.unit(from.distance) - this.unit(distance);
+      const right = point.x - (fullWidth / 2 - offsetX);
+      const down = point.y - (this.height / 2 - offsetY);
+      place = this.moved(from, right * change, -down * change);
+    }
+    this.idle = 0;
+    this.spin = { yaw: 0, pitch: 0 };
+    if (!duration || reducedMotion()) {
+      gsap.killTweensOf(this.at);
+      this.goal = undefined;
+      Object.assign(this.at, place, { distance });
+      return;
+    }
+    this.goal = { ...place, distance };
+    gsap.to(this.at, {
+      ...this.goal,
+      duration,
+      ease: 'power3.out',
+      overwrite: true,
+      onComplete: () => {
+        this.goal = undefined;
+      },
+    });
+  }
+
+  /** Size of a pixel at a distance. */
+  private unit(distance: number) {
+    return (2 * Math.tan((this.camera.fov * Math.PI) / 360) * distance) / this.height;
+  }
+
+  /** A point moved along the screen, inside the room. */
+  private moved({ x, y, z }: { x: number; y: number; z: number }, right: number, up: number) {
+    const e = this.camera.matrixWorld.elements;
+    const point = new THREE.Vector3(
+      x + e[0]! * right + e[4]! * up,
+      y + e[1]! * right + e[5]! * up,
+      z + e[2]! * right + e[6]! * up,
+    );
+    this.room?.clampPoint(point, point);
+    return { x: point.x, y: point.y, z: point.z };
+  }
+
   update(delta: number, width: number, height: number) {
+    this.height = height;
     this.idle += delta;
     if (!this.held) {
       this.at.yaw += this.spin.yaw * delta;

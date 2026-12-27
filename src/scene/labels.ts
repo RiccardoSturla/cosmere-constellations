@@ -30,6 +30,8 @@ export interface Insets {
   right: number;
   bottom: number;
   left: number;
+  /** A group of buttons over the sky: no name goes under it. */
+  block?: { left: number; top: number; right: number; bottom: number } | undefined;
 }
 
 /** Names in HTML over the canvas. The important ones win when two would overlap. */
@@ -121,6 +123,9 @@ export class Labels {
     const fits = (x: number, y: number, w: number, h: number, overStars = false) => {
       if (x < insets.left + 4 || x + w > width - insets.right - 4) return false;
       if (y < insets.top || y + h > height - insets.bottom) return false;
+      const { block } = insets;
+      if (block && x < block.right && x + w > block.left && y < block.bottom && y + h > block.top)
+        return false;
       const hits = ([a, b, c, d]: Box) => x < a + c + 6 && x + w + 6 > a && y < b + d + 1 && y + h + 1 > b;
       if (taken.some(hits) || (!overStars && stars.some(hits))) return false;
       taken.push([x, y, w, h]);

@@ -125,10 +125,14 @@ export class Cosmos {
     const half = Math.tan((this.rig.camera.fov * Math.PI) / 360);
     const wide = (half * Math.max(140, this.width - left - right)) / this.height;
     const tall = (half * Math.max(140, this.height - top - bottom)) / this.height;
-    const box = new THREE.Box3().setFromPoints(this.planets.map((p) => p.centre));
+    // A narrow screen has no room for the worlds that a traveller never saw.
+    const { stops } = this;
+    const shown =
+      this.portrait && stops ? this.planets.filter((p) => stops.includes(p.world.id)) : this.planets;
+    const box = new THREE.Box3().setFromPoints(shown.map((p) => p.centre));
     const middle = box.getCenter(new THREE.Vector3());
     let distance = 60;
-    for (const { centre, radius } of this.planets) {
+    for (const { centre, radius } of shown) {
       const reach = radius * 1.35;
       distance = Math.max(
         distance,
