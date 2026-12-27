@@ -52,10 +52,22 @@ export const travellers: Traveller[] = [
         text: 'He gives Wax a coin that is much more than a coin.',
       },
       {
+        saga: 'secret-history',
+        book: 1,
+        as: 'The Drifter',
+        text: 'He comes to the Well to take something, and beats a dead man who tries to stop him.',
+      },
+      {
         saga: 'white-sand',
         book: 1,
         as: 'A musician',
         text: 'He never speaks and nobody names him: look for him in the drawings, behind everyone else.',
+      },
+      {
+        saga: 'mistborn-era-2',
+        book: 4,
+        as: 'A chauffeur',
+        text: 'The carriage has become a motorcar. The white gloves are the same.',
       },
       {
         saga: 'tress',
@@ -88,6 +100,12 @@ export const travellers: Traveller[] = [
         text: 'The Survivor of Hathsin, the man who robbed an empire.',
       },
       {
+        saga: 'mistborn-era-2',
+        book: 1,
+        as: 'The Survivor',
+        text: 'Three centuries later he is a god with a scar, and half of the city prays to him.',
+      },
+      {
         saga: 'stormlight-archive',
         book: 2,
         // On Roshar he is only a name. That he is alive, and leads the Ghostbloods, is told on Scadrial.
@@ -104,8 +122,8 @@ export const travellers: Traveller[] = [
       {
         saga: 'mistborn-era-2',
         book: 4,
-        as: 'The Survivor',
-        text: 'Three centuries later he leads the Ghostbloods, with a spike through one eye.',
+        as: 'Leader of the Ghostbloods',
+        text: 'He is back, after a fashion, with a spike through one eye.',
       },
     ],
   },
@@ -251,6 +269,218 @@ export const travellers: Traveller[] = [
       },
     ],
   },
+  {
+    character: 'khriss',
+    name: 'Khriss',
+    sightings: [
+      {
+        saga: 'white-sand',
+        book: 1,
+        as: 'Khriss',
+        text: 'A duchess from the dark side, looking for a lost prince.',
+      },
+      {
+        saga: 'secret-history',
+        book: 1,
+        as: 'Khriss',
+        text: 'She explains to a ghost what gods are made of.',
+      },
+      {
+        saga: 'mistborn-era-2',
+        book: 3,
+        as: 'A stranger at a ball',
+        text: 'One dance with Wax, and a great many questions.',
+      },
+    ],
+  },
+  {
+    character: 'shai',
+    name: 'Shai',
+    sightings: [
+      {
+        saga: 'emperors-soul',
+        book: 1,
+        as: 'Shai',
+        text: 'A forger in a cell, with a hundred days to make a soul.',
+      },
+      {
+        saga: 'mistborn-era-2',
+        book: 4,
+        as: 'Moonlight',
+        text: 'She works for the Ghostbloods now. The stamps are the same.',
+      },
+    ],
+  },
+  {
+    character: 'kaise',
+    name: 'Kaise',
+    sightings: [
+      {
+        saga: 'elantris',
+        book: 1,
+        as: 'Kaise',
+        text: 'A little girl who does not want to go to bed while the adults plot.',
+      },
+      {
+        saga: 'mistborn-era-2',
+        book: 4,
+        as: 'Codenames',
+        text: 'She was asked for a codename, and gave her opinion of codenames.',
+      },
+    ],
+  },
+  {
+    character: 'dusk',
+    name: 'Sixth of the Dusk',
+    sightings: [
+      {
+        saga: 'sixth-of-the-dusk',
+        book: 1,
+        as: 'Sixth of the Dusk',
+        text: 'A trapper on an island that he calls Father.',
+      },
+      {
+        saga: 'emberdark',
+        book: 1,
+        as: 'Dusk',
+        text: 'The world has changed around him, and he goes further than any trapper did.',
+      },
+    ],
+  },
+  {
+    character: '12124',
+    name: 'Auxiliary',
+    sightings: [
+      { saga: 'stormlight-archive', book: 5, as: '12124', text: 'A highspren with a number for a name.' },
+      {
+        saga: 'sunlit-man',
+        book: 1,
+        as: 'Auxiliary',
+        text: 'A voice in the head of a man who runs. It talks like a knight.',
+      },
+    ],
+  },
+  {
+    character: 'sazed',
+    name: 'Sazed',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 1, as: 'Sazed', text: 'A steward who collects dead religions.' },
+      { saga: 'secret-history', book: 1, as: 'Sazed', text: 'The one whom nobody was watching.' },
+      {
+        saga: 'mistborn-era-2',
+        book: 1,
+        after: { 'mistborn-era-1': 3 },
+        as: 'Harmony',
+        text: 'People pray to him with an earring.',
+      },
+    ],
+  },
+  {
+    character: 'marsh',
+    name: 'Marsh',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 1, as: 'Marsh', text: 'The serious brother.' },
+      {
+        saga: 'secret-history',
+        book: 1,
+        as: 'Marsh',
+        text: 'A hand that belongs to somebody else, except for one instant.',
+      },
+      { saga: 'mistborn-era-2', book: 1, as: 'Ironeyes', text: 'Children are told that he is Death.' },
+    ],
+  },
+  {
+    character: 'tensoon',
+    name: 'TenSoon',
+    sightings: [
+      {
+        saga: 'mistborn-era-1',
+        book: 2,
+        as: 'TenSoon',
+        text: 'A kandra with a borrowed body and a conscience.',
+      },
+      {
+        saga: 'mistborn-era-2',
+        book: 2,
+        as: 'The guardian',
+        text: 'Three centuries later he is still a wolfhound, when he can choose.',
+      },
+    ],
+  },
+  {
+    character: 'melaan',
+    name: 'MeLaan',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 3, as: 'MeLaan', text: 'A young kandra, who worships TenSoon.' },
+      {
+        saga: 'mistborn-era-2',
+        book: 2,
+        as: 'MeLaan',
+        text: 'Harmony sends her where a good actress is needed.',
+      },
+    ],
+  },
+  {
+    character: 'vin',
+    name: 'Vin',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 1, as: 'Vin', text: 'A street thief who learns to fly.' },
+      { saga: 'secret-history', book: 1, as: 'Vin', text: 'The same end, seen from the other side.' },
+    ],
+  },
+  {
+    character: 'elend',
+    name: 'Elend Venture',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 1, as: 'Elend Venture', text: 'A nobleman with a book.' },
+      { saga: 'secret-history', book: 1, as: 'Elend Venture', text: 'He goes on, and not alone.' },
+    ],
+  },
+  {
+    character: 'spook',
+    name: 'Spook',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 1, as: 'Spook', text: 'The youngest of the crew.' },
+      { saga: 'secret-history', book: 1, as: 'Spook', text: 'The only one who can hear a dead man.' },
+    ],
+  },
+  {
+    character: 'goradel',
+    name: 'Goradel',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 1, as: 'Goradel', text: 'A soldier who chose the right side in time.' },
+      { saga: 'secret-history', book: 1, as: 'Goradel', text: 'A messenger, on his last road.' },
+    ],
+  },
+  {
+    character: 'lord-ruler',
+    name: 'The Lord Ruler',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 1, as: 'The Lord Ruler', text: 'A god who sits on a throne.' },
+      { saga: 'secret-history', book: 1, as: 'The Lord Ruler', text: 'On his way out, like everybody else.' },
+    ],
+  },
+  {
+    character: 'ruin',
+    name: 'Ruin',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 3, as: 'Ruin', text: 'What was locked in the Well.' },
+      { saga: 'secret-history', book: 1, as: 'Ruin', text: 'A prisoner who enjoys the company.' },
+    ],
+  },
+  {
+    character: 'preservation',
+    name: 'Preservation',
+    sightings: [
+      { saga: 'mistborn-era-1', book: 3, as: 'Preservation', text: 'The mists, and a plan.' },
+      {
+        saga: 'secret-history',
+        book: 1,
+        as: 'Preservation',
+        text: 'A god with blurred edges, who forgets his words.',
+      },
+    ],
+  },
 ];
 
 const has = (reading: Reading, saga: string, book: number) => (reading[saga] ?? 0) >= book;
@@ -267,6 +497,10 @@ export function trail(traveller: Traveller, reading: Reading): Sighting[] {
 /** The traveller behind a character, once the reader can tell. */
 export const travellerAt = (atlas: Atlas, saga: string, character: string, reading: Reading) =>
   atlas.travellers.find((t) => t.character === character && trail(t, reading).some((s) => s.saga === saga));
+
+/** True for those who are met on more than one world, and not only in more than one saga. */
+export const roams = (atlas: Atlas, traveller: Traveller, reading: Reading) =>
+  new Set(worldsOf(atlas, trail(traveller, reading))).size > 1;
 
 /** Worlds in the order in which a traveller is met there, without standing still. */
 export const worldsOf = (atlas: Atlas, sightings: Sighting[]) => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { atlas } from './atlas';
 import { buildGraph, findPath, isDead, knownEntries, linksOf, nameOf, sagaGraph, stageOf } from './graph';
 import { layout } from './layout';
-import { routes, trail, travellerAt, worldsOf } from './travellers';
+import { roams, routes, trail, travellerAt, worldsOf } from './travellers';
 import { twoSagas } from './two-sagas.fixture';
 import type { Reading } from './types';
 import { validate } from './validate';
@@ -149,13 +149,20 @@ describe('travellers', () => {
   });
 
   it('are followed through sagas that have no sky yet', () => {
-    expect(names('hoid', { elantris: 1, warbreaker: 1 })).toEqual(['A beggar', 'A storyteller']);
+    expect(names('dusk', { 'sixth-of-the-dusk': 1, emberdark: 1 })).toEqual(['Sixth of the Dusk', 'Dusk']);
+  });
+
+  it('roam only when they leave their world', () => {
+    const scadrial = { 'mistborn-era-1': 3, 'mistborn-era-2': 4 };
+    expect(names('marsh', scadrial)).toEqual(['Marsh', 'Ironeyes']);
+    expect(roams(atlas, find('marsh'), scadrial)).toBe(false);
+    expect(roams(atlas, find('hoid'), { elantris: 1, warbreaker: 1 })).toBe(true);
   });
 
   it('never tell that Kelsier is on Roshar before the book that says so', () => {
     const both = { 'mistborn-era-1': 3, 'stormlight-archive': 5 };
     expect(names('kelsier', both)).toEqual([]);
-    expect(names('kelsier', { ...both, 'mistborn-era-2': 3 })).toEqual([]);
+    expect(names('kelsier', { ...both, 'mistborn-era-2': 3 })).toEqual(['Kelsier', 'The Survivor']);
     expect(names('kelsier', { ...both, 'mistborn-era-2': 4 })).toContain('Thaidakar');
   });
 
