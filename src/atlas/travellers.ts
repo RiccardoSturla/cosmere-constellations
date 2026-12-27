@@ -87,6 +87,12 @@ export const travellers: Traveller[] = [
         as: 'A voice from far away',
         text: 'Only his image comes, to say sorry to an old apprentice.',
       },
+      {
+        saga: 'emberdark',
+        book: 1,
+        as: 'The owner of a missing ship',
+        text: 'He went out one day and left a dragon in charge of the washing up.',
+      },
     ],
   },
   {
@@ -230,6 +236,12 @@ export const travellers: Traveller[] = [
         book: 2,
         as: 'A black sword',
         text: 'A new owner, the same cheerful question.',
+      },
+      {
+        saga: 'edgedancer',
+        book: 1,
+        as: 'A black sword',
+        text: 'On the back of a new friend, it asks who needs destroying.',
       },
     ],
   },
@@ -478,6 +490,228 @@ export const travellers: Traveller[] = [
         book: 1,
         as: 'Preservation',
         text: 'A god with blurred edges, who forgets his words.',
+      },
+    ],
+  },
+  {
+    character: 'nazh',
+    name: 'Nazh',
+    sightings: [
+      {
+        saga: 'secret-history',
+        book: 1,
+        as: 'Nazh',
+        text: 'An assistant in evening dress, from a land of ghosts.',
+      },
+      {
+        saga: 'emberdark',
+        book: 1,
+        as: 'Nazh',
+        text: 'He keeps a ship safe, and walls do not stop him any more.',
+      },
+    ],
+  },
+  {
+    character: 'xisis',
+    name: 'Xisis',
+    sightings: [
+      { saga: 'tress', book: 1, as: 'Xisis', text: 'A dragon at the bottom of a sea of spores.' },
+      { saga: 'emberdark', book: 1, as: 'Xisis', text: 'The same dragon, with a contract in his hand.' },
+    ],
+  },
+  {
+    character: 'vathi',
+    name: 'Vathi',
+    sightings: [
+      {
+        saga: 'sixth-of-the-dusk',
+        book: 1,
+        as: 'Vathi',
+        text: 'A scholar who talks too much on an island that listens.',
+      },
+      { saga: 'emberdark', book: 1, as: 'The president', text: 'She has a whole people to look after now.' },
+    ],
+  },
+  {
+    character: 'sak',
+    name: 'Sak',
+    sightings: [
+      { saga: 'sixth-of-the-dusk', book: 1, as: 'Sak', text: 'A bird that shows corpses.' },
+      { saga: 'emberdark', book: 1, as: 'Sak', text: 'She has learned to show something worse.' },
+    ],
+  },
+  {
+    character: 'kokerlii',
+    name: 'Kokerlii',
+    sightings: [
+      { saga: 'sixth-of-the-dusk', book: 1, as: 'Kokerlii', text: 'A bird that hides thoughts, and sings.' },
+      { saga: 'emberdark', book: 1, as: 'Kokerlii', text: 'An empty place on a shoulder.' },
+    ],
+  },
+  {
+    character: 'patji',
+    name: 'Patji',
+    sightings: [
+      { saga: 'sixth-of-the-dusk', book: 1, as: 'Patji', text: 'An island that kills its children.' },
+      { saga: 'emberdark', book: 1, as: 'Patji', text: 'An island with visiting hours.' },
+    ],
+  },
+  {
+    character: 'ones-above',
+    name: 'The Ones Above',
+    sightings: [
+      {
+        saga: 'sixth-of-the-dusk',
+        book: 1,
+        as: 'The Ones Above',
+        text: 'Visitors who follow their own rules, to the letter.',
+      },
+      {
+        saga: 'emberdark',
+        book: 1,
+        as: 'The Ones Above',
+        text: 'They have faces now, and they are not all on the same side.',
+      },
+    ],
+  },
+  {
+    character: 'lift',
+    name: 'Lift',
+    sightings: [
+      {
+        saga: 'stormlight-archive',
+        book: 2,
+        as: 'Lift',
+        text: 'A thief who breaks into a palace for the dinner.',
+      },
+      { saga: 'edgedancer', book: 1, as: 'Lift', text: 'A girl who runs away from a comfortable bed.' },
+    ],
+  },
+  {
+    character: 'wyndle',
+    name: 'Wyndle',
+    sightings: [
+      {
+        saga: 'stormlight-archive',
+        book: 2,
+        as: 'Wyndle',
+        text: 'A vine with a face and a great many worries.',
+      },
+      {
+        saga: 'edgedancer',
+        book: 1,
+        as: 'Wyndle',
+        text: 'The same vine, in a city that does not trust him.',
+      },
+    ],
+  },
+  {
+    character: 'yanagawn',
+    name: 'Yanagawn',
+    sightings: [
+      { saga: 'stormlight-archive', book: 2, as: 'Gawx', text: 'A young thief on his first big robbery.' },
+      {
+        saga: 'edgedancer',
+        book: 1,
+        as: 'Gawx',
+        text: 'An emperor, whom one person still calls by his old name.',
+      },
+    ],
+  },
+  {
+    character: 'nale',
+    name: 'Nale',
+    sightings: [
+      { saga: 'stormlight-archive', book: 2, as: 'Nale', text: 'A man who kills with the right papers.' },
+      {
+        saga: 'edgedancer',
+        book: 1,
+        as: 'Darkness',
+        text: 'What a girl calls him, when she has to call him something.',
+      },
+    ],
+  },
+  {
+    character: 'szeth',
+    name: 'Szeth',
+    sightings: [
+      { saga: 'stormlight-archive', book: 1, as: 'Szeth', text: 'An assassin in white, who weeps.' },
+      { saga: 'edgedancer', book: 1, as: 'Szeth', text: 'A pupil who asks one question too many.' },
+    ],
+  },
+  {
+    character: 'rysn',
+    name: 'Rysn',
+    sightings: [
+      { saga: 'stormlight-archive', book: 1, as: 'Rysn', text: 'An apprentice with a pot of grass.' },
+      {
+        saga: 'dawnshard',
+        book: 1,
+        as: 'Rysn',
+        text: 'She has a ship, a chair and a course that nobody has come back from.',
+      },
+    ],
+  },
+  {
+    character: 'chiri',
+    name: 'Chiri-Chiri',
+    sightings: [
+      { saga: 'stormlight-archive', book: 2, as: 'Chiri-Chiri', text: 'A small thing that eats light.' },
+      { saga: 'dawnshard', book: 1, as: 'Chiri-Chiri', text: 'She is ill, and the cure is on an island.' },
+    ],
+  },
+  {
+    character: 'vstim',
+    name: 'Vstim',
+    sightings: [
+      { saga: 'stormlight-archive', book: 1, as: 'Vstim', text: 'A trader who teaches patience.' },
+      { saga: 'dawnshard', book: 1, as: 'Vstim', text: 'He gives a ship away.' },
+    ],
+  },
+  {
+    character: 'lopen',
+    name: 'Lopen',
+    sightings: [
+      {
+        saga: 'stormlight-archive',
+        book: 1,
+        as: 'Lopen',
+        text: 'A bridgeman with one arm and many cousins.',
+      },
+      {
+        saga: 'dawnshard',
+        book: 1,
+        as: 'Lopen',
+        text: 'Two arms, one spren, and an oath he did not expect to say.',
+      },
+    ],
+  },
+  {
+    character: 'cord',
+    name: 'Cord',
+    sightings: [
+      { saga: 'stormlight-archive', book: 3, as: 'Cord', text: 'The daughter of the best cook in the army.' },
+      { saga: 'dawnshard', book: 1, as: 'Cord', text: 'She goes looking for the gods of her people.' },
+    ],
+  },
+  {
+    character: 'navani',
+    name: 'Navani',
+    sightings: [
+      { saga: 'stormlight-archive', book: 1, as: 'Navani', text: "A king's mother who builds machines." },
+      { saga: 'dawnshard', book: 1, as: 'Navani', text: 'She sends a ship where she cannot go.' },
+    ],
+  },
+  {
+    character: 'rushu',
+    name: 'Rushu',
+    sightings: [
+      { saga: 'dawnshard', book: 1, as: 'Rushu', text: 'The scholar of the expedition.' },
+      {
+        saga: 'stormlight-archive',
+        book: 4,
+        as: 'Rushu',
+        text: 'The best helper in the tower, when she remembers what for.',
       },
     ],
   },

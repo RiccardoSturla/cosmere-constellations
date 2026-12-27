@@ -389,6 +389,9 @@ const skies = {
   tress: [1, 15],
   yumi: [1, 15],
   'sunlit-man': [1, 15],
+  edgedancer: [1, 13],
+  dawnshard: [1, 14],
+  emberdark: [1, 20],
 };
 for (const [id, [books, people]] of Object.entries(skies)) {
   visits[id] = {
