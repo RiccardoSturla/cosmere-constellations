@@ -8,6 +8,8 @@ It covers sixteen sagas of the Cosmere by Brandon Sanderson, from Mistborn and T
 
 ![The sky of The Stormlight Archive: a great blue moon in the gap of a storm wall, above blades of stone](docs/storm.png)
 
+![The card of a character: who they are, their last chapter, and their bonds sorted by kind](docs/card.png)
+
 These pictures show the skies after *The Final Empire* and *The Way of Kings*, so they contain spoilers for those books.
 
 ![The worlds of the Cosmere as planets with rings, with ash-covered Scadrial in front](docs/worlds.png)
@@ -25,7 +27,7 @@ Every saga has its own sky, with its own horizon, above one of these worlds. The
 - **Home** shows one saga at a time. Turn to the next with the arrows, the arrow keys or a swipe, and say how far you have read.
 - **Sky** is the map of that saga. Touch a star to meet somebody, and one of their bonds to go on from there.
 - **Worlds** shows the planets, and the people who travel between them.
-- **Search** finds everybody you know, in every saga.
+- **Search** finds everybody you know, in every saga: by name, by another name, by group or by power. It forgives spelling mistakes.
 
 | | Touch | Mouse | Keyboard |
 | --- | --- | --- | --- |
@@ -38,7 +40,9 @@ Every saga has its own sky, with its own horizon, above one of these worlds. The
 ## What it does
 
 - **Only shows what you have read.** Pick the last book you finished: characters, bonds, deaths and even names from later books stay hidden.
-- **Changes with the story.** Bonds can turn from friendship to conflict, and the sky itself gets heavier with mist and ash.
+- **Helps in the middle of a book.** Say that you are still reading, and it tells who people are when they come on stage, without what happens to them.
+- **Reminds you who somebody is.** Every card starts with a plain introduction. Powers, other names and the earlier books are one touch away.
+- **Changes with the story.** Bonds can turn from friendship to conflict, and the card says since when, and the sky itself gets heavier with mist and ash.
 - **Travels between worlds.** Rise through the mists of a sky, fly from planet to planet and come down into another saga.
 - **Follows the travellers.** Some people appear on many worlds as somebody else. Once your books are enough to recognise them, it draws their way from planet to planet.
 - **Traces connections.** Choose two characters and it follows the shortest chain of bonds between them.
@@ -58,7 +62,7 @@ npm run dev
 | --- | --- |
 | `npm run build` | Checks the types and builds the site into `dist/` |
 | `npm test` | Tests the data, the reading rules, the paths and the layout |
-| `npm run test:browser` | Walks through the site in Chrome or Edge and saves screenshots |
+| `npm run test:browser` | Walks through the site in Chrome or Edge and saves screenshots. Add `1/2` and `2/2` to run two halves side by side |
 | `npm run check` | Checks format and code style |
 
 ## How it is made
@@ -75,7 +79,9 @@ Star positions come from a spring simulation with a fixed seed, so the same data
 1. Create a folder in `src/atlas/sagas/` with its books, groups, characters and bonds. Use `mistborn-era-1` as a model. `scenery` chooses what stands on the horizon: a new one needs a drawing in `src/scene/skylines.ts` and an entry in `src/scene/scenery.ts`.
 2. Add it to `src/atlas/atlas.ts`. If it happens on a new world, describe that in `src/atlas/worlds.ts`: colours, seas, clouds and moons.
 3. If somebody also appears in another saga, use the same `character` id and add them to `src/atlas/travellers.ts`. `after` says which other books reveal who they are.
-4. Run `npm test`: it finds unknown names, bonds that start too early, names that spoil a later book and people who appear twice without an explanation.
+4. Give everybody an `intro`: who they are when the reader first meets them, true for the whole saga and without spoilers. Mark with `late` those whose presence is a surprise, and give a `start` to the bonds that are plain from the first pages.
+5. Name who acts in the text of a bond, because it is read on the pages of both.
+6. Run `npm test`: it finds unknown names, bonds that start too early, names that spoil a later book and people who appear twice without an explanation.
 
 A saga without a sky can still be listed in `planned`, with its books: readers can mark them as finished, and travellers are recognised there too.
 
