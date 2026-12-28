@@ -26,6 +26,17 @@
   --ember-ink: #1a1203;
 }
 
+/* Among the worlds: the blue and gold of a star chart. */
+[data-world=""] {
+  --ink: #f1f7ff;
+  --ink-soft: #b9d0e4;
+  --plate: #061a30;
+  --plate-high: #113557;
+  --edge: #3a6a94;
+  --ember: #ffcf78;
+  --ember-ink: #1c1303;
+}
+
 [data-saga="mistborn-era-2"] {
   --ink: #f4f3e6;
   --ink-soft: #c3cfc4;
@@ -1385,7 +1396,9 @@ dialog h3 + p {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  text-shadow: 0 1px 10px rgb(12 5 12 / 0.8);
+  text-shadow:
+    0 0 3px rgb(3 18 38 / 0.9),
+    0 1px 10px rgb(3 18 38 / 0.9);
 }
 
 #cosmere :is(button, label, select, .sightings, .travellers) {
@@ -1561,7 +1574,10 @@ div.choice {
 }
 
 .world .who {
-  font: 400 1.5rem / 1.15 var(--display);
+  color: var(--ember);
+  font: 400 1.25rem / 1.2 var(--display);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.09em;
 }
 
 .world .what {
@@ -1794,8 +1810,18 @@ div.choice {
     white-space: nowrap;
   }
 
+  .world {
+    max-width: 7rem;
+    padding-top: 0;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
   .world .who {
-    font-size: 1.25rem;
+    font-size: 1rem;
+    line-height: 1;
+    letter-spacing: 0.05em;
   }
 
   .world .what {
@@ -2239,8 +2265,23 @@ div.choice {
     font-size: 1.1875rem;
   }
 
+  /* As on a phone, the list already says who they were. */
+  .following :is(.aside-world, .world .what) {
+    opacity: 0;
+  }
+
+  .world {
+    max-width: 7rem;
+    padding-top: 0;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
   .world .who {
-    font-size: 1.0625rem;
+    font-size: 0.875rem;
+    line-height: 1;
+    letter-spacing: 0.05em;
   }
 
   .sightings {

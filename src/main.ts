@@ -163,7 +163,7 @@ function survey(duration?: number) {
     right: 0,
     bottom: byId('foot').offsetHeight + 4,
   };
-  if (!wide) insets.bottom = innerHeight - page.top;
+  if (!wide || innerWidth < innerHeight) insets.bottom = innerHeight - page.top;
   // On a low screen the words need their own side.
   else if (space?.world || space?.traveller || innerHeight < 560) insets.left = page.right;
   if (space?.world) cosmos.visit(space.world, insets, duration);
