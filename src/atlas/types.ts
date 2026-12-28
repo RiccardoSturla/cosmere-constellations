@@ -106,8 +106,6 @@ export interface World {
   name: string;
   /** What the back cover would tell: it must not spoil any book. */
   premise: string;
-  /** Right, up, towards the viewer on a wide screen. */
-  place: [number, number, number];
   radius: number;
   look: WorldLook;
 }

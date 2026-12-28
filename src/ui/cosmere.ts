@@ -48,6 +48,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, follow, meet, finished
       const [first, ...others] = new Set(roles?.get(world.id) ?? []);
       const more = others.length ? ` +${others.length}` : '';
       names.get(world.id)!.classList.toggle('aside-world', roles !== undefined && !first);
+      names.get(world.id)!.classList.toggle('told', first !== undefined);
       names.get(world.id)!.querySelector('.what')!.textContent = first
         ? first + more
         : roles || charted(world)

@@ -30,11 +30,10 @@ const person = (character: string, name: string, weight: number) => ({
   entries: [{ book: 1, role: 'Test role', text: `Test text about ${name}.` }],
 });
 
-const world = (id: string, name: string, place: World['place'], sea: string): World => ({
+const world = (id: string, name: string, sea: string): World => ({
   id,
   name,
   premise: 'A planet made up for tests.',
-  place,
   radius: 9,
   look: {
     sea,
@@ -51,10 +50,7 @@ const world = (id: string, name: string, place: World['place'], sea: string): Wo
 
 /** Invented data for tests: one person walks from the first saga into the second. */
 export const twoSagas: Atlas = {
-  worlds: [
-    world('first-world', 'First world', [-30, 6, 0], '#1d4f74'),
-    world('second-world', 'Second world', [32, -4, -10], '#5a2f74'),
-  ],
+  worlds: [world('first-world', 'First world', '#1d4f74'), world('second-world', 'Second world', '#5a2f74')],
   sagas: [
     saga('first', 'First saga', ['Book one'], {
       appearances: [person('wanderer', 'The Wanderer', 9), person('friend', 'The Friend', 5)],

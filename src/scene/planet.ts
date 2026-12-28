@@ -74,7 +74,10 @@ export class Planet {
   readonly hem: number;
   /** 1 at full size. */
   size = 1;
+  /** How much the rings show: on the chart a world is a star, without rings. */
+  ringed = 0;
   private readonly reach = { value: 1 };
+  private readonly plain = { value: 0 };
   private readonly body: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private readonly moons: { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; moon: Moon }[];
   private readonly spin = { value: new THREE.Matrix3() };
@@ -102,6 +105,7 @@ export class Planet {
   update(camera: THREE.Camera) {
     const radius = this.radius * this.size;
     this.reach.value = radius;
+    this.plain.value = this.ringed;
     const time = shared.time.value;
     const turn = new THREE.Quaternion().setFromAxisAngle(
       new THREE.Vector3(0, 1, 0),
@@ -263,6 +267,7 @@ export class Planet {
           whole: { value: charted ? 1 : 0 },
           way: { value: index ? -6 : 6 },
           reach: { value: index ? 0.78 : 0.9 },
+          plain: this.plain,
         },
         vertexShader: /* glsl */ `
           varying vec3 at;
@@ -276,7 +281,7 @@ export class Planet {
         fragmentShader: /* glsl */ `
           varying vec3 at;
           varying vec2 local;
-          uniform float turn, whole, way, reach;
+          uniform float turn, whole, way, reach, plain;
           ${VEILED}
           void main() {
             float r = length(local);
@@ -287,7 +292,7 @@ export class Planet {
             float gap = (0.5 - abs(fract(angle * 36.0) - 0.5)) / 36.0 * 6.2831853 * r;
             float tick = smoothstep(width * 1.4, width * 0.5, gap) * step(reach, r) * step(r, reach + 0.045);
             float mark = max(line, tick) * whole + line * dash * (1.0 - whole);
-            float light = mark * mix(0.5, 0.8, whole) * seen(at);
+            float light = mark * mix(0.5, 0.8, whole) * seen(at) * plain;
             if (light <= 0.0) discard;
             gl_FragColor = vec4(vec3(0.98, 0.84, 0.56) * light, light);
           }`,
