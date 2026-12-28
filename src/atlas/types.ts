@@ -35,12 +35,23 @@ export interface Entry {
   text: string;
   /** Name shown up to the next entry, when the real one would be a spoiler. */
   alias?: string;
+  /** What they can do, from this book on. It replaces the one said before. */
+  powers?: string;
+  /** Other names the reader has heard by the end of this book. */
+  also?: string[];
 }
 
 /** A character as seen in one saga. The same `character` id can appear in many sagas. */
 export interface Appearance {
   character: string;
   name: string;
+  /**
+   * Who they are when they come on stage: true from their first pages, and safe for somebody
+   * who is still in the middle of that book.
+   */
+  intro: string;
+  /** Even their name or their presence is a surprise: hidden until the book is finished. */
+  late?: true;
   /** Page on the Coppermind, if there is one. */
   wiki?: string;
   group: string;
@@ -53,6 +64,8 @@ export interface Appearance {
 
 export interface Bond {
   between: [string, string];
+  /** What is plain as soon as both have come on stage, for somebody still in the middle of the first book. */
+  start?: { kind: BondKind; text: string };
   stages: { book: number; kind: BondKind; text: string }[];
 }
 
@@ -142,7 +155,10 @@ export interface PlannedSaga {
   books: string[];
 }
 
-/** Last finished book for each saga. A missing saga has not been read. */
+/**
+ * How far the reader is in each saga. A whole number is the last book finished; with a half,
+ * the next one is still open: 1.5 is somebody in the middle of book 2. A missing saga has not been read.
+ */
 export type Reading = Record<string, number>;
 
 /** A traveller met in one book. If that saga has a sky, its star has the same `character` id. */

@@ -11,7 +11,8 @@ export function loadReading(atlas: Atlas): Reading | undefined {
     const reading: Reading = {};
     for (const { id, books } of [...atlas.sagas, ...atlas.planned]) {
       const book = Number((saved as Record<string, unknown>)[id]);
-      if (Number.isInteger(book) && book > 0) reading[id] = Math.min(book, books.length);
+      // Halves are books still open.
+      if (Number.isInteger(book * 2) && book > 0) reading[id] = Math.min(book, books.length);
     }
     return Object.keys(reading).length ? reading : undefined;
   } catch {
