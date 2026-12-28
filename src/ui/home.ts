@@ -76,6 +76,8 @@ export interface Stage {
   total: number;
 }
 
+/** Which saga this is, and under it or beside it what the reader can answer. */
+const front = el('div', 'front');
 const stage = el('div', 'stage');
 const count = el('p', 'count');
 let actions: Actions;
@@ -86,16 +88,7 @@ const arrow = (way: 1 | -1) => {
   return item;
 };
 host.append(
-  el(
-    'div',
-    'hello',
-    el('h1', '', 'Cosmere Constellations'),
-    el(
-      'p',
-      'lead',
-      'Every character is a star, and every bond a line. You only see what you have already read.',
-    ),
-  ),
+  front,
   stage,
   el(
     'div',
@@ -107,7 +100,7 @@ host.append(
   ),
 );
 
-/** The first page: one saga at a time, and how far the reader is in it. */
+/** The page of the sagas: one at a time, and how far the reader is in it. */
 export function showHome({ saga, world, current, index, total }: Stage, does: Actions, way: 1 | -1 | 0 = 0) {
   // The page can be asked for again while it is still fading out.
   clearTimeout(leaving);
@@ -132,9 +125,10 @@ export function showHome({ saga, world, current, index, total }: Stage, does: Ac
       return choice;
     }),
   );
-  const heading = el('h2', 'saga-name', saga.title);
+  const heading = el('h1', 'saga-name', saga.title);
   heading.setAttribute('aria-live', 'polite');
-  stage.replaceChildren(heading, el('p', 'where', where));
+  front.replaceChildren(heading, el('p', 'where', where));
+  stage.replaceChildren();
   if (current) {
     stage.append(button('primary go', () => does.choose(current), 'Open the sky'));
     if (open) {
@@ -155,7 +149,7 @@ export function showHome({ saga, world, current, index, total }: Stage, does: Ac
       stage.append(more, choices);
     }
   } else {
-    if (last > 1) stage.append(el('h3', '', 'Which book have you reached?'), choices);
+    if (last > 1) stage.append(el('h2', '', 'Which book have you reached?'), choices);
     else stage.append(button('primary go', () => does.choose(1), 'I have read it, or I am reading it'));
     stage.append(
       el(
@@ -171,13 +165,15 @@ export function showHome({ saga, world, current, index, total }: Stage, does: Ac
   count.textContent = `${index + 1} of ${total}`;
   if (way) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    stage.animate(
-      [
-        { opacity: 0, transform: still ? 'none' : `translateX(${way * 56}px)` },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 380, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
-    );
+    for (const part of [front, stage]) {
+      part.animate(
+        [
+          { opacity: 0, transform: still ? 'none' : `translateX(${way * 56}px)` },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 380, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+      );
+    }
   }
   host.hidden = false;
   document.body.classList.add('at-home');
@@ -187,16 +183,15 @@ export function showHome({ saga, world, current, index, total }: Stage, does: Ac
 export function openSkyAt(): Insets {
   const place = (what: string) => host.querySelector(what)!.getBoundingClientRect();
   if (isWide()) {
-    const left = place('h1').left - 16;
     return {
       top: 72,
-      left,
+      left: front.offsetLeft - 16,
       right: innerWidth - stage.offsetLeft + 24,
       bottom: innerHeight - place('h1').top + 8,
     };
   }
   return {
-    top: place('.lead').bottom + 8,
+    top: byId('top').offsetHeight + 8,
     left: 0,
     right: 0,
     bottom: innerHeight - place('.saga-name').top + 4,
@@ -242,23 +237,21 @@ host.addEventListener('pointermove', (e) => {
     if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
     sideways = true;
     host.setPointerCapture(e.pointerId);
-    stage.style.transition = 'none';
+    host.classList.add('dragged');
   }
   const seconds = Math.max(1, e.timeStamp - last.time) / 1000;
   speed = (e.clientX - last.x) / seconds;
   actions.drag(e.clientX - last.x, seconds);
   last = { x: e.clientX, time: e.timeStamp };
-  stage.style.transform = `translateX(${dx}px)`;
-  stage.style.opacity = String(1 - Math.min(0.7, Math.abs(dx) / 320));
+  host.style.setProperty('--dragged', `${dx}px`);
+  host.style.setProperty('--faded', String(1 - Math.min(0.7, Math.abs(dx) / 320)));
 });
 const drop = (e: PointerEvent) => {
   if (start?.id !== e.pointerId) return;
   const dx = e.clientX - start.x;
   start = undefined;
   if (!sideways) return;
-  stage.style.transition = '';
-  stage.style.transform = '';
-  stage.style.opacity = '';
+  host.classList.remove('dragged');
   const far = Math.abs(dx) > 90 || (Math.abs(speed) > 450 && speed * dx > 0);
   if (e.type === 'pointerup' && far) actions.turn(dx < 0 ? 1 : -1);
 };

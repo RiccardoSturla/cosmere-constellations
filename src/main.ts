@@ -60,7 +60,7 @@ let space: Place | undefined;
 interface Place {
   world?: string | undefined;
   traveller?: Traveller | undefined;
-  /** The first page of a first visit, over the whole chart. */
+  /** The opening page, over the whole chart: a first visit starts here. */
   welcome?: boolean | undefined;
 }
 
@@ -531,7 +531,8 @@ const stateOf = ({ world, traveller, welcome }: Place) => ({
 /** Travels to a world, or back to where all of them can be seen. Every place is a step of the history. */
 function goTo(place: Place) {
   if (!space || byId('cosmere').hidden) return;
-  if (!space.welcome && space.world === place.world && space.traveller === place.traveller) return;
+  if (space.world === place.world && space.traveller === place.traveller && space.welcome === place.welcome)
+    return;
   // Going from planet to planet is one step: Back returns to all of them.
   if (space.world && place.world) history.replaceState(stateOf(place), '');
   else history.pushState(stateOf(place), '');
@@ -570,7 +571,7 @@ function descend(id: string, page?: 'home', star?: Star) {
 
 type Page = 'home' | 'sky' | 'cosmere';
 const tabs: Record<Page, HTMLElement> = {
-  home: byId('to-home'),
+  home: byId('to-sagas'),
   sky: byId('to-sky'),
   cosmere: byId('to-worlds'),
 };
@@ -693,10 +694,13 @@ makeSheet(close, settle);
 for (const shut of document.querySelectorAll('dialog .close')) shut.append(closeIcon());
 lightDismiss(byId<HTMLDialogElement>('about'));
 byId('open-about').addEventListener('click', () => byId<HTMLDialogElement>('about').showModal());
-const goHome = () => (space ? descend(saga.id, 'home') : home());
-byId('go-home').addEventListener('click', goHome);
+// The name of the site leads back to its opening page, as on any other.
+byId('go-home').addEventListener('click', () => {
+  if (space) goTo({ welcome: true });
+  else explore({ welcome: true });
+});
 byId('pick-saga').addEventListener('click', chooseSaga);
-tabs.home.addEventListener('click', goHome);
+tabs.home.addEventListener('click', () => (space ? descend(saga.id, 'home') : home()));
 tabs.sky.addEventListener('click', () => {
   if (!bookRead(reading, saga.id)) {
     if (space) return descend(saga.id, 'home');

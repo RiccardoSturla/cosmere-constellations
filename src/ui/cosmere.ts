@@ -85,7 +85,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, choose, follow, meet, 
   return {
     names,
     page,
-    /** The first page of a first visit: what this is, and one thing to do. */
+    /** The opening page: what this is, and one thing to do. */
     showWelcome() {
       host.classList.remove('close-up', 'following');
       host.classList.add('welcome');

@@ -18,7 +18,7 @@ It covers sixteen sagas on ten worlds: Mistborn, Wax and Wayne, The Stormlight A
 - **Traces connections.** Choose two characters and it finds the shortest chain of bonds between them.
 - **Is for everybody.** Each kind of bond has its own line, so nothing depends on colour alone. It works on a phone, with a keyboard and with reduced motion.
 
-![The home page: a saga with its own sky behind it, and arrows that turn to the next one](docs/home.webp)
+![The page of a saga: its name, its books and its own sky behind them, and arrows that turn to the next one](docs/home.webp)
 
 <details>
 <summary>More pictures, with spoilers for <em>The Final Empire</em> and <em>The Way of Kings</em></summary>
