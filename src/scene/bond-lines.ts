@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Link, Star } from '../atlas/graph';
 import { KINDS } from '../atlas/kinds';
 import { type Point, random } from '../atlas/layout';
+import type { BondKind } from '../atlas/types';
 import type { View } from '../view';
 import { attribute, ink, shared } from './shared';
 
@@ -17,7 +18,7 @@ interface Thread {
   delay: number;
   reversed: boolean;
   color: THREE.Color;
-  pattern: number;
+  kind: BondKind | undefined;
 }
 
 /** The bonds: ribbons that face the viewer. Each kind has its own line, so colour is never the only cue. */
@@ -68,7 +69,7 @@ export class BondLines {
         delay: 0,
         reversed: false,
         color: new THREE.Color(),
-        pattern: 0,
+        kind: undefined,
       };
     });
     const geometry = new THREE.BufferGeometry();
@@ -115,6 +116,8 @@ export class BondLines {
           varying vec4 s, c;
           varying float halfWidth, pixels;
           float stroke(float distance, float width) { return smoothstep(width + 0.7, width - 0.5, distance); }
+          // How much of the pixel is line, and how much is line or the dark rim around it.
+          vec2 inked(float distance, float width) { return vec2(stroke(distance, width), stroke(distance, width + 1.0)); }
           void main() {
             float t = mix(u.x, 1.0 - u.x, s.w);
             if (t > s.x) discard;
@@ -122,23 +125,25 @@ export class BondLines {
             float beat = fract(u.x * u.z / period);
             float across = (beat - 0.5) * period * pixels; // pixels from the middle of the repeat
             float thin = mix(0.55, 1.0, s.y);
-            float line;
-            if (c.w < 0.5) line = stroke(abs(y), thin);
-            else if (c.w < 1.5) line = stroke(abs(abs(y) - 2.2), thin * 0.85);
-            else if (c.w < 2.5) line = max(stroke(length(vec2(across, y)), thin * 2.4), stroke(abs(y), 0.3) * 0.35);
-            else if (c.w < 3.5) line = stroke(abs(y), thin * 1.2) * smoothstep(0.34, 0.27, abs(beat - 0.5));
+            vec2 line;
+            if (c.w < 0.5) line = inked(abs(y), thin);
+            else if (c.w < 1.5) line = inked(abs(abs(y) - 2.2), thin * 0.85);
+            else if (c.w < 2.5) line = max(inked(length(vec2(across, y)), thin * 2.4), inked(abs(y), 0.3) * 0.35);
+            else if (c.w < 3.5) line = inked(abs(y), thin * 1.2) * smoothstep(0.34, 0.27, abs(beat - 0.5));
             else if (c.w < 4.5) {
               float slope = 4.0 * 3.4 / max(period * pixels, 1.0);
               float zigzag = (abs(beat - 0.5) * 4.0 - 1.0) * 3.4;
-              line = stroke(abs(y - zigzag) / sqrt(1.0 + slope * slope), thin * 0.9);
-            } else line = stroke(length(vec2((fract(beat * 3.0) - 0.5) * period * pixels / 3.0, y)), thin * 1.3);
+              line = inked(abs(y - zigzag) / sqrt(1.0 + slope * slope), thin * 0.9);
+            } else line = inked(length(vec2((fract(beat * 3.0) - 0.5) * period * pixels / 3.0, y)), thin * 1.3);
 
             float pulse = pow(0.5 + 0.5 * sin(t * u.z * 0.22 - time * 2.6), 10.0) * s.y;
             float head = s.x < 0.999 ? exp(-(s.x - t) * 14.0) : 0.0;
             float halo = exp(-y * y * 0.12) * (s.y * 0.14 + head * 0.6);
-            float cover = line * min(1.0, 0.5 + s.y * 0.45 + head) * s.z;
+            float cover = line.x * min(1.0, 0.62 + s.y * 0.35 + head) * s.z;
+            // The rim keeps the line apart from a bright sun. On a dark sky nobody sees it.
+            float rim = line.y * (0.3 + s.y * 0.25) * s.z;
             vec3 color = mix(c.rgb, vec3(1.0), min(0.75, pulse * 0.6 + head * 0.6));
-            gl_FragColor = vec4(color * cover + c.rgb * halo * s.z, cover);
+            gl_FragColor = vec4(color * cover + c.rgb * halo * s.z, max(cover, rim));
           }`,
       }),
     );
@@ -146,11 +151,15 @@ export class BondLines {
     this.object.renderOrder = 2;
   }
 
-  /** Bonds start once both of their stars are there. */
+  /** Bonds start once both of their stars are there. Those that change with the book are drawn again. */
   reveal(view: View, ready: Map<Star, number>) {
     this.threads.forEach((thread, i) => {
       const { stage } = view.links.get(thread.link)!;
-      if (stage && thread.drawn === 0) {
+      if (stage && thread.drawn && thread.kind !== stage.kind) {
+        thread.drawn = 0;
+        thread.delay = 0.3;
+        this.dirty = true;
+      } else if (stage && thread.drawn === 0) {
         thread.delay =
           Math.max(ready.get(thread.link.from)!, ready.get(thread.link.to)!) + 0.4 + (i % 9) * 0.06;
       }
@@ -195,13 +204,14 @@ export class BondLines {
       changed = true;
       if (stage) {
         thread.color.set(KINDS[stage.kind].color);
-        thread.pattern = KINDS[stage.kind].pattern;
+        thread.kind = stage.kind;
       }
       thread.reversed = reversed;
       const { r, g, b } = thread.color;
+      const pattern = thread.kind ? KINDS[thread.kind].pattern : 0;
       for (let v = i * VERTICES; v < (i + 1) * VERTICES; v++) {
         this.state.setXYZW(v, thread.drawn, thread.active, thread.drawn ? thread.light : 0, reversed ? 1 : 0);
-        this.tint.setXYZW(v, r, g, b, thread.pattern);
+        this.tint.setXYZW(v, r, g, b, pattern);
       }
     });
     if (changed) {

@@ -6,9 +6,13 @@ import type { View } from '../view';
 
 interface Label {
   element: HTMLElement;
+  /** Empty while the reader must not know it: nothing secret is ever written in the page. */
+  text: string;
   width: number;
   x: number;
   y: number;
+  /** How far the text is moved sideways to stay on the screen. */
+  shift: number;
   depth: number;
   visible: boolean;
 }
@@ -16,6 +20,8 @@ interface Label {
 interface NameLabel extends Label {
   star: Star;
   place: THREE.Vector3;
+  weight: number;
+  main: boolean;
   above: boolean;
 }
 
@@ -34,12 +40,16 @@ export interface Insets {
   block?: { left: number; top: number; right: number; bottom: number } | undefined;
 }
 
+/** Closer than this, every name of a crowded sky has a place again. */
+const NEAR = 150;
+
 /** Names in HTML over the canvas. The important ones win when two would overlap. */
 export class Labels {
   readonly names: NameLabel[];
   private readonly groups: GroupLabel[];
   private countdown = 0;
   private calm = true;
+  private crowded = false;
   private readonly projected = new THREE.Vector3();
 
   constructor(
@@ -52,17 +62,18 @@ export class Labels {
       const element = document.createElement('span');
       element.className = className;
       host.append(element);
-      return { element, width: 0, x: 0, y: 0, depth: 0, visible: false };
+      return { element, text: '', width: 0, x: 0, y: 0, shift: 0, depth: 0, visible: false };
     };
     this.names = stars.map((star) => ({
-      ...label(star.weight > 7 ? 'name major' : 'name'),
+      ...label('name'),
       star,
+      weight: star.weight,
+      main: false,
       place: new THREE.Vector3(...places.get(star.key)!),
       above: false,
     }));
     this.groups = [...new Set(stars.map((s) => s.group))].map((group) => {
       const made = { ...label('region'), group, place: new THREE.Vector3(), members: 0 };
-      made.element.textContent = group.name;
       made.element.style.color = group.color;
       return made;
     });
@@ -70,23 +81,33 @@ export class Labels {
 
   setView(view: View) {
     for (const name of this.names) {
-      const { name: text, travels } = view.stars.get(name.star)!;
-      if (name.element.textContent === text && name.element.classList.contains('travels') === travels)
-        continue;
-      name.element.textContent = text;
-      name.element.classList.toggle('travels', travels);
-      name.width = 0;
+      const { name: text, travels, weight, main } = view.stars.get(name.star)!;
+      const { classList } = name.element;
+      name.main = main;
+      if (name.text === text && name.weight === weight && classList.contains('travels') === travels) continue;
+      name.weight = weight;
+      this.write(name, text);
+      classList.toggle('major', weight > 7);
+      classList.toggle('travels', travels);
     }
     for (const label of this.groups) {
       const members = this.names.filter((n) => n.star.group === label.group && view.stars.get(n.star)!.known);
       label.members = members.length;
+      this.write(label, members.length > 1 ? label.group.name : '');
       if (!members.length) continue;
       const places = members.map((m) => this.places.get(m.star.key)!);
       const middle = (axis: 0 | 2) => places.reduce((sum, p) => sum + p[axis], 0) / places.length;
       label.place.set(middle(0), Math.max(...places.map((p) => p[1])) + 7, middle(2));
     }
+    this.crowded = view.crowded;
     this.calm = [...view.stars.values()].every((s) => s.lit);
     this.countdown = 0;
+  }
+
+  private write(label: Label, text: string) {
+    label.text = text;
+    label.element.textContent = text;
+    label.width = 0;
   }
 
   /** Text widths change once the web fonts are loaded. */
@@ -109,9 +130,17 @@ export class Labels {
       p.applyMatrix4(camera.projectionMatrix);
       label.x = ((p.x + 1) / 2) * width;
       label.y = ((1 - p.y) / 2) * height;
+      if (!label.text) continue;
       label.width ||= label.element.offsetWidth;
+      // The main names stay whole at the sides of the screen, a little away from their star.
+      const right = width - insets.right;
+      label.shift = 0;
+      if ('star' in label && label.main && label.x > insets.left && label.x < right) {
+        const half = label.width / 2 + 8;
+        label.shift = Math.max(insets.left + half, Math.min(right - half, label.x)) - label.x;
+      }
       const drop = 'star' in label ? this.offset(label) : 0;
-      label.element.style.transform = `translate(${label.x - label.width / 2}px, ${label.y + drop}px)`;
+      label.element.style.transform = `translate(${label.x + label.shift - label.width / 2}px, ${label.y + drop}px)`;
     }
     this.countdown -= delta;
     if (this.countdown > 0) return;
@@ -132,17 +161,23 @@ export class Labels {
       return true;
     };
     // No name may cover an important star, except those of the main characters: they are always worth reading.
+    const closest = Math.min(...this.names.filter((n) => n.main).map((n) => n.depth));
+    const few = this.crowded && closest > NEAR;
     this.names.forEach((n, i) => {
-      if (seen(i) && n.star.weight > 5) stars.push([n.x - 4, n.y - 4, 8, 8]);
+      if (seen(i) && (few ? n.main : n.weight > 5)) stars.push([n.x - 4, n.y - 4, 8, 8]);
     });
-    const order = this.names
-      .map((name, i) => ({ name, i }))
-      .sort((a, b) => b.name.star.weight - a.name.star.weight);
+    const order = this.names.map((name, i) => ({ name, i })).sort((a, b) => b.name.weight - a.name.weight);
     for (const { name, i } of order) {
-      let visible = seen(i) && name.depth > 0;
+      let visible = name.text !== '' && seen(i) && name.depth > 0 && (!few || name.main);
       if (visible) {
         const tryPlace = () =>
-          fits(name.x - name.width / 2, name.y + this.offset(name), name.width, 20, name.star.weight > 8);
+          fits(
+            name.x + name.shift - name.width / 2,
+            name.y + this.offset(name),
+            name.width,
+            20,
+            name.weight > 8,
+          );
         visible = tryPlace();
         if (!visible) {
           name.above = !name.above;
@@ -164,7 +199,7 @@ export class Labels {
   }
 
   private offset(name: NameLabel) {
-    const gap = Math.min(28, 9 + (name.star.weight * 170) / Math.max(name.depth, 1));
+    const gap = Math.min(28, 9 + (name.weight * 170) / Math.max(name.depth, 1));
     return name.above ? -gap - 20 : gap;
   }
 
