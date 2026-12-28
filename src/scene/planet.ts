@@ -289,7 +289,7 @@ export class Planet {
             float mark = max(line, tick) * whole + line * dash * (1.0 - whole);
             float light = mark * mix(0.5, 0.8, whole) * seen(at);
             if (light <= 0.0) discard;
-            gl_FragColor = vec4(vec3(1.0, 0.8, 0.72) * light, light);
+            gl_FragColor = vec4(vec3(0.98, 0.84, 0.56) * light, light);
           }`,
       }),
     );
