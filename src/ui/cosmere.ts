@@ -1,5 +1,6 @@
 import type { Atlas, PlannedSaga, Reading, Saga, Sighting, Traveller, World } from '../atlas/types';
 import { button, byId, el } from './dom';
+import { openPicker, pickRow } from './home';
 import { sightingRow } from './panel';
 
 interface Actions {
@@ -8,6 +9,8 @@ interface Actions {
   enter: (saga: string) => void;
   /** Lists the sagas of every world. */
   choose: () => void;
+  /** The mouse or the keyboard is on a world, before choosing it. */
+  point: (world?: string) => void;
   follow: (traveller: Traveller) => void;
   meet: (traveller: Traveller, sighting: Sighting) => void;
   /** The reader says how many books of a saga they have finished. */
@@ -18,7 +21,7 @@ const host = byId('cosmere');
 const UNCHARTED = 'Not charted yet';
 
 /** The page over the space between the worlds: their names, and the sagas of the one in front. */
-export function makeCosmere(atlas: Atlas, { visit, enter, choose, follow, meet, finished }: Actions) {
+export function makeCosmere(atlas: Atlas, { visit, enter, choose, point, follow, meet, finished }: Actions) {
   const charted = (world: World) => atlas.sagas.some((s) => s.world === world.id);
   const names = new Map<string, HTMLElement>();
   const list = el(
@@ -30,7 +33,17 @@ export function makeCosmere(atlas: Atlas, { visit, enter, choose, follow, meet, 
         () => visit(world.id),
         el('span', 'who', world.name),
         el('span', 'what', charted(world) ? '' : UNCHARTED),
+        // Many readers know the books, and not the name of their world.
+        el(
+          'span',
+          'sagas',
+          ...atlas.sagas.filter((s) => s.world === world.id).map((s) => el('span', '', s.title)),
+        ),
       );
+      name.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && point(world.id));
+      name.addEventListener('pointerleave', () => point());
+      name.addEventListener('focus', () => name.matches(':focus-visible') && point(world.id));
+      name.addEventListener('blur', () => point());
       const item = el('li', '', name);
       names.set(world.id, item);
       return item;
@@ -85,11 +98,16 @@ export function makeCosmere(atlas: Atlas, { visit, enter, choose, follow, meet, 
   return {
     names,
     page,
-    /** The opening page: what this is, and one thing to do. */
-    showWelcome() {
+    /** The whole chart. A first visit starts here, and it looks the same whenever the reader comes back. */
+    showAll(known: Traveller[]) {
       host.classList.remove('close-up', 'following');
-      host.classList.add('welcome');
+      host.classList.add('chart');
       caption();
+      const people = () =>
+        openPicker(
+          'Follow a traveller',
+          known.map((t) => pickRow(t.name, '', () => follow(t))),
+        );
       show(
         heading('Cosmere Constellations'),
         el(
@@ -101,23 +119,9 @@ export function makeCosmere(atlas: Atlas, { visit, enter, choose, follow, meet, 
           'div',
           'start',
           button('primary go', choose, 'Choose your saga'),
-          el('span', '', 'or touch a world'),
+          known.length > 0 && button('tool people', people, 'Follow a traveller'),
+          el('span', 'hint', 'or touch a world'),
         ),
-      );
-    },
-    showAll(known: Traveller[]) {
-      host.classList.remove('close-up', 'following', 'welcome');
-      caption();
-      show(
-        heading('The Cosmere'),
-        el(
-          'p',
-          'lead',
-          known.length
-            ? 'Choose a world, or somebody who has walked on more than one.'
-            : 'Every saga has its own sky, above one of these worlds. Open a world to say which of its books you know: some people walk from one to another.',
-        ),
-        el('div', 'travellers', ...known.map((t) => button('traveller', () => follow(t), t.name))),
       );
     },
     showTraveller(traveller: Traveller, sightings: Sighting[]) {
@@ -127,7 +131,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, choose, follow, meet, 
         const { world } = sagas.get(saga)!;
         roles.set(world, [...(roles.get(world) ?? []), as]);
       }
-      host.classList.remove('close-up', 'welcome');
+      host.classList.remove('close-up', 'chart');
       host.classList.add('following');
       caption(roles);
       show(
@@ -151,7 +155,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, choose, follow, meet, 
         way.classList.add(step < 0 ? 'previous' : 'next');
         return way;
       };
-      host.classList.remove('following', 'welcome');
+      host.classList.remove('following', 'chart');
       host.classList.add('close-up');
       show(
         heading(world.name),

@@ -8,6 +8,27 @@ let leaving = 0;
 const picker = byId<HTMLDialogElement>('sagas');
 lightDismiss(picker);
 
+/** Opens a list to choose from. */
+export function openPicker(title: string, rows: Node[]) {
+  byId('sagas-title').textContent = title;
+  byId('saga-list').replaceChildren(...rows);
+  picker.showModal();
+  picker.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+}
+
+/** A line of that list. */
+export function pickRow(name: string, note: string, onPick: () => void, read = false) {
+  return button(
+    read ? 'pick read' : 'pick',
+    () => {
+      picker.close();
+      onPick();
+    },
+    el('span', 'who', name),
+    el('span', 'what', note),
+  );
+}
+
 const progress = ({ books }: Saga, read: number) =>
   !read
     ? 'Not read yet'
@@ -36,23 +57,14 @@ export function pickSaga(
       el('h3', '', mark, world.name),
       ...here.map((s) => {
         const read = reading[s.id] ?? 0;
-        const row = button(
-          read ? 'pick read' : 'pick',
-          () => {
-            picker.close();
-            onPick(s.id);
-          },
-          el('span', 'who', s.title),
-          el('span', 'what', fresh ? size(s) : progress(s, read)),
-        );
+        const note = fresh ? size(s) : progress(s, read);
+        const row = pickRow(s.title, note, () => onPick(s.id), read > 0);
         if (s.id === saga?.id) row.setAttribute('aria-current', 'true');
         return row;
       }),
     ];
   });
-  byId('saga-list').replaceChildren(...rows);
-  picker.showModal();
-  picker.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+  openPicker('Choose a saga', rows);
 }
 
 interface Actions {

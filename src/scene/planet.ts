@@ -72,6 +72,8 @@ export class Planet {
   readonly radius: number;
   /** 1 at full size. */
   size = 1;
+  /** Grows under the mouse. */
+  swell = 1;
   /** How much the rings show: on the chart a world is a star, without rings. */
   ringed = 0;
   private readonly reach = { value: 1 };
@@ -94,13 +96,18 @@ export class Planet {
     if (charted) this.object.add(this.ring(charted, 1));
   }
 
+  /** The radius as it is seen now. */
+  get shown() {
+    return this.radius * this.size * this.swell;
+  }
+
   moveTo(x: number, y: number, z: number) {
     this.centre.set(x, y, z);
     for (const child of this.object.children) if (child.name === 'ring') child.position.copy(this.centre);
   }
 
   update(camera: THREE.Camera) {
-    const radius = this.radius * this.size;
+    const radius = this.shown;
     this.reach.value = radius;
     this.plain.value = this.ringed;
     const time = shared.time.value;

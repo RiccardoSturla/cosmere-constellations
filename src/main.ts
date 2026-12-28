@@ -60,8 +60,6 @@ let space: Place | undefined;
 interface Place {
   world?: string | undefined;
   traveller?: Traveller | undefined;
-  /** The opening page, over the whole chart: a first visit starts here. */
-  welcome?: boolean | undefined;
 }
 
 const canvas = byId<HTMLCanvasElement>('sky');
@@ -71,6 +69,7 @@ const cosmere = makeCosmere(atlas, {
   visit: (world) => goTo({ world }),
   enter: (id) => descend(id),
   choose: chooseSaga,
+  point: (world) => cosmos.point(world),
   follow,
   meet,
   finished,
@@ -470,11 +469,10 @@ const knownTravellers = () => atlas.travellers.filter((t) => roams(atlas, t, rea
 
 /** Shows the page and the camera for the place in `space`. */
 function arrange(duration?: number) {
-  const { world, traveller, welcome } = space!;
+  const { world, traveller } = space!;
   const sightings = traveller && trail(traveller, reading);
   cosmos.setTrail(sightings && worldsOf(atlas, sightings));
-  if (welcome) cosmere.showWelcome();
-  else if (world) cosmere.showWorld(world, reading);
+  if (world) cosmere.showWorld(world, reading);
   else if (sightings) cosmere.showTraveller(traveller, sightings);
   else cosmere.showAll(knownTravellers());
   survey(duration);
@@ -493,13 +491,12 @@ function finished(id: string, book: number) {
 }
 
 /** A first visit starts from the whole chart: a single saga in front would hide all the others. */
-function welcome(sky: Observatory) {
+function openChart(sky: Observatory) {
   setSaga(saga.id);
   sky.open(saga, sagaGraph(whole, saga.id), moodOf(1));
   enterSpace();
   mark('cosmere');
-  space = { welcome: true };
-  history.replaceState(stateOf(space), '');
+  history.replaceState(stateOf({}), '');
   sky.begin(() => arrange(3.2));
 }
 
@@ -521,18 +518,16 @@ function explore(place: Place = {}) {
   else arrive();
 }
 
-const stateOf = ({ world, traveller, welcome }: Place) => ({
+const stateOf = ({ world, traveller }: Place) => ({
   view: 'cosmere',
   world,
   traveller: traveller?.character,
-  welcome,
 });
 
 /** Travels to a world, or back to where all of them can be seen. Every place is a step of the history. */
 function goTo(place: Place) {
   if (!space || byId('cosmere').hidden) return;
-  if (space.world === place.world && space.traveller === place.traveller && space.welcome === place.welcome)
-    return;
+  if (space.world === place.world && space.traveller === place.traveller) return;
   // Going from planet to planet is one step: Back returns to all of them.
   if (space.world && place.world) history.replaceState(stateOf(place), '');
   else history.pushState(stateOf(place), '');
@@ -544,11 +539,9 @@ function goTo(place: Place) {
 const placeNow = (): Place => ({
   world: history.state?.world,
   traveller: atlas.travellers.find((t) => t.character === history.state?.traveller),
-  welcome: history.state?.welcome,
 });
 
 function touchWorld(world: string | undefined) {
-  if (!world && space?.welcome) return;
   // Touching the empty space leaves a world, but does not lose the person being followed.
   if (world || !space?.traveller) goTo({ world });
 }
@@ -694,11 +687,9 @@ makeSheet(close, settle);
 for (const shut of document.querySelectorAll('dialog .close')) shut.append(closeIcon());
 lightDismiss(byId<HTMLDialogElement>('about'));
 byId('open-about').addEventListener('click', () => byId<HTMLDialogElement>('about').showModal());
-// The name of the site leads back to its opening page, as on any other.
-byId('go-home').addEventListener('click', () => {
-  if (space) goTo({ welcome: true });
-  else explore({ welcome: true });
-});
+// The name of the site leads back to where a first visit starts, as on any other.
+const toChart = () => (space ? goTo({}) : explore());
+byId('go-home').addEventListener('click', toChart);
 byId('pick-saga').addEventListener('click', chooseSaga);
 tabs.home.addEventListener('click', () => (space ? descend(saga.id, 'home') : home()));
 tabs.sky.addEventListener('click', () => {
@@ -712,7 +703,7 @@ tabs.sky.addEventListener('click', () => {
   else if (focus || path) close();
   else compose(1.2);
 });
-tabs.cosmere.addEventListener('click', () => (space ? goTo({}) : explore()));
+tabs.cosmere.addEventListener('click', toChart);
 const searchAll = () => {
   tracing = undefined;
   say('');
@@ -744,9 +735,8 @@ addEventListener('keydown', (e) => {
     const typing = e.target instanceof HTMLSelectElement || e.target === canvas;
     if (way && space.world && !typing) return goTo({ world: besides(space.world, way) });
     if (e.key !== 'Escape' || byId('cosmere').hidden) return;
-    if (space.welcome) return;
     if (space.world || space.traveller) goTo({});
-    else descend(saga.id);
+    else if (bookRead(reading, saga.id)) descend(saga.id);
     return;
   }
   if (e.key === 'Escape') {
@@ -781,5 +771,5 @@ addEventListener('resize', () => {
 
 // After a reload no panel is open, whatever the history says.
 if (history.state?.open) history.replaceState({ view: 'sky' }, '');
-if (observatory && !saved && history.state?.view !== 'home') welcome(observatory);
+if (observatory && !saved && history.state?.view !== 'home') openChart(observatory);
 else openSaga(saga.id);

@@ -26,6 +26,11 @@ const loader = new THREE.TextureLoader();
 export class Constellation {
   readonly object = new THREE.Group();
   readonly light = { value: 0 };
+  /** How much it is lit by the place of the reader, and by the mouse. */
+  readonly power = { value: 0 };
+  readonly accent = { value: 1 };
+  /** A spark that runs along the lines, from 0 to 1. Outside, there is none. */
+  private readonly spark = { value: -1 };
   readonly middle = new THREE.Vector3();
   private readonly extent = { value: 1 };
   private readonly drawing: Drawing;
@@ -75,6 +80,16 @@ export class Constellation {
     this.object.scale.set(mirrored ? -scale : scale, scale, 1);
     this.object.updateMatrixWorld();
     this.middle.set(x, y, z);
+  }
+
+  /** Sends a spark along the lines. */
+  flash() {
+    if (reducedMotion()) return;
+    gsap.fromTo(
+      this.spark,
+      { value: -0.1 },
+      { value: 1.2, duration: 1.1, ease: 'power1.inOut', overwrite: true },
+    );
   }
 
   /** In units of space. */
@@ -200,7 +215,7 @@ export class Constellation {
       new THREE.ShaderMaterial({
         ...glow,
         side: THREE.DoubleSide,
-        uniforms: { light: this.light, drawn: this.drawn, scale: shared.scale },
+        uniforms: { light: this.light, drawn: this.drawn, spark: this.spark, scale: shared.scale },
         vertexShader: /* glsl */ `
           attribute float side, when;
           varying float across, moment;
@@ -211,11 +226,12 @@ export class Constellation {
           }`,
         fragmentShader: /* glsl */ `
           varying float across, moment;
-          uniform float light, drawn, scale;
+          uniform float light, drawn, spark, scale;
           void main() {
             if (moment > drawn) discard;
             float line = smoothstep(1.15, 0.3, abs(across) / (fwidth(across) * scale * 0.7));
             float head = smoothstep(0.06, 0.0, drawn - moment) * step(drawn, 1.0);
+            head += smoothstep(0.16, 0.0, abs(spark - moment)) * 1.1;
             gl_FragColor = vec4(vec3(1.0, 0.9, 0.72) * line * light * (0.42 + head), 1.0);
           }`,
       }),

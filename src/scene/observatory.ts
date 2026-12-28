@@ -394,7 +394,9 @@ export class Observatory {
       const finger = fingers.get(e.pointerId);
       if (!finger) {
         if (e.pointerType === 'mouse') {
-          canvas.style.cursor = target(e.clientX, e.clientY) ? 'pointer' : 'grab';
+          const under = target(e.clientX, e.clientY);
+          canvas.style.cursor = under ? 'pointer' : 'grab';
+          if (this.outside) this.cosmos.point(typeof under === 'string' ? under : undefined);
         }
         return;
       }
@@ -419,6 +421,7 @@ export class Observatory {
         pinch = now;
       }
     });
+    canvas.addEventListener('pointerleave', () => this.cosmos.point());
     const lift = (e: PointerEvent) => {
       const finger = fingers.get(e.pointerId);
       if (!finger) return;
