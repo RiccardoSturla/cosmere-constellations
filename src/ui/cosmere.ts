@@ -60,12 +60,16 @@ export function makeCosmere(atlas: Atlas, { visit, enter, follow, meet, finished
       'select',
       '',
       new Option('Not read yet', '0'),
-      ...books.map((name, i) =>
-        books.length === 1 ? new Option('Finished', '1') : new Option(`Up to ${name}`, String(i + 1)),
-      ),
+      ...books.flatMap((name, i) => {
+        const book = books.length === 1 ? '' : ` ${name}`;
+        return [
+          new Option(book ? `Reading${book}` : 'Reading it', String(i + 0.5)),
+          new Option(`Finished${book}`, String(i + 1)),
+        ];
+      }),
     );
     select.value = String(reading[id] ?? 0);
-    select.setAttribute('aria-label', `${title}, books you have finished`);
+    select.setAttribute('aria-label', `${title}, how far you have read`);
     select.addEventListener('change', () => finished(id, Number(select.value)));
     return select;
   };

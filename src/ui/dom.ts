@@ -3,6 +3,12 @@ import type { BondKind } from '../atlas/types';
 
 export const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
+/** A phone on its side: wide, but very low. */
+export const isLow = () => matchMedia('(min-width: 600px) and (max-height: 520px)').matches;
+
+/** There is room for a card beside the sky, instead of a sheet over it. */
+export const isWide = () => innerWidth >= 760 || isLow();
+
 type Child = Node | string | undefined | false;
 
 export function el<K extends keyof HTMLElementTagNameMap>(

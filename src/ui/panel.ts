@@ -1,13 +1,15 @@
 import type { Star, Step } from '../atlas/graph';
-import { knownEntries, nameOf, stageOf } from '../atlas/graph';
+import { alsoOf, isDead, isNew, knownEntries, nameOf, powersOf, stageOf } from '../atlas/graph';
 import { KINDS } from '../atlas/kinds';
-import type { Reading, Sighting, Traveller } from '../atlas/types';
-import { button, byId, chevron, closeIcon, el, orbitIcon, swatch } from './dom';
+import type { BondKind, Reading, Sighting, Traveller } from '../atlas/types';
+import { button, byId, chevron, closeIcon, el, isWide, orbitIcon, swatch } from './dom';
 
 export interface Neighbour {
   star: Star;
-  kind: keyof typeof KINDS;
+  kind: BondKind;
   text: string;
+  /** What the bond was before the book that changed it. */
+  change?: { was: BondKind; book: string } | undefined;
 }
 
 /** The same person in other sagas, once the reader can tell. */
@@ -30,7 +32,7 @@ interface Actions {
 
 const panel = byId('panel');
 
-const row = (title: string, { kind, text }: Omit<Neighbour, 'star'>, onClick: () => void) =>
+const row = (title: string, { kind, text, change }: Omit<Neighbour, 'star'>, onClick: () => void) =>
   button(
     'bond',
     onClick,
@@ -38,6 +40,7 @@ const row = (title: string, { kind, text }: Omit<Neighbour, 'star'>, onClick: ()
     el('span', 'who', title),
     el('span', 'kind', KINDS[kind].name),
     el('span', 'what', text),
+    change && el('span', 'was', swatch(change.was), `${KINDS[change.was].name} until ${change.book}`),
   );
 
 export const sightingRow = (sighting: Sighting, place: string, onClick: () => void) =>
@@ -50,11 +53,10 @@ export const sightingRow = (sighting: Sighting, place: string, onClick: () => vo
     el('span', 'what', sighting.text),
   );
 
-function head(title: string, subtitle: string, color: string | undefined, { close, back }: Actions) {
+function head(title: string, subtitle: (Node | string)[], { close, back }: Actions) {
   const heading = el('h2', '', title);
   heading.tabIndex = -1;
-  const role = el('p', 'role', subtitle);
-  if (color) role.style.color = color;
+  const role = el('p', 'role', ...subtitle);
   const shut = button('close', close, closeIcon());
   shut.setAttribute('aria-label', 'Close');
   const grip = el('span', 'grip');
@@ -71,12 +73,73 @@ function open(...content: Node[]) {
   panel.hidden = false;
   panel.scrollTop = 0;
   panel.style.transform = '';
-  panel.classList.remove('tall');
+  panel.classList.remove('tall', 'whole');
   panel.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
 }
 
 export function closePanel() {
   panel.hidden = true;
+}
+
+/** The group in words, because its colour alone would say nothing to many readers. */
+function belongs(star: Star, reading: Reading) {
+  if (isNew(star, reading)) return ['Just met'];
+  const mark = el('span', 'mark');
+  mark.style.background = star.group.color;
+  return [mark, star.group.name, ...(isDead(star, reading) ? [el('span', 'dead', 'Dead')] : [])];
+}
+
+/** Everything known about somebody, one book after the other. */
+function wholeStory(star: Star, reading: Reading) {
+  const entries = knownEntries(star, reading);
+  const powers = powersOf(star, reading);
+  const also = alsoOf(star, reading);
+  const facts = [
+    powers && el('p', 'fact', el('strong', '', 'Powers'), ` ${powers}`),
+    also.length > 0 && el('p', 'fact', el('strong', '', 'Also called'), ` ${also.join(', ')}`),
+  ];
+  // The last book is already told above.
+  const books = entries
+    .slice(0, -1)
+    .map((e) =>
+      el(
+        'li',
+        '',
+        el('span', 'title', star.saga.books[e.book - 1]!.title),
+        el('strong', '', e.role),
+        el('p', '', e.text),
+      ),
+    );
+  return [...facts, books.length > 0 && el('ol', 'chapters', ...books)].filter(
+    (n) => n !== false && n !== undefined && n !== '',
+  );
+}
+
+/** Buttons that leave only one kind of bond in the list. */
+function filters(near: Neighbour[], rows: HTMLElement[]) {
+  const kinds = [...new Set(near.map((n) => n.kind))];
+  if (near.length < 5 || kinds.length < 2)
+    return el('h3', '', near.length === 1 ? '1 bond' : `${near.length} bonds`);
+  const count = (kind?: BondKind) => near.filter((n) => !kind || n.kind === kind).length;
+  const chips = [undefined, ...kinds.sort((a, b) => count(b) - count(a))].map((kind) => {
+    const chip = button(
+      'chip',
+      () => {
+        for (const c of chips) c.setAttribute('aria-pressed', String(c === chip));
+        rows.forEach((r, i) => {
+          r.hidden = kind !== undefined && near[i]!.kind !== kind;
+        });
+      },
+      kind && swatch(kind),
+      `${kind ? KINDS[kind].name : 'All bonds'} ${count(kind)}`,
+    );
+    chip.setAttribute('aria-pressed', String(!kind));
+    return chip;
+  });
+  const list = el('div', 'chips', ...chips);
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', 'Kinds of bond');
+  return list;
 }
 
 export function showStar(
@@ -86,39 +149,46 @@ export function showStar(
   elsewhere: Elsewhere | undefined,
   actions: Actions,
 ) {
-  const entries = knownEntries(star, reading);
-  const latest = entries.at(-1)!;
-  const earlier = entries.slice(0, -1);
+  const latest = knownEntries(star, reading).at(-1);
+  // Who they are comes first: it is what a reader who has forgotten is looking for.
   const content: Node[] = [
-    head(nameOf(star, reading), latest.role, star.group.color, actions),
-    el('p', 'story', latest.text),
+    head(nameOf(star, reading), belongs(star, reading), actions),
+    el('p', 'intro', star.intro),
   ];
-  if (earlier.length) {
-    content.push(
-      el(
-        'details',
-        '',
-        el('summary', '', 'Before this book'),
-        ...earlier.map((e) =>
-          el('p', '', el('strong', '', `${star.saga.books[e.book - 1]!.title}. `), e.text),
-        ),
-      ),
-    );
+  const tools = el('div', 'tools-row');
+  if (latest) {
+    content.push(el('p', 'story', el('strong', '', `${latest.role}. `), latest.text));
+    const more = wholeStory(star, reading);
+    if (more.length) {
+      const rest = el('div', 'rest', ...more);
+      rest.hidden = true;
+      const toggle = button(
+        'more',
+        () => {
+          rest.hidden = !rest.hidden;
+          panel.classList.toggle('whole', !rest.hidden);
+          toggle.setAttribute('aria-expanded', String(!rest.hidden));
+          toggle.textContent = rest.hidden ? 'Whole story so far' : 'Less';
+        },
+        'Whole story so far',
+      );
+      toggle.setAttribute('aria-expanded', 'false');
+      tools.append(toggle);
+      content.push(rest);
+    }
+  } else {
+    const { title } = star.saga.books[star.entries[0]!.book - 1]!;
+    content.push(el('p', 'story', `The rest of their story opens when you finish ${title}.`));
   }
-  const actionsRow = el(
-    'div',
-    'actions',
-    button('primary', () => actions.trace(star), 'Trace a connection'),
+  if (near.length) {
+    tools.append(button('trace', () => actions.trace(star), 'Connect to…'));
+  }
+  const rows = near.map((n) => row(nameOf(n.star, reading), n, () => actions.go(n.star)));
+  content.push(
+    tools,
+    near.length ? filters(near, rows) : el('p', 'none', 'No bond can be told yet.'),
+    ...rows,
   );
-  // The address of the wiki page would give away a name that is still hidden.
-  if (star.wiki && !latest.alias) {
-    const link = el('a', '', 'Coppermind (spoilers)');
-    link.href = `https://coppermind.net/wiki/${star.wiki}`;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    actionsRow.append(link);
-  }
-  content.push(actionsRow);
   if (elsewhere) {
     const { traveller, sightings, roams } = elsewhere;
     content.push(
@@ -135,10 +205,14 @@ export function showStar(
       );
     }
   }
-  content.push(
-    el('h3', '', near.length === 1 ? '1 bond' : `${near.length} bonds`),
-    ...near.map((n) => row(nameOf(n.star, reading), n, () => actions.go(n.star))),
-  );
+  // The address of the wiki page would give away a name that is still hidden.
+  if (star.wiki && latest && !latest.alias) {
+    const link = el('a', 'wiki', 'Coppermind article (spoils every book)');
+    link.href = `https://coppermind.net/wiki/${star.wiki}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    content.push(link);
+  }
   open(...content);
 }
 
@@ -160,7 +234,7 @@ export function showPath(path: Step[], reading: Reading, actions: Actions) {
     }),
   );
   open(
-    head(title, path.length === 1 ? 'Directly linked' : `${path.length} bonds apart`, undefined, actions),
+    head(title, [path.length === 1 ? 'Directly linked' : `${path.length} bonds apart`], actions),
     steps,
     el(
       'div',
@@ -176,10 +250,10 @@ export function makeSheet(close: () => void, onResize: () => void) {
   let moved = 0;
   let speed = 0;
   let last = { y: 0, time: 0 };
-  const narrow = matchMedia('(max-width: 759px)');
+
   panel.addEventListener('pointerdown', (e) => {
     const target = e.target as Element;
-    if (!narrow.matches || !target.closest('.panel-head') || target.closest('button')) return;
+    if (isWide() || !target.closest('.panel-head') || target.closest('button')) return;
     start = { y: e.clientY, at: e.timeStamp, id: e.pointerId };
     last = { y: e.clientY, time: e.timeStamp };
     moved = 0;

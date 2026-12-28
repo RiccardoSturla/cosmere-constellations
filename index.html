@@ -91,18 +91,19 @@
           <h2 id="search-title">Find a character</h2>
           <button class="close" type="submit" aria-label="Close"></button>
         </div>
-        <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="Name or role" aria-labelledby="search-title" />
+        <input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="Name, group or power" aria-labelledby="search-title" />
       </form>
       <div id="results"></div>
     </dialog>
 
     <dialog id="confirm" aria-labelledby="confirm-title">
       <form method="dialog">
-        <h2 id="confirm-title">Finished this book?</h2>
+        <h2 id="confirm-title">Have you finished this book?</h2>
         <p id="confirm-text"></p>
-        <div class="actions">
-          <button class="primary" value="yes" type="submit">Show it</button>
-          <button value="no" type="submit" autofocus>Not yet</button>
+        <div class="answers">
+          <button class="primary" value="reading" type="submit" autofocus>I am still reading it</button>
+          <button value="yes" type="submit">I have finished it, show me everything</button>
+          <button class="quiet" value="no" type="submit">Go back</button>
         </div>
       </form>
     </dialog>
@@ -114,7 +115,8 @@
       </form>
       <p>
         Constellore maps the people of a saga. Every character is a star, bigger when they matter more, and every
-        bond is a line. Tell it which books you have finished and it hides the rest.
+        bond is a line. Tell it which books you have finished and it hides the rest. While you are still in the middle of
+        a book, it only says who people are when they come on stage.
       </p>
       <h3>Moving around</h3>
       <ul>
@@ -123,6 +125,11 @@
         <li>With a mouse, scroll to zoom and drag with the right button to move.</li>
         <li>With a keyboard, use the arrows, plus, minus and 0. Press / to search.</li>
       </ul>
+      <h3>Colours and lines</h3>
+      <p>
+        Stars of the same colour belong together: their group is written on their card, in the search and in the sky.
+        Every kind of bond has its own line, so nothing depends on colour alone.
+      </p>
       <h3>Travellers</h3>
       <p>
         Some people walk from one saga to another, often with a new name. A small orbit marks them, once you have
