@@ -5,11 +5,15 @@ export const bonds: Bond[] = [
   // Vin
   {
     between: ['vin', 'kelsier'],
+    start: {
+      kind: 'mentor',
+      text: 'Kelsier takes her in, and begins to teach her what her “luck” really is.',
+    },
     stages: [
       {
         book: 1,
         kind: 'mentor',
-        text: 'He takes her from a violent crewleader and teaches her to be a Mistborn.',
+        text: 'Kelsier takes Vin from a violent crewleader and teaches her to be a Mistborn.',
       },
     ],
   },
@@ -17,127 +21,146 @@ export const bonds: Bond[] = [
     between: ['vin', 'elend'],
     stages: [
       { book: 1, kind: 'love', text: 'They meet at the balls, where she pretends to be a noblewoman.' },
-      { book: 2, kind: 'love', text: 'She fears she is only his weapon. They marry during the siege.' },
+      { book: 2, kind: 'love', text: 'Vin fears she is only a weapon to him. They marry during the siege.' },
       { book: 3, kind: 'love', text: 'They reign together, and are buried together.' },
     ],
   },
   {
     between: ['vin', 'sazed'],
+    start: {
+      kind: 'alliance',
+      text: 'Sazed plays the part of her steward when she has to look like a lady.',
+    },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He goes with her to the balls as her steward, and frees her from the palace cells.',
+        text: 'Sazed goes with Vin to the balls as her steward, and frees her from the palace cells.',
       },
-      { book: 3, kind: 'alliance', text: 'He is the one who gathers the power she leaves behind.' },
+      { book: 3, kind: 'alliance', text: 'Sazed is the one who gathers the power she leaves behind.' },
     ],
   },
   {
     between: ['vin', 'reen'],
-    stages: [{ book: 1, kind: 'family', text: 'Her half-brother. His rules still speak in her head.' }],
+    start: { kind: 'family', text: 'Reen is her half-brother. His rules still speak in her head.' },
+    stages: [
+      { book: 1, kind: 'family', text: 'Reen is her half-brother. His rules still speak in her head.' },
+    ],
   },
   {
     between: ['vin', 'tevidian'],
-    stages: [{ book: 1, kind: 'family', text: 'He is her father, and she never gets to know him.' }],
+    stages: [{ book: 1, kind: 'family', text: 'Tevidian is her father, and Vin never gets to know him.' }],
   },
   {
     between: ['vin', 'camon'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He exploits and beats her, until Kelsier arrives.' }],
+    start: { kind: 'conflict', text: 'Vin works in his crew. Camon uses her luck, and beats her.' },
+    stages: [{ book: 1, kind: 'conflict', text: 'Camon exploits and beats Vin, until Kelsier arrives.' }],
   },
   {
     between: ['vin', 'shan'],
     stages: [
-      { book: 1, kind: 'conflict', text: 'They fight with words at the balls, then with metals above them.' },
+      {
+        book: 1,
+        kind: 'conflict',
+        text: 'The two fight with words at the balls, then with metals above them.',
+      },
     ],
   },
   {
     between: ['vin', 'lord-ruler'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She works out the secret of his age, and kills him.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Vin works out the secret of his age, and kills him.' }],
   },
   {
     between: ['vin', 'ham'],
     stages: [
-      { book: 1, kind: 'mentor', text: 'He teaches her to burn pewter and to fight.' },
+      { book: 1, kind: 'mentor', text: 'Ham teaches Vin to burn pewter and to fight.' },
       { book: 2, kind: 'alliance', text: 'They spar together in the palace courtyard.' },
     ],
   },
   {
     between: ['vin', 'breeze'],
-    stages: [{ book: 1, kind: 'mentor', text: 'He teaches her to read emotions, and to move them.' }],
+    stages: [{ book: 1, kind: 'mentor', text: 'Breeze teaches Vin to read emotions, and to move them.' }],
   },
   {
     between: ['vin', 'clubs'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He puts her up in his shop, grumbling.' }],
+    start: { kind: 'alliance', text: 'The crew hides in his shop, and Vin gets a room there.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Clubs puts Vin up in his shop, grumbling.' }],
   },
   {
     between: ['vin', 'spook'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He has a crush on her and gives her a handkerchief.' },
-      { book: 3, kind: 'alliance', text: 'His message in metal concerns her more than anyone else.' },
+      { book: 1, kind: 'alliance', text: 'Spook has a crush on Vin and gives her a handkerchief.' },
+      { book: 3, kind: 'alliance', text: "Spook's message in metal concerns Vin more than anyone else." },
     ],
   },
   {
     between: ['vin', 'dockson'],
-    stages: [{ book: 1, kind: 'alliance', text: 'One of the first to treat her as an equal.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Dockson is one of the first to treat Vin as an equal.' }],
   },
   {
     between: ['vin', 'marsh'],
     stages: [
-      { book: 1, kind: 'mentor', text: 'He teaches her to burn bronze and sense other Allomancers.' },
+      { book: 1, kind: 'mentor', text: 'Marsh teaches Vin to burn bronze and sense other Allomancers.' },
       {
         book: 3,
         kind: 'conflict',
-        text: 'He fights her on Ruin’s orders, but tears out her earring and sets her free.',
+        text: 'Marsh fights Vin on Ruin’s orders, but tears out her earring and sets her free.',
       },
     ],
   },
   {
     between: ['vin', 'goradel'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She spares him, and he comes over to her side.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Vin spares Goradel, and he comes over to her side.' }],
   },
   {
     between: ['vin', 'oreseur'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He plays the part of her uncle, Lord Renoux.' },
+      { book: 1, kind: 'alliance', text: 'OreSeur plays the part of her uncle, Lord Renoux.' },
       {
         book: 2,
         kind: 'conflict',
-        text: 'She inherits his Contract, and cannot forgive him for having used Kelsier’s bones.',
+        text: 'Vin inherits his Contract, and cannot forgive OreSeur for having used Kelsier’s bones.',
       },
     ],
   },
   {
     between: ['vin', 'zane'],
     stages: [
-      { book: 2, kind: 'conflict', text: 'He offers her another life, then tries to kill her. She wins.' },
+      { book: 2, kind: 'conflict', text: 'Zane offers Vin another life, then tries to kill her. She wins.' },
     ],
   },
   {
     between: ['vin', 'straff'],
-    stages: [{ book: 2, kind: 'conflict', text: 'She ends his siege with a single blow.' }],
+    stages: [{ book: 2, kind: 'conflict', text: 'Vin ends his siege with a single blow.' }],
   },
   {
     between: ['vin', 'tensoon'],
     stages: [
-      { book: 2, kind: 'alliance', text: 'He spies on her for months, then chooses her.' },
-      { book: 3, kind: 'alliance', text: 'He risks his life to return to her service.' },
+      { book: 2, kind: 'alliance', text: 'TenSoon spies on Vin for months, then chooses her side.' },
+      { book: 3, kind: 'alliance', text: 'TenSoon risks his life to return to her service.' },
     ],
   },
   {
     between: ['vin', 'tindwyl'],
-    stages: [{ book: 2, kind: 'alliance', text: 'They study each other with suspicion, then with respect.' }],
+    stages: [
+      {
+        book: 2,
+        kind: 'alliance',
+        text: 'The two women study each other with suspicion, then with respect.',
+      },
+    ],
   },
   {
     between: ['vin', 'cett'],
     stages: [
-      { book: 2, kind: 'conflict', text: 'She storms his keep together with Zane, and leaves him alive.' },
+      { book: 2, kind: 'conflict', text: "Vin storms Cett's keep together with Zane, and leaves him alive." },
       { book: 3, kind: 'alliance', text: 'Now they fight on the same side.' },
     ],
   },
   {
     between: ['vin', 'demoux'],
     stages: [
-      { book: 2, kind: 'alliance', text: 'To him she is the Heir of the Survivor. It embarrasses her.' },
+      { book: 2, kind: 'alliance', text: 'To Demoux, Vin is the Heir of the Survivor. It embarrasses her.' },
     ],
   },
   {
@@ -146,16 +169,20 @@ export const bonds: Bond[] = [
       {
         book: 2,
         kind: 'conflict',
-        text: 'She frees it from the Well, believing she is doing the right thing.',
+        text: 'Vin frees it from the Well, believing she is doing the right thing.',
       },
-      { book: 3, kind: 'conflict', text: 'She destroys it, and dies with it.' },
+      { book: 3, kind: 'conflict', text: 'Vin destroys Ruin, and dies with it.' },
     ],
   },
   {
     between: ['vin', 'preservation'],
+    start: {
+      kind: 'conflict',
+      text: 'The mist spirit keeps appearing to Vin, and she does not know what it wants.',
+    },
     stages: [
-      { book: 2, kind: 'conflict', text: 'She cannot tell if the shape is threatening her or warning her.' },
-      { book: 3, kind: 'alliance', text: 'She takes up its power, and its place.' },
+      { book: 2, kind: 'conflict', text: 'Vin cannot tell if the shape is threatening her or warning her.' },
+      { book: 3, kind: 'alliance', text: 'Vin takes up its power, and its place.' },
     ],
   },
   {
@@ -164,7 +191,7 @@ export const bonds: Bond[] = [
       {
         book: 3,
         kind: 'conflict',
-        text: 'He captures and questions her. She cannot bring herself to despise him.',
+        text: 'Yomen captures Vin and questions her. She cannot bring herself to despise him.',
       },
     ],
   },
@@ -174,70 +201,95 @@ export const bonds: Bond[] = [
       {
         book: 3,
         kind: 'alliance',
-        text: 'She controls him with Allomancy, and asks him questions nobody had asked before.',
+        text: 'Vin controls Human with Allomancy, and asks him questions nobody had asked before.',
       },
     ],
   },
   {
     between: ['vin', 'slowswift'],
-    stages: [{ book: 3, kind: 'alliance', text: 'She asks him about Yomen and the city.' }],
+    stages: [{ book: 3, kind: 'alliance', text: 'Vin asks Slowswift about Yomen and the city.' }],
   },
-
   // Kelsier
   {
     between: ['kelsier', 'marsh'],
+    start: { kind: 'family', text: 'Brothers. One laughs at everything, the other at nothing.' },
     stages: [{ book: 1, kind: 'family', text: 'Brothers. One laughs at everything, the other at nothing.' }],
   },
   {
     between: ['kelsier', 'mare'],
-    stages: [{ book: 1, kind: 'love', text: 'His wife. For years he wonders if she betrayed him.' }],
+    start: {
+      kind: 'love',
+      text: 'Mare was his wife. Kelsier still carries the picture of a flower that belonged to her.',
+    },
+    stages: [
+      { book: 1, kind: 'love', text: 'Mare was his wife. For years Kelsier wonders if she betrayed him.' },
+    ],
   },
   {
     between: ['marsh', 'mare'],
-    stages: [{ book: 1, kind: 'love', text: 'He loved her too, and has never stopped thinking about her.' }],
+    stages: [
+      { book: 1, kind: 'love', text: 'Marsh loved her too, and has never stopped thinking about her.' },
+    ],
   },
   {
     between: ['kelsier', 'dockson'],
-    stages: [{ book: 1, kind: 'alliance', text: 'His best friend, and his practical half.' }],
+    start: { kind: 'alliance', text: 'Best friends for years: Kelsier dreams, Dockson keeps the accounts.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Dockson is his best friend, and his practical half.' }],
   },
   {
     between: ['kelsier', 'ham'],
+    start: { kind: 'alliance', text: 'Ham joins the crew without asking for guarantees.' },
     stages: [
-      { book: 1, kind: 'alliance', text: 'He follows him into a mad venture without asking for guarantees.' },
+      {
+        book: 1,
+        kind: 'alliance',
+        text: 'Ham follows Kelsier into a mad venture without asking for guarantees.',
+      },
     ],
   },
   {
     between: ['kelsier', 'breeze'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He recruits him to move the hearts of the rebels.' }],
+    start: { kind: 'alliance', text: 'Kelsier wants him in the crew, to move the hearts of people.' },
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Kelsier recruits Breeze to move the hearts of the rebels.' },
+    ],
   },
   {
     between: ['kelsier', 'clubs'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He asks him for a hideout and a Smoker, and gets both.' }],
+    start: { kind: 'alliance', text: 'Kelsier needs a hideout and a Smoker. Clubs is both.' },
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Kelsier asks Clubs for a hideout and a Smoker, and gets both.' },
+    ],
   },
   {
     between: ['kelsier', 'spook'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He is the one who gives him his nickname.' },
+      { book: 1, kind: 'alliance', text: 'Kelsier is the one who gives Spook his nickname.' },
       { book: 3, kind: 'conflict', text: 'Spook hears his voice, but the one speaking is Ruin.' },
     ],
   },
   {
     between: ['kelsier', 'sazed'],
+    start: {
+      kind: 'alliance',
+      text: 'The two share a hatred of the empire and a taste for forgotten religions.',
+    },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'They share a hatred of the empire and a taste for forgotten religions.',
+        text: 'The two share a hatred of the empire and a taste for forgotten religions.',
       },
     ],
   },
   {
     between: ['kelsier', 'yeden'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He orders the heist of the century from him.' }],
+    start: { kind: 'alliance', text: 'Yeden pays, and Kelsier promises him an empire.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Yeden orders the heist of the century from Kelsier.' }],
   },
   {
     between: ['kelsier', 'camon'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He takes away both Vin and the crew.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Kelsier takes both Vin and the crew away from Camon.' }],
   },
   {
     between: ['kelsier', 'oreseur'],
@@ -245,18 +297,25 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He holds his Contract, and leaves him one last task after his death.',
+        text: 'Kelsier holds his Contract, and leaves OreSeur one last task after his death.',
       },
     ],
   },
   {
     between: ['kelsier', 'demoux'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He gives him the victory that makes him a believer.' }],
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Kelsier gives Demoux the victory that makes him a believer.' },
+    ],
   },
   {
     between: ['kelsier', 'lord-ruler'],
+    start: { kind: 'conflict', text: 'Kelsier wants to rob the Lord Ruler, and bring down his empire.' },
     stages: [
-      { book: 1, kind: 'conflict', text: 'He defies him in the square and dies. That is how he beats him.' },
+      {
+        book: 1,
+        kind: 'conflict',
+        text: 'Kelsier defies the Lord Ruler in the square and dies. That is how he beats him.',
+      },
     ],
   },
   {
@@ -265,11 +324,13 @@ export const bonds: Bond[] = [
       { book: 3, kind: 'alliance', text: 'Quellion rules in the name of the Survivor, in his own way.' },
     ],
   },
-
   // The Lord Ruler
   {
     between: ['lord-ruler', 'tevidian'],
-    stages: [{ book: 1, kind: 'alliance', text: 'Head of his clergy, until he becomes inconvenient.' }],
+    start: { kind: 'alliance', text: 'Tevidian leads the clergy that worships the Lord Ruler.' },
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Tevidian leads his clergy, until he becomes inconvenient.' },
+    ],
   },
   {
     between: ['lord-ruler', 'marsh'],
@@ -277,17 +338,20 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'conflict',
-        text: 'His Ministry makes Marsh an Inquisitor, and Marsh turns against him.',
+        text: 'The Ministry makes Marsh an Inquisitor, and Marsh turns against its god.',
       },
     ],
   },
   {
     between: ['lord-ruler', 'sazed'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He has hunted the Keepers for centuries.' }],
+    start: { kind: 'conflict', text: 'The Lord Ruler hunts the Keepers, and Sazed is one of them.' },
+    stages: [
+      { book: 1, kind: 'conflict', text: 'The Lord Ruler has hunted Keepers like Sazed for centuries.' },
+    ],
   },
   {
     between: ['lord-ruler', 'alendi'],
-    stages: [{ book: 2, kind: 'conflict', text: 'Rashek killed him and took the power in his place.' }],
+    stages: [{ book: 2, kind: 'conflict', text: 'Rashek killed Alendi and took the power in his place.' }],
   },
   {
     between: ['lord-ruler', 'kwaan'],
@@ -301,42 +365,53 @@ export const bonds: Bond[] = [
   },
   {
     between: ['lord-ruler', 'ruin'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He kept it at bay for a thousand years.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'The Lord Ruler kept Ruin at bay for a thousand years.' }],
   },
   {
     between: ['lord-ruler', 'yomen'],
+    start: { kind: 'alliance', text: 'Yomen still worships him as a god.' },
     stages: [{ book: 3, kind: 'alliance', text: 'Yomen still worships him as a god.' }],
   },
   {
     between: ['lord-ruler', 'haddek'],
-    stages: [{ book: 3, kind: 'alliance', text: 'They were friends, before he made him a kandra.' }],
+    stages: [
+      { book: 3, kind: 'alliance', text: 'The two were friends, before Rashek made Haddek a kandra.' },
+    ],
   },
-
   // Terris
   {
     between: ['alendi', 'kwaan'],
+    start: { kind: 'conflict', text: 'Kwaan proclaimed Alendi a hero, then said that he had been wrong.' },
     stages: [
       {
         book: 2,
         kind: 'conflict',
-        text: 'The friend who proclaimed him a hero, and then tried to stop him.',
+        text: 'Kwaan proclaimed his friend Alendi a hero, and then tried to stop him.',
       },
     ],
   },
   {
     between: ['kwaan', 'sazed'],
+    start: {
+      kind: 'alliance',
+      text: 'Sazed finds the words that Kwaan cut in steel, and starts to study them.',
+    },
     stages: [
-      { book: 2, kind: 'alliance', text: 'Sazed takes a rubbing of his words and builds a theory on it.' },
+      {
+        book: 2,
+        kind: 'alliance',
+        text: "Sazed takes a rubbing of Kwaan's words and builds a theory on it.",
+      },
     ],
   },
   {
     between: ['kwaan', 'tindwyl'],
-    stages: [{ book: 2, kind: 'alliance', text: 'She studies his inscription together with Sazed.' }],
+    stages: [{ book: 2, kind: 'alliance', text: 'Tindwyl studies his inscription together with Sazed.' }],
   },
-
   // Elend
   {
     between: ['elend', 'straff'],
+    start: { kind: 'family', text: 'Father and son, each disappointed in the other.' },
     stages: [
       { book: 1, kind: 'family', text: 'Father and son, each disappointed in the other.' },
       { book: 2, kind: 'family', text: 'The father lays siege to him. The son tries to negotiate.' },
@@ -344,23 +419,26 @@ export const bonds: Bond[] = [
   },
   {
     between: ['elend', 'shan'],
+    start: { kind: 'conflict', text: 'Their families once arranged a marriage. Elend prefers to read.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'An engagement arranged by their families, then a plot to kill him.',
+        text: 'Their families had arranged an engagement. Then Shan plots to kill Elend.',
       },
     ],
   },
   {
     between: ['elend', 'jastes'],
+    start: { kind: 'alliance', text: 'Old friends, among books and arguments.' },
     stages: [
       { book: 1, kind: 'alliance', text: 'Old friends, among books and arguments.' },
-      { book: 2, kind: 'conflict', text: 'He executes him for what he did with the koloss.' },
+      { book: 2, kind: 'conflict', text: 'Elend executes Jastes for what he did with the koloss.' },
     ],
   },
   {
     between: ['elend', 'telden'],
+    start: { kind: 'alliance', text: 'Friends in balls and in philosophy.' },
     stages: [
       { book: 1, kind: 'alliance', text: 'Friends in balls and in philosophy.' },
       { book: 3, kind: 'alliance', text: 'They meet again in Fadrex, on different sides.' },
@@ -372,13 +450,17 @@ export const bonds: Bond[] = [
   },
   {
     between: ['elend', 'tindwyl'],
-    stages: [{ book: 2, kind: 'mentor', text: 'She teaches him to look like a king until he becomes one.' }],
+    start: { kind: 'mentor', text: 'Tindwyl decides that Elend needs lessons in being a king.' },
+    stages: [
+      { book: 2, kind: 'mentor', text: 'Tindwyl teaches Elend to look like a king until he becomes one.' },
+    ],
   },
   {
     between: ['elend', 'cett'],
+    start: { kind: 'conflict', text: "Cett's army is one of those camped outside Elend's city." },
     stages: [
-      { book: 2, kind: 'conflict', text: 'He comes to take the city from him.' },
-      { book: 3, kind: 'alliance', text: 'Now he is the adviser who contradicts him.' },
+      { book: 2, kind: 'conflict', text: 'Cett comes to take the city from Elend.' },
+      { book: 3, kind: 'alliance', text: 'Cett is now the adviser who contradicts Elend.' },
     ],
   },
   {
@@ -387,14 +469,16 @@ export const bonds: Bond[] = [
       {
         book: 2,
         kind: 'conflict',
-        text: 'He takes the throne from him by lawful vote, then acknowledges him.',
+        text: 'Penrod takes the throne from Elend by lawful vote, then acknowledges him.',
       },
-      { book: 3, kind: 'alliance', text: 'He holds Luthadel on his behalf.' },
+      { book: 3, kind: 'alliance', text: "Penrod holds Luthadel on Elend's behalf." },
     ],
   },
   {
     between: ['elend', 'ham'],
-    stages: [{ book: 2, kind: 'alliance', text: 'His general, and one of the few calm voices.' }],
+    stages: [
+      { book: 2, kind: 'alliance', text: 'Ham is his general, and one of the few calm voices around him.' },
+    ],
   },
   {
     between: ['elend', 'dockson'],
@@ -402,49 +486,68 @@ export const bonds: Bond[] = [
   },
   {
     between: ['elend', 'sazed'],
-    stages: [{ book: 2, kind: 'alliance', text: 'He advises him on everything, from laws to faith.' }],
+    stages: [{ book: 2, kind: 'alliance', text: 'Sazed advises Elend on everything, from laws to faith.' }],
   },
   {
     between: ['elend', 'demoux'],
-    stages: [{ book: 2, kind: 'alliance', text: 'One of his most loyal officers.' }],
+    stages: [{ book: 2, kind: 'alliance', text: 'Demoux is one of his most loyal officers.' }],
   },
   {
     between: ['elend', 'marsh'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He dies by his axe, while Ruin moves it.' }],
+    stages: [{ book: 3, kind: 'conflict', text: "Elend dies by Marsh's axe, while Ruin moves it." }],
   },
   {
     between: ['elend', 'yomen'],
+    start: { kind: 'conflict', text: "Elend's army surrounds Yomen's city." },
     stages: [
-      { book: 3, kind: 'conflict', text: 'He besieges his city and debates faith and government with him.' },
+      {
+        book: 3,
+        kind: 'conflict',
+        text: "Elend besieges Yomen's city, and debates faith and government with him.",
+      },
     ],
   },
   {
     between: ['elend', 'human'],
-    stages: [{ book: 3, kind: 'alliance', text: 'In the end he is the one who commands him in battle.' }],
+    stages: [
+      { book: 3, kind: 'alliance', text: 'In the end Elend is the one who commands Human in battle.' },
+    ],
   },
   {
     between: ['elend', 'fatren'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He saves his town, and asks for his obedience.' }],
+    start: { kind: 'alliance', text: 'Elend rides into his town and says that he is the emperor.' },
+    stages: [{ book: 3, kind: 'alliance', text: "Elend saves Fatren's town, and asks for his obedience." }],
   },
   {
     between: ['elend', 'preservation'],
     stages: [
-      { book: 2, kind: 'conflict', text: 'It wounds him beside the Well, to push Vin to use the power.' },
-      { book: 3, kind: 'alliance', text: 'It appears to him in the mists and tries to guide him.' },
+      {
+        book: 2,
+        kind: 'conflict',
+        text: 'The mist spirit wounds Elend beside the Well, to push Vin to use the power.',
+      },
+      {
+        book: 3,
+        kind: 'alliance',
+        text: 'Preservation appears to Elend in the mists and tries to guide him.',
+      },
     ],
   },
-
   // House Venture
   {
     between: ['straff', 'zane'],
-    stages: [{ book: 2, kind: 'family', text: 'A son used as a knife.' }],
+    start: { kind: 'family', text: 'Straff uses his son as a knife, and does not turn his back on him.' },
+    stages: [{ book: 2, kind: 'family', text: 'Zane is a son used as a knife.' }],
   },
   {
     between: ['straff', 'tensoon'],
-    stages: [{ book: 2, kind: 'alliance', text: 'He holds his Contract, and passes it on to Zane.' }],
+    stages: [
+      { book: 2, kind: 'alliance', text: "Straff holds TenSoon's Contract, and passes it on to Zane." },
+    ],
   },
   {
     between: ['straff', 'cett'],
+    start: { kind: 'conflict', text: 'Two armies, a single city.' },
     stages: [{ book: 2, kind: 'conflict', text: 'Two armies, a single city.' }],
   },
   {
@@ -453,35 +556,42 @@ export const bonds: Bond[] = [
   },
   {
     between: ['zane', 'tensoon'],
-    stages: [{ book: 2, kind: 'alliance', text: 'He is his master, until the night it really matters.' }],
+    stages: [{ book: 2, kind: 'alliance', text: 'Zane is his master, until the night it really matters.' }],
   },
   {
     between: ['zane', 'ruin'],
     stages: [{ book: 3, kind: 'conflict', text: 'The voice Zane heard was Ruin’s.' }],
   },
-
   // The kandra
   {
     between: ['tensoon', 'oreseur'],
     stages: [
-      { book: 2, kind: 'conflict', text: 'He killed him to take his place. He does not forgive himself.' },
+      {
+        book: 2,
+        kind: 'conflict',
+        text: 'TenSoon killed OreSeur to take his place, and does not forgive himself.',
+      },
     ],
   },
   {
     between: ['tensoon', 'kanpaar'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He puts him on trial in front of all the kandra.' }],
+    start: { kind: 'conflict', text: 'KanPaar speaks against TenSoon in front of all the kandra.' },
+    stages: [
+      { book: 3, kind: 'conflict', text: 'KanPaar puts TenSoon on trial in front of all the kandra.' },
+    ],
   },
   {
     between: ['tensoon', 'melaan'],
-    stages: [{ book: 3, kind: 'mentor', text: 'He raised her. She risks everything to free him.' }],
+    start: { kind: 'mentor', text: 'TenSoon brought her up.' },
+    stages: [{ book: 3, kind: 'mentor', text: 'TenSoon raised MeLaan. She risks everything to free him.' }],
   },
   {
     between: ['tensoon', 'sazed'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He helps him in the kandra Homeland.' }],
+    stages: [{ book: 3, kind: 'alliance', text: 'TenSoon helps Sazed in the kandra Homeland.' }],
   },
   {
     between: ['kanpaar', 'haddek'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He rebels against the generation he should serve.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'KanPaar rebels against the generation he should serve.' }],
   },
   {
     between: ['sazed', 'haddek'],
@@ -489,17 +599,16 @@ export const bonds: Bond[] = [
       {
         book: 3,
         kind: 'alliance',
-        text: 'Haddek tells him where the kandra come from, and about the faith of Terris.',
+        text: 'Haddek tells Sazed where the kandra come from, and about the faith of Terris.',
       },
     ],
   },
-
   // Sazed
   {
     between: ['sazed', 'tindwyl'],
     stages: [
       { book: 2, kind: 'love', text: 'Two scholars, one library, too little time.' },
-      { book: 3, kind: 'love', text: 'Her death takes all faith from him.' },
+      { book: 3, kind: 'love', text: "Tindwyl's death takes all faith from Sazed." },
     ],
   },
   {
@@ -516,13 +625,18 @@ export const bonds: Bond[] = [
   },
   {
     between: ['sazed', 'ruin'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He gathers its power after its end.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'Sazed gathers the power of Ruin after its end.' }],
   },
   {
     between: ['sazed', 'preservation'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He joins its power to that of Ruin: Harmony is born.' }],
+    stages: [
+      {
+        book: 3,
+        kind: 'alliance',
+        text: 'Sazed joins the power of Preservation to that of Ruin: Harmony is born.',
+      },
+    ],
   },
-
   // The crew and the city
   {
     between: ['ham', 'breeze'],
@@ -536,11 +650,11 @@ export const bonds: Bond[] = [
   },
   {
     between: ['ham', 'demoux'],
-    stages: [{ book: 1, kind: 'mentor', text: 'He trains him among the soldiers of the rebellion.' }],
+    stages: [{ book: 1, kind: 'mentor', text: 'Ham trains Demoux among the soldiers of the rebellion.' }],
   },
   {
     between: ['breeze', 'allrianne'],
-    stages: [{ book: 2, kind: 'love', text: 'He tries to discourage her, without much effort.' }],
+    stages: [{ book: 2, kind: 'love', text: 'Breeze tries to discourage Allrianne, without much effort.' }],
   },
   {
     between: ['breeze', 'clubs'],
@@ -548,16 +662,22 @@ export const bonds: Bond[] = [
   },
   {
     between: ['breeze', 'quellion'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He seeks a deal with a man who wants none.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'Breeze seeks a deal with a man who wants none.' }],
   },
   {
     between: ['clubs', 'spook'],
+    start: { kind: 'family', text: 'Uncle and nephew. Clubs brought him into the crew.' },
     stages: [
-      { book: 1, kind: 'family', text: 'Uncle and nephew. He is the one who brought him into the crew.' },
+      {
+        book: 1,
+        kind: 'family',
+        text: 'Uncle and nephew. Clubs is the one who brought Spook into the crew.',
+      },
     ],
   },
   {
     between: ['allrianne', 'cett'],
+    start: { kind: 'family', text: 'Father and daughter, equally stubborn.' },
     stages: [{ book: 2, kind: 'family', text: 'Father and daughter, equally stubborn.' }],
   },
   {
@@ -570,43 +690,50 @@ export const bonds: Bond[] = [
   },
   {
     between: ['marsh', 'penrod'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He drives a spike into him on behalf of Ruin.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'Marsh drives a spike into Penrod on behalf of Ruin.' }],
   },
   {
     between: ['marsh', 'goradel'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He kills him to keep the message from arriving.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'Marsh kills Goradel to keep the message from arriving.' }],
   },
-
   // Urteau and the powers
   {
     between: ['spook', 'goradel'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He trusts him with the most important message.' }],
+    stages: [{ book: 3, kind: 'alliance', text: 'Spook trusts Goradel with the most important message.' }],
   },
   {
     between: ['spook', 'beldre'],
-    stages: [{ book: 3, kind: 'love', text: 'He watches her, abducts her, apologises. They stay together.' }],
+    stages: [
+      { book: 3, kind: 'love', text: 'Spook watches Beldre, abducts her, apologises. They stay together.' },
+    ],
   },
   {
     between: ['spook', 'quellion'],
+    start: { kind: 'conflict', text: 'Spook is in Urteau to find out how the Citizen can be brought down.' },
     stages: [
-      { book: 3, kind: 'conflict', text: 'He wants to bring him down, then learns he was a puppet too.' },
+      {
+        book: 3,
+        kind: 'conflict',
+        text: 'Spook wants to bring Quellion down, then learns that he was a puppet too.',
+      },
     ],
   },
   {
     between: ['spook', 'ruin'],
-    stages: [{ book: 3, kind: 'conflict', text: 'It speaks to him in the voice of Kelsier.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'Ruin speaks to Spook in the voice of Kelsier.' }],
   },
   {
     between: ['spook', 'durn'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He asks him to spread his legend through the city.' }],
+    stages: [{ book: 3, kind: 'alliance', text: 'Spook asks Durn to spread his legend through the city.' }],
   },
   {
     between: ['beldre', 'quellion'],
+    start: { kind: 'family', text: 'Sister and brother, side by side at the burnings.' },
     stages: [{ book: 3, kind: 'family', text: 'Sister and brother, on two sides of the fires.' }],
   },
   {
     between: ['quellion', 'ruin'],
-    stages: [{ book: 3, kind: 'conflict', text: 'A spike in his arm makes him a puppet.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'A spike in his arm makes Quellion a puppet.' }],
   },
   {
     between: ['ruin', 'preservation'],
@@ -618,22 +745,22 @@ export const bonds: Bond[] = [
       },
     ],
   },
-
   // Passing through
   {
     between: ['hoid', 'kelsier'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He sells him what the street says about the great houses.' },
+      { book: 1, kind: 'alliance', text: 'Hoid sells Kelsier what the street says about the great houses.' },
     ],
   },
   {
     between: ['hoid', 'vin'],
     stages: [
-      { book: 3, kind: 'conflict', text: 'Her instinct says to stay away from him, and she listens.' },
+      { book: 3, kind: 'conflict', text: "Vin's instinct says to stay away from Hoid, and she listens." },
     ],
   },
   {
     between: ['felt', 'straff'],
-    stages: [{ book: 2, kind: 'alliance', text: 'He spied for his house.' }],
+    start: { kind: 'alliance', text: 'Felt spies for his house.' },
+    stages: [{ book: 2, kind: 'alliance', text: 'Felt spies for House Venture.' }],
   },
 ];
