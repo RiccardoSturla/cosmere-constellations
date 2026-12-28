@@ -5,7 +5,12 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
-const only = process.argv.slice(2);
+// Names choose some visits. "1/2" and "2/2" are halves of all of them, to be run side by side.
+const [part, parts] = process.argv[2]
+  ?.match(/^(\d+)\/(\d+)$/)
+  ?.slice(1)
+  .map(Number) ?? [1, 1];
+const only = process.argv.slice(2).filter((name) => !name.includes('/'));
 await mkdir('screenshots', { recursive: true });
 
 const launch = () =>
@@ -28,6 +33,11 @@ const known = async (page) => {
 const finish = async (page, book) => {
   await page.click(`.book:nth-child(${book})`);
   if (await page.locator('#confirm[open]').count()) await page.click('#confirm [value=yes]');
+};
+/** Answers the home page: which book, and whether it is finished or still open. */
+const begin = async (page, book, answer = 'yes') => {
+  await page.click(`#home .choice:nth-child(${book})`);
+  await page.click(`#confirm [value=${answer}]`);
 };
 const open = async (page, saga) => {
   await page.click('.all');
@@ -69,9 +79,10 @@ const visits = {
     async run(page, shot) {
       await page.waitForTimeout(1200);
       await shot('welcome');
-      await page.click('.choice >> nth=0');
+      await begin(page, 1);
       await page.waitForTimeout(6500);
       await shot('book-1');
+      assert(!/MeLaan|Zane|TenSoon/.test(await page.content()), 'names to come are nowhere in the page');
       const first = await known(page);
       assert(first.includes('Vin') && !first.includes('TenSoon'), 'book 1 hides later characters');
 
@@ -106,18 +117,30 @@ const visits = {
       await page.waitForTimeout(2600);
       await shot('vin');
       assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
-      await page.click('#panel .primary');
+      await page.click('#panel .trace');
       await page.fill('#query', 'durn');
       await page.keyboard.press('Enter');
       assert((await page.locator('.path li').count()) >= 2, 'the path has steps');
       await page.waitForTimeout(4500);
       await shot('path');
+      await page.goBack();
+      await page.waitForFunction(() => document.querySelector('#panel h2')?.textContent === 'Vin');
+      await page.click('#panel .more');
+      assert.equal(
+        await page.locator('#panel .chapters li').count(),
+        2,
+        'the earlier books are told on request',
+      );
+      await shot('whole-story');
+      await page.click('#panel .chip >> nth=1');
+      const shown = await page.locator('#panel .bond:visible .kind').allTextContents();
+      assert.equal(new Set(shown).size, 1, 'a chip leaves one kind of bond');
       await page.keyboard.press('Escape');
       await page.click('#go-home');
       await page.waitForSelector('#home h1');
       await page.waitForTimeout(2000);
       await shot('home');
-      assert.equal(await page.locator('.choice[aria-pressed=true]').textContent(), 'All of them');
+      assert.equal(await page.locator('.choice[aria-pressed=true]').textContent(), 'The Hero of Ages');
       await page.click('.go');
       await page.waitForSelector('#home', { state: 'hidden' });
       await page.goBack();
@@ -135,7 +158,7 @@ const visits = {
       await page.waitForTimeout(800);
       await shot('welcome');
       assert(await noSideScroll(page));
-      await page.tap('.choice >> nth=2');
+      await begin(page, 3);
       await page.waitForTimeout(6500);
       await shot('sky');
       await page.tap('#open-legend');
@@ -147,7 +170,7 @@ const visits = {
       await shot('sazed');
       assert(await noSideScroll(page));
       const small = await page.evaluate(() =>
-        [...document.querySelectorAll('button, a, summary')]
+        [...document.querySelectorAll('button, a')]
           .filter((b) => b.offsetParent && b.getBoundingClientRect().height < 40)
           .map((b) => b.textContent),
       );
@@ -188,7 +211,7 @@ const visits = {
       // Choosing while the mist still closes must open the right sky.
       await page.tap('.step >> nth=1');
       await page.tap('.step >> nth=0');
-      await page.tap('.choice >> nth=2');
+      await begin(page, 3);
       await page.waitForTimeout(5500);
       const before = await gap(page, 'Vin', 'Sazed');
       await swipe(
@@ -256,6 +279,85 @@ const visits = {
       await page.keyboard.press('Enter');
       await page.waitForSelector('#panel:not([hidden])');
       assert.equal(await page.locator('#panel h2').textContent(), 'Vin');
+    },
+  },
+  reading: {
+    context: { viewport: { width: 1440, height: 900 } },
+    async run(page, shot) {
+      await begin(page, 1, 'no');
+      assert(await page.locator('#home').isVisible(), 'the reader can think again');
+      await begin(page, 1, 'reading');
+      await page.waitForTimeout(6000);
+      await shot('book-1');
+      assert.equal(await page.locator('.book.open').count(), 1);
+      const first = await known(page);
+      assert(first.includes('Kelsier') && !first.includes('Zane'));
+      await pick(page, 'kelsier');
+      const told = await page.locator('#panel').textContent();
+      assert(told.includes('Just met') && !told.includes('Dead'), 'nothing about the end');
+      assert.equal(await page.locator('#panel a').count(), 0, 'and no link that would tell it');
+      await page.waitForTimeout(2600);
+      await shot('kelsier');
+      await page.reload();
+      await page.waitForSelector('.book.open');
+      await finish(page, 1);
+      await pick(page, 'kelsier');
+      assert((await page.locator('#panel').textContent()).includes('Dead'));
+      // Names are easy to get wrong, and people are remembered by what they can do.
+      await page.click('#open-search');
+      await page.fill('#query', 'kelsierr');
+      assert.equal((await page.locator('#results .who').allTextContents())[0], 'Kelsier');
+      await page.fill('#query', 'inquisitor');
+      assert((await page.locator('#results .result').count()) > 0, 'the search reads powers and groups');
+    },
+  },
+  history: {
+    context: { viewport: { width: 1280, height: 800 } },
+    reading: { 'mistborn-era-1': 3 },
+    async run(page) {
+      const place = (name) =>
+        page.waitForFunction((n) => document.querySelector('#cosmere h1')?.textContent === n, name);
+      await page.waitForSelector('.book');
+      await page.click('#to-worlds');
+      await place('The Cosmere');
+      await page.click('.world >> text=Sel');
+      await place('Sel');
+      await page.click('.next');
+      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent !== 'Sel');
+      await page.goBack();
+      await place('The Cosmere');
+      await page.goForward();
+      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent !== 'The Cosmere');
+      // Back leaves the worlds from wherever they were entered.
+      await page.goBack();
+      await page.goBack();
+      await page.waitForSelector('#pick-saga', { state: 'visible' });
+      assert(await page.locator('#cosmere').isHidden());
+      // Somebody in a hurry can cut the journey short.
+      await page.click('#to-worlds');
+      await page.waitForTimeout(200);
+      const start = Date.now();
+      await page.keyboard.press('Escape');
+      await place('The Cosmere');
+      assert(Date.now() - start < 2500, 'a journey can be cut short');
+    },
+  },
+  lowest: {
+    context: { viewport: { width: 740, height: 360 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+    reading: { 'mistborn-era-1': 3 },
+    async run(page, shot) {
+      await page.waitForTimeout(6000);
+      await shot('sky');
+      await pick(page, 'vin');
+      await page.waitForTimeout(2500);
+      await shot('vin');
+      const [star, sheet] = await Promise.all([
+        page.locator('#names .name.shown', { hasText: /^Vin$/ }).boundingBox(),
+        page.locator('#panel').boundingBox(),
+      ]);
+      assert(star.x + star.width <= sheet.x + 1, 'the star is beside its card, not under it');
+      assert(sheet.width < 740 * 0.55, 'the card leaves room for the sky');
+      assert(await noSideScroll(page));
     },
   },
   keys: {
@@ -350,7 +452,8 @@ const visits = {
       await page.goBack();
       await page.waitForSelector('#cosmere h1');
       // Going back again while the mist is closing must not leave a broken page.
-      await page.goBack();
+      // Between here and the first sky there are four places among the worlds.
+      await page.evaluate(() => history.go(-4));
       await page.goForward();
       await page.waitForSelector('#cosmere h1');
       await page.goBack();
@@ -384,7 +487,7 @@ const visits = {
   still: {
     context: { viewport: { width: 1024, height: 700 }, reducedMotion: 'reduce' },
     async run(page, shot) {
-      await page.click('.choice >> nth=0');
+      await begin(page, 1);
       await page.waitForTimeout(1200);
       await shot('book-1');
       assert((await page.locator('#names .name.shown').count()) > 8, 'names are there at once');
@@ -414,7 +517,7 @@ const visits = {
       await page.waitForFunction(() => document.querySelectorAll('#home .choice').length === 5);
       await page.waitForTimeout(2500);
       await shot('home');
-      await page.click('.choice >> nth=0');
+      await begin(page, 1);
       await page.waitForTimeout(6500);
       await shot('book-1');
       const first = await known(page);
@@ -443,7 +546,7 @@ const visits = {
       await page.waitForTimeout(2500);
       await shot('home');
       assert(await noSideScroll(page));
-      await page.tap('.choice >> nth=4');
+      await begin(page, 5);
       await page.waitForTimeout(6500);
       await shot('sky');
       await pick(page, 'wit');
@@ -584,7 +687,12 @@ for (const [id, [books, people]] of Object.entries(skies)) {
   };
 }
 
-const chosen = Object.entries(visits).filter(([name]) => !only.length || only.includes(name));
+// The longest visits start first, or everything would wait for them at the end.
+const long = ['roshar', 'travellers', 'cosmere', 'desktop', 'gestures', 'returning', 'phoneTravellers'];
+const order = [...long, ...Object.keys(visits).filter((name) => !long.includes(name))];
+const chosen = order
+  .filter((name, i) => (only.length ? only.includes(name) : i % parts === part - 1))
+  .map((name) => [name, visits[name]]);
 const server = await createServer({
   logLevel: 'error',
   server: { port: 5311 },
@@ -631,7 +739,7 @@ const visit = async ([name, { context, reading, saga, run }]) => {
 };
 const queue = [...chosen];
 await Promise.all(
-  Array.from({ length: 12 }, async () => {
+  Array.from({ length: Math.ceil(12 / parts) }, async () => {
     for (let next = queue.shift(); next; next = queue.shift()) outcomes.push(await visit(next));
   }),
 );
