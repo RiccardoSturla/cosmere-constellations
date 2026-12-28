@@ -442,10 +442,10 @@ const visits = {
       await shot('worlds');
       assert.equal(await page.locator('.world').count(), 10);
       assert.deepEqual(await touching(page), [], 'every name has room');
-      // The figure around a world can be touched too: here the hull of the ship.
-      const ship = await page.locator('.world >> text=Lumar').boundingBox();
-      await page.mouse.click(ship.x + ship.width / 2, ship.y + 150);
-      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'Lumar');
+      // The figure around a world can be touched too: here the face that breathes it out.
+      const breath = await page.locator('.world >> text=Nalthis').boundingBox();
+      await page.mouse.click(breath.x + 230, breath.y - 40);
+      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'Nalthis');
       await page.click('.beside >> text=All worlds');
       await page.waitForTimeout(3500);
       await page.click('.world >> text=Sel');
@@ -463,9 +463,9 @@ const visits = {
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'The Cosmere');
       await page.waitForTimeout(3500);
-      // Touch the planet itself, above its name.
+      // Touch the planet itself, to the left of its name.
       const name = await page.locator('.world', { hasText: 'Scadrial' }).boundingBox();
-      await page.mouse.click(name.x + name.width / 2, name.y - 40);
+      await page.mouse.click(name.x - 14, name.y + name.height / 2 - 6);
       await page.click('#cosmere .open');
       await page.waitForTimeout(1500);
       await shot('landing');
@@ -742,11 +742,12 @@ const visit = async ([name, { context, reading, saga, run }]) => {
   if (reading) {
     await page.addInitScript(
       (saved) =>
-        localStorage.getItem('constellore-reading') ?? localStorage.setItem('constellore-reading', saved),
+        localStorage.getItem('cosmere-constellations-reading') ??
+        localStorage.setItem('cosmere-constellations-reading', saved),
       JSON.stringify(reading),
     );
   }
-  if (saga) await page.addInitScript((id) => localStorage.setItem('constellore-saga', id), saga);
+  if (saga) await page.addInitScript((id) => localStorage.setItem('cosmere-constellations-saga', id), saga);
   if (name === 'noWebgl') {
     await page.addInitScript(() => {
       HTMLCanvasElement.prototype.getContext = () => null;
