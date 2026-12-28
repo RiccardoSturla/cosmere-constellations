@@ -3,25 +3,31 @@ import type { Bond } from '../../types';
 export const bonds: Bond[] = [
   {
     between: ['tress', 'charlie'],
+    start: {
+      kind: 'love',
+      text: 'A girl with cups, and a boy with stories. Neither of them has said it yet.',
+    },
     stages: [
       {
         book: 1,
         kind: 'love',
-        text: 'He sent her a cup for every princess he did not marry. She crosses three seas for him, with him beside her all the way.',
+        text: 'Charlie sent her a cup for every princess he did not marry. Tress crosses three seas for him, with him beside her all the way.',
       },
     ],
   },
   {
     between: ['tress', 'lem'],
-    stages: [{ book: 1, kind: 'family', text: 'He asks if she is sure. Then he looks for a barrel.' }],
+    start: { kind: 'family', text: 'Father and daughter.' },
+    stages: [{ book: 1, kind: 'family', text: 'Lem asks if she is sure. Then he looks for a barrel.' }],
   },
   {
     between: ['tress', 'ulba'],
+    start: { kind: 'family', text: 'Mother and daughter.' },
     stages: [
       {
         book: 1,
         kind: 'family',
-        text: 'She taught her to think of others first, and it works on pirates too.',
+        text: 'Ulba taught her to think of others first, and it works on pirates too.',
       },
     ],
   },
@@ -37,23 +43,31 @@ export const bonds: Bond[] = [
   },
   {
     between: ['tress', 'fort'],
+    start: { kind: 'alliance', text: 'The first kind word on the ship is written on a board.' },
     stages: [{ book: 1, kind: 'alliance', text: 'The first kind word on the ship is written on a board.' }],
   },
   {
     between: ['tress', 'ann'],
-    stages: [{ book: 1, kind: 'alliance', text: 'A captain without experience, and a gunner without aim.' }],
+    stages: [
+      {
+        book: 1,
+        kind: 'alliance',
+        text: 'Tress is a captain without experience, and Ann is a gunner without aim.',
+      },
+    ],
   },
   {
     between: ['tress', 'salay'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She asks her to stay, for the good of the others.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Salay asks Tress to stay, for the good of the others.' }],
   },
   {
     between: ['tress', 'laggart'],
+    start: { kind: 'conflict', text: 'Laggart would like to throw her overboard.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'He shows her how a cannon works, and would like to throw her overboard.',
+        text: 'Laggart shows her how a cannon works, and would like to throw her overboard.',
       },
     ],
   },
@@ -63,18 +77,22 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'They would follow her anywhere. She should really learn their names.',
+        text: 'The Dougs would follow Tress anywhere. She should really learn their names.',
       },
     ],
   },
   {
     between: ['tress', 'ulaam'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He is the only one on board who enjoys her questions.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Ulaam is the only one on board who enjoys her questions.' }],
   },
   {
     between: ['tress', 'hoid'],
     stages: [
-      { book: 1, kind: 'mentor', text: 'He tries to help her with a mouth that only says stupid things.' },
+      {
+        book: 1,
+        kind: 'mentor',
+        text: 'Hoid tries to help Tress with a mouth that only says stupid things.',
+      },
     ],
   },
   {
@@ -83,16 +101,23 @@ export const bonds: Bond[] = [
   },
   {
     between: ['tress', 'xisis'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She reads the terms, and offers him a better servant.' }],
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Tress reads the terms, and offers the dragon a better servant.' },
+    ],
   },
   {
     between: ['charlie', 'duke'],
+    start: { kind: 'family', text: 'A father who is ashamed, and a son who is not sorry.' },
     stages: [{ book: 1, kind: 'family', text: 'A father who is ashamed, and a son who is not sorry.' }],
   },
   {
     between: ['charlie', 'sorceress'],
     stages: [
-      { book: 1, kind: 'conflict', text: 'She turned him into something small, and gave him orders.' },
+      {
+        book: 1,
+        kind: 'conflict',
+        text: 'The Sorceress turned Charlie into something small, and gave him orders.',
+      },
     ],
   },
   {
@@ -101,44 +126,57 @@ export const bonds: Bond[] = [
   },
   {
     between: ['crow', 'laggart'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He would die for her. She would let him.' }],
+    start: { kind: 'alliance', text: 'Laggart would die for his captain.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Laggart would die for Crow. She would let him.' }],
   },
   {
     between: ['crow', 'xisis'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She goes to him for a cure, and stays as a servant.' }],
+    stages: [
+      { book: 1, kind: 'conflict', text: 'Crow goes to the dragon for a cure, and stays as a servant.' },
+    ],
   },
   {
     between: ['crow', 'salay'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She keeps the crew guilty, so that nobody can leave.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Crow keeps the crew guilty, so that nobody can leave.' }],
   },
   {
     between: ['fort', 'ann'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He writes the bill, and she drives in the nails.' }],
+    start: { kind: 'alliance', text: 'Fort writes the bill, and Ann drives in the nails.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Fort writes the bill, and Ann drives in the nails.' }],
   },
   {
     between: ['salay', 'fort'],
+    start: { kind: 'alliance', text: 'Shipmates who trust each other.' },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'They decided together that something had to be done about the captain.',
+        text: 'Salay and Fort decided together that something had to be done about the captain.',
       },
     ],
   },
   {
     between: ['ann', 'laggart'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He guards the cannon. Mostly from her.' }],
+    start: { kind: 'conflict', text: 'Laggart guards the cannon. Mostly from Ann.' },
+    stages: [{ book: 1, kind: 'conflict', text: 'Laggart guards the cannon. Mostly from Ann.' }],
   },
   {
     between: ['ulaam', 'hoid'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He came to find him, saw the socks, and stayed.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Ulaam came to find him, saw the socks, and stayed.' }],
   },
   {
     between: ['hoid', 'sorceress'],
-    stages: [{ book: 1, kind: 'conflict', text: 'It was a bet. He is losing it, until the last page.' }],
+    stages: [
+      {
+        book: 1,
+        kind: 'conflict',
+        text: 'A bet with the Sorceress. Hoid is losing it, until the last page.',
+      },
+    ],
   },
   {
     between: ['lem', 'ulba'],
+    start: { kind: 'love', text: 'Two people who have little, and share it well.' },
     stages: [{ book: 1, kind: 'love', text: 'Two people who had little, and shared it well.' }],
   },
   {
@@ -147,7 +185,7 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'conflict',
-        text: 'She has not learned their names either, and is not ashamed of it.',
+        text: 'Crow has not learned their names either, and is not ashamed of it.',
       },
     ],
   },

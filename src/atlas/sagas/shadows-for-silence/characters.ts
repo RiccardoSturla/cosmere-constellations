@@ -5,6 +5,8 @@ export const characters: Appearance[] = [
   {
     character: 'silence',
     name: 'Silence Montane',
+    intro:
+      'The owner of a waystop, an inn in the Forests of Hell, where the dead walk between the trees. She has debts, and a second trade.',
     wiki: 'Silence_Montane',
     group: 'inn',
     weight: 10,
@@ -13,12 +15,14 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'Innkeeper, bounty hunter',
         text: 'She pours beer with a stern face, and hunts killers at night under another name, because taxes have to be paid. Do not kindle flame, do not shed blood, do not run at night. In one evening she breaks more than one of these rules.',
+        also: ['The White Fox'],
       },
     ],
   },
   {
     character: 'william-ann',
     name: 'William Ann',
+    intro: "Silence's daughter, who works at the inn and wants to be trusted with more.",
     wiki: 'William_Ann',
     group: 'inn',
     weight: 8,
@@ -33,6 +37,7 @@ export const characters: Appearance[] = [
   {
     character: 'sebruki',
     name: 'Sebruki',
+    intro: 'A little girl whom Silence has taken in after bandits destroyed her home.',
     wiki: 'Sebruki',
     group: 'inn',
     weight: 5,
@@ -47,6 +52,7 @@ export const characters: Appearance[] = [
   {
     character: 'dob',
     name: 'Dob',
+    intro: 'The stableman at the inn.',
     group: 'inn',
     weight: 3,
     entries: [
@@ -60,6 +66,7 @@ export const characters: Appearance[] = [
   {
     character: 'grandmother',
     name: "Silence's grandmother",
+    intro: 'The woman who raised Silence, long ago, and whose rules Silence still repeats.',
     group: 'inn',
     weight: 5,
     diesIn: 1,
@@ -74,6 +81,7 @@ export const characters: Appearance[] = [
   {
     character: 'daggon',
     name: 'Daggon',
+    intro: 'A regular at the inn, who loves the stories about the famous bounty hunters.',
     wiki: 'Daggon',
     group: 'inn',
     weight: 4,
@@ -88,6 +96,7 @@ export const characters: Appearance[] = [
   {
     character: 'lamentation',
     name: 'Lamentation Winebare',
+    intro: 'A guest at the inn, on her way with a group of travellers.',
     wiki: 'Lamentation_Winebare',
     group: 'inn',
     weight: 3,
@@ -103,6 +112,7 @@ export const characters: Appearance[] = [
   {
     character: 'chesterton',
     name: 'Chesterton Divide',
+    intro: 'A bandit and a murderer, with a large price on his head.',
     wiki: 'Chesterton_Divide',
     group: 'forest',
     weight: 6,
@@ -118,6 +128,7 @@ export const characters: Appearance[] = [
   {
     character: 'red-hunter',
     name: 'Red',
+    intro: 'A man who hangs around the inn and lives by the bounties of others.',
     wiki: 'Red',
     group: 'forest',
     weight: 4,
@@ -133,6 +144,7 @@ export const characters: Appearance[] = [
   {
     character: 'theopolis',
     name: 'Theopolis',
+    intro: 'A tax collector from the forts, to whom Silence owes money.',
     wiki: 'Theopolis',
     group: 'forest',
     weight: 7,
@@ -148,6 +160,7 @@ export const characters: Appearance[] = [
   {
     character: 'shades',
     name: 'The shades',
+    intro: 'The ghosts of the Forests. Fire, blood and running make them furious, and silver holds them off.',
     wiki: 'Shade',
     group: 'forest',
     weight: 5,
