@@ -47,7 +47,7 @@ const open = async (page, saga) => {
 /** Moves one or two fingers from place to place, with the timing of a real hand even on a busy computer. */
 /** A first visit starts from the chart of the worlds: this goes on to the page of the saga in front. */
 const pastChart = async (page) => {
-  await page.waitForSelector('#cosmere.welcome .go');
+  await page.waitForSelector('#cosmere.chart .go');
   await page.click('#to-sagas');
   await page.waitForSelector('#home:not([hidden])');
 };
@@ -99,31 +99,67 @@ const visits = {
     chart: true,
     context: { viewport: { width: 1440, height: 900 } },
     async run(page, shot) {
+      const words = () => page.locator('#cosmere .page').textContent();
+      const opening = await words();
+      assert.equal(
+        await page
+          .locator('#places button')
+          .first()
+          .textContent()
+          .then((t) => t.trim()),
+        'Worlds',
+      );
       await page.click('.start .go');
       assert.equal(await page.locator('#saga-list .pick').count(), 16, 'every saga is one touch away');
       await page.click('#saga-list .pick >> text="The Stormlight Archive"');
       await page.waitForFunction(() => document.querySelectorAll('#home .choice').length === 5);
+      await page.click('#to-worlds');
+      await page.waitForSelector('#cosmere.chart .go');
+      assert.equal(await words(), opening, 'Worlds is the page the site opened on');
       await page.goBack();
-      await page.waitForSelector('#cosmere.welcome .go');
+      await page.waitForSelector('#home:not([hidden])');
+      await page.goBack();
+      await page.waitForSelector('#cosmere.chart .go');
       await page.waitForTimeout(6000);
       await shot('chart');
       assert.deepEqual(await touching(page), [], 'every name has room');
-      const words = await page.locator('#cosmere .page').boundingBox();
+      const corner = await page.locator('#cosmere .page').boundingBox();
       for (const name of await page.locator('.world .who').all()) {
         const box = await name.boundingBox();
-        assert(box.y + box.height <= words.y || box.x >= words.x + words.width, 'the title covers no world');
+        assert(
+          box.y + box.height <= corner.y || box.x >= corner.x + corner.width,
+          'the title covers no world',
+        );
       }
+      // The mouse on a figure brings out its world, and tells its books.
+      const lit = () => page.locator('.pointed .who').allTextContents();
+      const breath = await page.locator('.world >> text=Nalthis').boundingBox();
+      await page.mouse.move(breath.x + 230, breath.y - 40, { steps: 4 });
+      await page.waitForTimeout(500);
+      assert.deepEqual(await lit(), ['Nalthis']);
+      assert.equal(await page.locator('.pointed .sagas').textContent(), 'Warbreaker');
+      await shot('nalthis');
+      for (const name of await page.locator('.world').all()) {
+        await name.hover();
+        await page.waitForTimeout(450);
+        assert.equal((await lit()).length, 1, 'one world at a time');
+        const box = await page.locator('.pointed .sagas').boundingBox();
+        assert(
+          box.x >= 0 && box.x + box.width <= 1440 && box.y + box.height <= 900,
+          `its books fit: ${await lit()} ${JSON.stringify(box)}`,
+        );
+      }
+      await page.mouse.move(620, 480);
+      assert.deepEqual(await lit(), []);
       await page.mouse.click(620, 480);
       await page.keyboard.press('Escape');
       assert(await page.locator('.start').isVisible(), 'the empty sky and Escape do not leave the page');
       await page.click('.world >> text=Lumar');
       await page.waitForSelector('#cosmere.close-up');
       await page.goBack();
-      await page.waitForSelector('#cosmere.welcome .go');
-      await page.click('#to-worlds');
-      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'The Cosmere');
+      await page.waitForSelector('#cosmere.chart .go');
       await page.reload();
-      await page.waitForSelector('#cosmere.welcome .go');
+      await page.waitForSelector('#cosmere.chart .go');
       await pastChart(page);
       await page.click('#go-home');
       await pastChart(page);
@@ -411,15 +447,17 @@ const visits = {
         page.waitForFunction((n) => document.querySelector('#cosmere h1')?.textContent === n, name);
       await page.waitForSelector('.book');
       await page.click('#to-worlds');
-      await place('The Cosmere');
+      await place('Cosmere Constellations');
       await page.click('.world >> text=Sel');
       await place('Sel');
       await page.click('.next');
       await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent !== 'Sel');
       await page.goBack();
-      await place('The Cosmere');
+      await place('Cosmere Constellations');
       await page.goForward();
-      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent !== 'The Cosmere');
+      await page.waitForFunction(
+        () => document.querySelector('#cosmere h1').textContent !== 'Cosmere Constellations',
+      );
       // Back leaves the worlds from wherever they were entered.
       await page.goBack();
       await page.goBack();
@@ -430,7 +468,7 @@ const visits = {
       await page.waitForTimeout(200);
       const start = Date.now();
       await page.keyboard.press('Escape');
-      await place('The Cosmere');
+      await place('Cosmere Constellations');
       assert(Date.now() - start < 2500, 'a journey can be cut short');
     },
   },
@@ -538,7 +576,9 @@ const visits = {
       await page.waitForTimeout(4000);
       await shot('scadrial');
       await page.keyboard.press('Escape');
-      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'The Cosmere');
+      await page.waitForFunction(
+        () => document.querySelector('#cosmere h1').textContent === 'Cosmere Constellations',
+      );
       await page.waitForTimeout(3500);
       // Touch the planet itself, to the left of its name.
       const name = await page.locator('.world', { hasText: 'Scadrial' }).boundingBox();
@@ -670,8 +710,12 @@ const visits = {
       assert.equal(await page.locator('.sighting').count(), 0, 'nothing says that Kelsier is elsewhere');
       await page.keyboard.press('Escape');
       await page.click('#to-worlds');
-      await page.waitForSelector('.traveller');
-      const met = () => page.locator('.traveller').allTextContents();
+      const met = async () => {
+        await page.click('.people');
+        const names = await page.locator('#saga-list .pick .who').allTextContents();
+        await page.keyboard.press('Escape');
+        return names;
+      };
       assert.deepEqual(await met(), ['Hoid', 'Demoux', 'Felt']);
       await page.waitForTimeout(3500);
       await shot('worlds');
@@ -694,7 +738,8 @@ const visits = {
         await page.click('.beside >> text=All worlds');
       }
       await page.waitForTimeout(3000);
-      await page.click('.traveller >> text=Hoid');
+      await page.click('.people');
+      await page.click('#saga-list >> text="Hoid"');
       await page.waitForTimeout(3000);
       const role = page.locator('.world:has-text("Roshar") .what');
       assert.equal(
@@ -725,7 +770,7 @@ const visits = {
       await page.reload();
       await page.waitForSelector('.book');
       await page.click('#to-worlds');
-      await page.waitForSelector('.traveller >> text=Kelsier');
+      assert((await met()).includes('Kelsier'));
     },
   },
   phoneTravellers: {
@@ -740,10 +785,13 @@ const visits = {
     async run(page, shot) {
       await page.waitForSelector('.book');
       await page.tap('#to-worlds');
-      await page.waitForSelector('.traveller');
+      await page.waitForSelector('.people');
       await page.waitForTimeout(4000);
       await shot('worlds');
-      await page.tap('.traveller >> text=Hoid');
+      await page.tap('.people');
+      await page.waitForTimeout(500);
+      await shot('people');
+      await page.tap('#saga-list >> text="Hoid"');
       await page.waitForTimeout(8000);
       await shot('hoid');
       assert(await noSideScroll(page));
