@@ -48,7 +48,7 @@ const open = async (page, saga) => {
 /** A first visit starts from the chart of the worlds: this goes on to the page of the saga in front. */
 const pastChart = async (page) => {
   await page.waitForSelector('#cosmere.welcome .go');
-  await page.click('#to-home');
+  await page.click('#to-sagas');
   await page.waitForSelector('#home:not([hidden])');
 };
 /** Names of worlds that cover one another. */
@@ -125,6 +125,8 @@ const visits = {
       await page.reload();
       await page.waitForSelector('#cosmere.welcome .go');
       await pastChart(page);
+      await page.click('#go-home');
+      await pastChart(page);
       await begin(page, 1);
       await page.waitForSelector('#home', { state: 'hidden' });
       await page.reload();
@@ -148,6 +150,20 @@ const visits = {
       await page.tap('.start .go');
       await page.tap('#saga-list .pick >> text="Elantris"');
       await page.waitForSelector('#home .go');
+      for (const [width, height] of [
+        [360, 640],
+        [740, 360],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.tap('.turn .all');
+        await page.tap('#saga-list .pick >> text="The Stormlight Archive"');
+        await page.waitForFunction(() => document.querySelectorAll('#home .choice').length === 5);
+        await page.waitForTimeout(900);
+        const tops = [];
+        for (const part of ['.brand', '.saga-name']) tops.push(await page.locator(part).boundingBox());
+        assert(tops[0].y + tops[0].height <= tops[1].y + 2, `the two names do not touch at ${width}`);
+        await page.tap('.turn .step >> nth=0');
+      }
     },
   },
   desktop: {
@@ -212,7 +228,7 @@ const visits = {
       const shown = await page.locator('#panel .bond:visible .kind').allTextContents();
       assert.equal(new Set(shown).size, 1, 'a chip leaves one kind of bond');
       await page.keyboard.press('Escape');
-      await page.click('#go-home');
+      await page.click('#to-sagas');
       await page.waitForSelector('#home h1');
       await page.waitForTimeout(2000);
       await shot('home');
@@ -441,7 +457,7 @@ const visits = {
     reading: { 'mistborn-era-1': 3, warbreaker: 1 },
     async run(page, shot) {
       await page.waitForSelector('.book');
-      await page.click('#to-home');
+      await page.click('#to-sagas');
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.locator('.saga-name').textContent(), 'Mistborn: Wax and Wayne');
@@ -483,7 +499,7 @@ const visits = {
       await pick(page, 'dalinar');
       await page.waitForTimeout(2000);
       await shot('dalinar');
-      await page.tap('#to-home');
+      await page.tap('#to-sagas');
       await page.tap('.stage .enter');
       await page.waitForTimeout(1500);
       await shot('home');
