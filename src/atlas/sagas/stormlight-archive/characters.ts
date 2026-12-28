@@ -9,6 +9,8 @@ export const characters: Appearance[] = [
   {
     character: 'kaladin',
     name: 'Kaladin',
+    intro:
+      "A soldier and a surgeon's son who has been made a slave. He could have run many times, and he always turns back for somebody.",
     wiki: 'Kaladin',
     group: 'bridge',
     weight: 10,
@@ -17,11 +19,16 @@ export const characters: Appearance[] = [
         book: 1,
         role: "Slave, bridgeman, surgeon's son",
         text: 'He learned to heal before he learned to kill. Betrayed and branded, he is sent to carry bridges under arrow fire, where men last a few weeks. He decides that his crew will live, and the storm answers him.',
+        powers:
+          'The first signs of a Windrunner: he breathes in Stormlight, heals fast, and arrows bend towards his shield.',
+        also: ['Stormblessed', 'Kal'],
       },
       {
         book: 2,
         role: 'Captain of the guard',
         text: 'He protects the prince he has learned to respect and hates the king he has sworn to guard. The lie nearly costs him Syl. When he finds the right words he stands in the sky and fights the Assassin in White.',
+        powers:
+          'Windrunner of the Third Ideal: he flies, makes things stick, and his spren becomes a Shardblade.',
       },
       {
         book: 3,
@@ -32,17 +39,21 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The surgeon, again',
         text: 'Dalinar takes him off the battlefield because his mind is breaking. When the tower falls he is one of the few Radiants still standing. He accepts that he cannot save everyone, and the armour comes.',
+        powers: 'Windrunner of the Fourth Ideal: he flies, and wears living Plate made of windspren.',
       },
       {
         book: 5,
         role: 'Herald',
         text: 'He goes to Shinovar with a flute and an assassin, to heal people instead of fighting them. At the end he takes the place of the king of the Heralds, so that someone else does not have to.',
+        powers: 'Herald of Kings: he holds the place of Jezrien in a new Oathpact, and cannot die.',
       },
     ],
   },
   {
     character: 'syl',
     name: 'Syl',
+    intro:
+      'A tiny spren of light who follows Kaladin around, plays tricks on people, and remembers more every day.',
     wiki: 'Sylphrena',
     group: 'bridge',
     weight: 9,
@@ -51,16 +62,20 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'A windspren with too many questions',
         text: 'She looks like a girl made of light and at first remembers nothing. Following Kaladin she recalls what she is: an honorspren, one of those who bind themselves to people.',
+        powers: 'Spren: only those she chooses can see her.',
+        also: ['Sylphrena'],
       },
       {
         book: 2,
         role: 'The blade that would not be a blade',
         text: 'His broken promise almost kills her. She comes back as a weapon that takes any shape he needs, and she comes back angry on his behalf.',
+        powers: 'Honorspren, bonded to Kaladin. She becomes his Shardblade, spear or shield.',
       },
       {
         book: 3,
         role: 'Ancient Daughter',
         text: 'On the other side of the world she has a body, and other honorspren want to take her home by force.',
+        also: ['The Ancient Daughter'],
       },
       {
         book: 4,
@@ -77,6 +92,8 @@ export const characters: Appearance[] = [
   {
     character: 'teft',
     name: 'Teft',
+    intro:
+      'An old bridgeman with a grey beard and a rough voice, who knows more about the Radiants than he admits.',
     wiki: 'Teft',
     group: 'bridge',
     weight: 6,
@@ -96,6 +113,7 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The man who does not deserve it',
         text: 'He is a slave to firemoss and hides it badly. An honorspren chooses him anyway, and he says the words because he hates himself and wants to do better.',
+        powers: 'Windrunner: he flies, and makes things stick or fall as he likes.',
       },
       {
         book: 4,
@@ -107,6 +125,7 @@ export const characters: Appearance[] = [
   {
     character: 'rock',
     name: 'Rock',
+    intro: 'A huge man from the Horneater Peaks, bridgeman and cook, who sees spren that hide from others.',
     wiki: 'Rock',
     group: 'bridge',
     weight: 6,
@@ -115,6 +134,7 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The Horneater cook',
         text: 'He says he may not fight, for reasons of birth, so he makes stew. The stew does more for Bridge Four than any order.',
+        also: ["Numuhukumakiaki'aialunamor"],
       },
       {
         book: 3,
@@ -131,6 +151,7 @@ export const characters: Appearance[] = [
   {
     character: 'moash',
     name: 'Moash',
+    intro: 'A bridgeman with a talent for the spear and a hatred for lighteyes.',
     wiki: 'Moash',
     group: 'bridge',
     weight: 8,
@@ -144,16 +165,19 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'A friend with a plot',
         text: 'A king let his grandparents die in prison. He is offered a chance to kill him, and asks Kaladin to look away.',
+        powers: 'Shardbearer: he is given a Blade and a suit of Plate.',
       },
       {
         book: 3,
         role: 'The man who gave up his pain',
         text: 'He serves the enemy because they ask nothing of his heart. He kills Elhokar in front of his son, then a Herald, and receives a new name: Vyre.',
+        also: ['Vyre'],
       },
       {
         book: 4,
         role: 'He Who Quiets',
         text: 'He gives his guilt to Odium and feels nothing. He kills Teft to push Kaladin to the edge. The light of the tower takes his eyes.',
+        powers: "He carries Jezrien's Honorblade, and flies with it like a Windrunner.",
       },
       {
         book: 5,
@@ -165,6 +189,7 @@ export const characters: Appearance[] = [
   {
     character: 'sigzil',
     name: 'Sigzil',
+    intro: 'An Azish bridgeman, educated and correct, who used to travel with a storyteller.',
     wiki: 'Sigzil',
     group: 'bridge',
     weight: 7,
@@ -183,17 +208,20 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The new commander',
         text: 'With Kaladin at rest, he has to lead the Windrunners, and writes good reports about it.',
+        powers: 'Windrunner: he flies, and makes things stick or fall as he likes.',
       },
       {
         book: 5,
         role: 'The one who broke his oath',
         text: 'He commands the defence of the Shattered Plains. To save his spren he gives up his oaths, and loses everything else. Then Wit hands him something too dangerous to keep, and he has to run.',
+        powers: 'None: he gave up his oaths to save his spren.',
       },
     ],
   },
   {
     character: 'lopen',
     name: 'Lopen',
+    intro: 'A bridgeman from Herdaz with one arm, a great many cousins, and a joke about all of them.',
     wiki: 'Lopen',
     group: 'bridge',
     weight: 5,
@@ -202,22 +230,26 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The one-armed Herdazian',
         text: 'He has one arm, a joke for every day of the week and a cousin for every need. Kaladin takes him when nobody else would.',
+        also: ['The Lopen'],
       },
       {
         book: 2,
         role: 'The one whose arm grows back',
         text: 'He tries for weeks to breathe in the light. When it works, the first thing he does is make a rude gesture with a new hand.',
+        powers: 'He breathes in Stormlight, and has grown a new arm.',
       },
       {
         book: 3,
         role: 'The Lopen, Radiant',
         text: 'He has two arms and a spren who laughs at the same things.',
+        powers: 'Windrunner: he flies, and makes things stick or fall as he likes.',
       },
     ],
   },
   {
     character: 'skar',
     name: 'Skar',
+    intro: 'A bridgeman, among the first to learn the spear from Kaladin.',
     wiki: 'Skar',
     group: 'bridge',
     weight: 4,
@@ -231,12 +263,14 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The teacher who cannot do it',
         text: 'He teaches the others how to draw in the light and cannot manage it himself, until he stops looking at his own hands.',
+        powers: 'Windrunner: he flies, and makes things stick or fall as he likes.',
       },
     ],
   },
   {
     character: 'drehy',
     name: 'Drehy',
+    intro: 'A tall, strong bridgeman, among the first to learn the spear from Kaladin.',
     wiki: 'Drehy',
     group: 'bridge',
     weight: 4,
@@ -250,12 +284,14 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The one who got the boy out',
         text: 'When Kholinar falls he and Skar stay behind, and bring back the prince alive.',
+        powers: 'Windrunner: he flies, and makes things stick or fall as he likes.',
       },
     ],
   },
   {
     character: 'leyten',
     name: 'Leyten',
+    intro: 'A stocky bridgeman who is good with armour and with his hands.',
     wiki: 'Leyten',
     group: 'bridge',
     weight: 3,
@@ -276,6 +312,7 @@ export const characters: Appearance[] = [
   {
     character: 'dabbid',
     name: 'Dabbid',
+    intro: 'A bridgeman who has not spoken since his first run, and does what the others show him.',
     wiki: 'Dabbid',
     group: 'bridge',
     weight: 3,
@@ -295,15 +332,16 @@ export const characters: Appearance[] = [
   {
     character: 'rlain',
     name: 'Rlain',
+    intro: 'A member of Bridge Four who was given to the crew as a parshman slave, and never answers.',
     wiki: 'Rlain',
     group: 'bridge',
     weight: 7,
     entries: [
       {
         book: 1,
+        alias: 'Shen',
         role: 'The parshman of the crew',
         text: 'Given to Bridge Four as an insult, he carries his weight and never says a word. The others start to save him some stew.',
-        alias: 'Shen',
       },
       {
         book: 2,
@@ -319,6 +357,7 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The one the spren chose late',
         text: 'The honorspren do not want him. He helps Kaladin in the tower and Venli out of it, and a spren of another colour comes for him.',
+        powers: 'Bridged to a spren that Sja-anat has changed, he is a Radiant of the Truthwatchers.',
       },
       {
         book: 5,
@@ -330,6 +369,7 @@ export const characters: Appearance[] = [
   {
     character: 'cord',
     name: 'Cord',
+    intro: "Rock's eldest daughter, who has come down from the Horneater Peaks with her family.",
     wiki: 'Cord',
     group: 'bridge',
     weight: 3,
@@ -338,12 +378,14 @@ export const characters: Appearance[] = [
         book: 3,
         role: "Rock's daughter",
         text: 'She guides Shallan and the others through the battle at Thaylen City, and finds a suit of armour that nobody had claimed for ages.',
+        powers: 'She sees spren who hide from others, and owns a suit of Shardplate.',
       },
     ],
   },
   {
     character: 'lyn',
     name: 'Lyn',
+    intro: 'A scout of the Alethi army who wants to join Bridge Four.',
     wiki: 'Lyn',
     group: 'bridge',
     weight: 3,
@@ -352,6 +394,7 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The scout who learns to fly',
         text: 'Bridge Four asks her to keep their books. She asks for a spear.',
+        powers: 'Windrunner, in training: she can breathe in Stormlight.',
       },
       {
         book: 4,
@@ -363,6 +406,7 @@ export const characters: Appearance[] = [
   {
     character: 'phendorana',
     name: 'Phendorana',
+    intro: "Teft's honorspren, who looks like a woman of a certain age and talks like one.",
     wiki: 'Phendorana',
     group: 'bridge',
     weight: 3,
@@ -372,6 +416,7 @@ export const characters: Appearance[] = [
         book: 4,
         role: "Teft's honorspren",
         text: 'She is older than Syl and does not let him pity himself. She is the first spren to be killed by a new kind of light.',
+        powers: "Honorspren: she becomes Teft's Shardblade.",
       },
     ],
   },
@@ -379,6 +424,7 @@ export const characters: Appearance[] = [
   {
     character: 'tien',
     name: 'Tien',
+    intro: "Kaladin's little brother, who could find something beautiful in any stone.",
     wiki: 'Tien',
     group: 'hearth',
     weight: 5,
@@ -394,6 +440,8 @@ export const characters: Appearance[] = [
   {
     character: 'lirin',
     name: 'Lirin',
+    intro:
+      "The surgeon of a small town called Hearthstone, and Kaladin's father. He believes that nobody should ever fight.",
     wiki: 'Lirin',
     group: 'hearth',
     weight: 6,
@@ -418,6 +466,7 @@ export const characters: Appearance[] = [
   {
     character: 'hesina',
     name: 'Hesina',
+    intro: "Kaladin's mother, who works beside her husband and has a joke for the bad days.",
     wiki: 'Hesina',
     group: 'hearth',
     weight: 4,
@@ -437,6 +486,7 @@ export const characters: Appearance[] = [
   {
     character: 'oroden',
     name: 'Oroden',
+    intro: 'The youngest child of Lirin and Hesina.',
     wiki: 'Oroden',
     group: 'hearth',
     weight: 2,
@@ -451,6 +501,7 @@ export const characters: Appearance[] = [
   {
     character: 'roshone',
     name: 'Roshone',
+    intro: 'The lighteyed lord sent to govern Hearthstone, a proud man with something to be bitter about.',
     wiki: 'Roshone',
     group: 'hearth',
     weight: 4,
@@ -477,6 +528,7 @@ export const characters: Appearance[] = [
   {
     character: 'laral',
     name: 'Laral',
+    intro: 'A lighteyed girl of Hearthstone who grew up beside Kaladin.',
     wiki: 'Laral',
     group: 'hearth',
     weight: 3,
@@ -502,6 +554,8 @@ export const characters: Appearance[] = [
   {
     character: 'dalinar',
     name: 'Dalinar',
+    intro:
+      "The late king's brother, the most feared general of Alethkar. He follows an old book of rules now, and people think that he has gone soft.",
     wiki: 'Dalinar_Kholin',
     group: 'kholin',
     weight: 10,
@@ -511,16 +565,20 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The Blackthorn, reading a book',
         text: 'Once the terror of the world, he now sees visions in the storms and wonders if he is going mad. Betrayed on the battlefield, he pays for the lives of a few slaves with a sword worth a kingdom.',
+        powers: 'Shardbearer, until he gives his Blade away.',
+        also: ['The Blackthorn'],
       },
       {
         book: 2,
         role: 'Highprince of War',
         text: 'He tries to make ten princes march together. On top of a lost city he speaks to the storm itself, and binds it.',
+        powers: 'Bondsmith: he is bound to the Stormfather.',
       },
       {
         book: 3,
         role: 'The man who takes the next step',
         text: 'His memory returns, and with it a burned city and the wife he killed there. Odium asks for that pain in exchange for peace. He keeps it, and three realms meet in his hands.',
+        powers: 'Bondsmith: he connects things that are apart, and opens the way between the three realms.',
       },
       {
         book: 4,
@@ -531,12 +589,15 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'The one who lets go',
         text: 'He takes the power of Honor, understands where the duel leads and breaks his own oath. He dies holding his grandson, with a trap closing behind him.',
+        powers: 'For a few moments he holds the whole power of Honor.',
       },
     ],
   },
   {
     character: 'adolin',
     name: 'Adolin',
+    intro:
+      "Dalinar's elder son: a champion duellist with good clothes, many friends, and a new lady every month.",
     wiki: 'Adolin_Kholin',
     group: 'kholin',
     weight: 9,
@@ -545,6 +606,8 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The best duellist in the army',
         text: 'He loves swords, good coats and his father, in an order that changes. He fears that his father is losing his mind.',
+        powers:
+          "Shardbearer: he won his Blade in a duel, and wears Plate that came from his mother's family.",
       },
       {
         book: 2,
@@ -565,12 +628,15 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'The one who stood',
         text: 'He holds a city that is not his with whoever is left. He loses a leg and a father, and founds an order for people who keep promises without an oath.',
+        powers: 'Shardbearer without an oath: his Blade comes back because she wants to.',
       },
     ],
   },
   {
     character: 'maya',
     name: 'Maya',
+    intro:
+      "The spren that Adolin's Shardblade used to be, before her knight broke an oath. She does not speak.",
     wiki: 'Mayalaran',
     group: 'kholin',
     weight: 6,
@@ -579,6 +645,8 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The sword',
         text: 'Her eyes were scratched out when her knight broke his oath, long ago. She has been a weapon ever since, and she has just told Adolin her name.',
+        powers: 'Deadeye: a cultivationspren who became a Shardblade, and was killed by a broken oath.',
+        also: ['Mayalaran'],
       },
       {
         book: 4,
@@ -595,6 +663,8 @@ export const characters: Appearance[] = [
   {
     character: 'renarin',
     name: 'Renarin',
+    intro:
+      "Dalinar's younger son, quiet and often ill, who would like to be a soldier and is told that he cannot.",
     wiki: 'Renarin_Kholin',
     group: 'kholin',
     weight: 8,
@@ -613,6 +683,8 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'A Radiant of the wrong colour',
         text: 'His spren was touched by an Unmade, and his visions show what Odium sees. Jasnah comes to kill him, and cannot.',
+        powers:
+          "Truthwatcher: he heals, and sees the future through a spren that Odium's Unmade has changed.",
       },
       {
         book: 4,
@@ -629,6 +701,7 @@ export const characters: Appearance[] = [
   {
     character: 'glys',
     name: 'Glys',
+    intro: "Renarin's spren, who hides from the other spren.",
     wiki: 'Glys',
     group: 'kholin',
     weight: 3,
@@ -637,12 +710,15 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'A spren that has changed',
         text: 'A spren of mist turned red, who says that he was made different, not worse.',
+        powers: 'A mistspren changed by an Unmade. He shows Renarin what is to come.',
       },
     ],
   },
   {
     character: 'navani',
     name: 'Navani',
+    intro:
+      "The late king's widow, the mother of the present one. She collects engineers, and builds with them.",
     wiki: 'Navani_Kholin',
     group: 'kholin',
     weight: 9,
@@ -666,6 +742,7 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The scholar',
         text: 'Her first husband told her that she was not one. Prisoner in her own tower, she discovers what light is made of, and the tower answers her.',
+        powers: 'Bondsmith: she is bound to the Sibling, the spirit of the tower.',
       },
       {
         book: 5,
@@ -677,6 +754,8 @@ export const characters: Appearance[] = [
   {
     character: 'jasnah',
     name: 'Jasnah',
+    intro:
+      "The king's sister, the most famous scholar of her time, and the most hated: she says that there is no god.",
     wiki: 'Jasnah_Kholin',
     group: 'kholin',
     weight: 8,
@@ -685,11 +764,13 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The heretic',
         text: 'The best scholar alive, and she believes in no god. She lets a girl from the country study with her, and keeps a power that she tells nobody about.',
+        powers: 'Soulcaster: she turns one thing into another, and pretends that a device does it.',
       },
       {
         book: 2,
         role: 'The one who died at sea',
         text: 'Knives in the night, a ship that sinks. She comes back months later from another world, with bad news and spotless notes.',
+        powers: 'Elsecaller: she turns one thing into another, and steps between this world and the next.',
       },
       {
         book: 3,
@@ -711,6 +792,7 @@ export const characters: Appearance[] = [
   {
     character: 'ivory',
     name: 'Ivory',
+    intro: "Jasnah's inkspren: a small man in a stiff black suit.",
     wiki: 'Ivory',
     group: 'kholin',
     weight: 3,
@@ -719,12 +801,15 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The spren in the oil-black suit',
         text: 'He bonded with Jasnah against the will of his people, and thinks that a kind of trust can come back.',
+        powers: 'Inkspren, bonded to Jasnah. He becomes her Shardblade.',
       },
     ],
   },
   {
     character: 'elhokar',
     name: 'Elhokar',
+    intro:
+      "The king of Alethkar, Dalinar's nephew. He is young, proud, and sure that somebody wants to kill him.",
     wiki: 'Elhokar_Kholin',
     group: 'kholin',
     weight: 6,
@@ -750,6 +835,7 @@ export const characters: Appearance[] = [
   {
     character: 'gavilar',
     name: 'Gavilar',
+    intro: 'The king who united Alethkar, murdered on the night when he signed a peace with the Parshendi.',
     wiki: 'Gavilar_Kholin',
     group: 'kholin',
     weight: 7,
@@ -775,6 +861,8 @@ export const characters: Appearance[] = [
   {
     character: 'evi',
     name: 'Evi',
+    intro:
+      "Dalinar's wife, dead for years. He cannot remember her face, and nobody finds that natural except him.",
     wiki: 'Evi',
     group: 'kholin',
     weight: 6,
@@ -782,9 +870,9 @@ export const characters: Appearance[] = [
     entries: [
       {
         book: 1,
+        alias: 'Shshshsh',
         role: 'The wife who has no name',
         text: "A magic older than the kingdom took her from Dalinar's memory. When people say her name he hears only a hush, and he does not remember why he asked for that.",
-        alias: 'Shshshsh',
       },
       {
         book: 3,
@@ -796,6 +884,7 @@ export const characters: Appearance[] = [
   {
     character: 'aesudan',
     name: 'Aesudan',
+    intro: "Elhokar's wife, who rules the capital while the king is at war.",
     wiki: 'Aesudan_Kholin',
     group: 'kholin',
     weight: 4,
@@ -811,6 +900,7 @@ export const characters: Appearance[] = [
   {
     character: 'gavinor',
     name: 'Gavinor',
+    intro: 'The son of King Elhokar and Queen Aesudan, a very small boy.',
     wiki: 'Gavinor_Kholin',
     group: 'kholin',
     weight: 6,
@@ -835,6 +925,7 @@ export const characters: Appearance[] = [
   {
     character: 'kadash',
     name: 'Kadash',
+    intro: "An ardent in Dalinar's service, with scars on his head from another life.",
     wiki: 'Kadash',
     group: 'kholin',
     weight: 3,
@@ -854,6 +945,8 @@ export const characters: Appearance[] = [
   {
     character: 'rushu',
     name: 'Rushu',
+    intro:
+      "An ardent and an engineer, one of the best minds in Navani's workshop, and the easiest to distract.",
     wiki: 'Rushu',
     group: 'kholin',
     weight: 2,
@@ -869,6 +962,8 @@ export const characters: Appearance[] = [
   {
     character: 'sadeas',
     name: 'Sadeas',
+    intro:
+      'A highprince with a red face and fine clothes, once a friend of Dalinar. He wins battles by not counting his bridgemen.',
     wiki: 'Torol_Sadeas',
     group: 'camps',
     weight: 7,
@@ -889,6 +984,7 @@ export const characters: Appearance[] = [
   {
     character: 'ialai',
     name: 'Ialai',
+    intro: "Sadeas's wife, who keeps spies in every warcamp.",
     wiki: 'Ialai_Sadeas',
     group: 'camps',
     weight: 5,
@@ -910,6 +1006,7 @@ export const characters: Appearance[] = [
   {
     character: 'amaram',
     name: 'Amaram',
+    intro: 'A general of Alethkar with the reputation of a perfect gentleman.',
     wiki: 'Meridas_Amaram',
     group: 'camps',
     weight: 7,
@@ -924,17 +1021,21 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'The one who wants the storm',
         text: 'He believes that the Heralds will come back if the enemy does, so he works for the enemy to come back.',
+        powers: 'Shardbearer.',
+        also: ['A leader of the Sons of Honor'],
       },
       {
         book: 3,
         role: 'The one with nine hearts',
         text: 'He cannot live with what he has done, so he sells it. He swallows a gem with an Unmade inside, and an arrow ends it.',
+        powers: 'The gem of Yelig-nar gives him all the powers, and eats him from the inside.',
       },
     ],
   },
   {
     character: 'sebarial',
     name: 'Sebarial',
+    intro: 'A highprince who prefers profit to war and good food to both.',
     wiki: 'Turinad_Sebarial',
     group: 'camps',
     weight: 4,
@@ -949,6 +1050,7 @@ export const characters: Appearance[] = [
   {
     character: 'palona',
     name: 'Palona',
+    intro: "Sebarial's companion, Herdazian, practical and never in a hurry.",
     wiki: 'Palona',
     group: 'camps',
     weight: 3,
@@ -963,6 +1065,7 @@ export const characters: Appearance[] = [
   {
     character: 'aladar',
     name: 'Aladar',
+    intro: 'A highprince with a good army, who prefers to see where the wind blows.',
     wiki: 'Aladar',
     group: 'camps',
     weight: 4,
@@ -982,6 +1085,7 @@ export const characters: Appearance[] = [
   {
     character: 'roion',
     name: 'Roion',
+    intro: 'The highprince with the smallest army of the ten.',
     wiki: 'Roion',
     group: 'camps',
     weight: 2,
@@ -998,6 +1102,7 @@ export const characters: Appearance[] = [
   {
     character: 'ruthar',
     name: 'Ruthar',
+    intro: 'A highprince who repeats what Sadeas says, only louder.',
     wiki: 'Ruthar',
     group: 'camps',
     weight: 2,
@@ -1013,6 +1118,7 @@ export const characters: Appearance[] = [
   {
     character: 'relis',
     name: 'Relis',
+    intro: "Ruthar's son, a duellist with a Shardblade and a famous name.",
     wiki: 'Relis',
     group: 'camps',
     weight: 2,
@@ -1028,6 +1134,8 @@ export const characters: Appearance[] = [
   {
     character: 'shallan',
     name: 'Shallan',
+    intro:
+      "A young woman from a ruined noble house in Jah Keved, shy and quick with words. She wants to become Jasnah's student.",
     wiki: 'Shallan_Davar',
     group: 'davar',
     weight: 10,
@@ -1036,16 +1144,21 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The thief who draws',
         text: 'Her family is ruined, so she crosses the sea to rob the most famous scholar alive. She draws everything she sees, including things that are not there. She has killed someone, and says so only at the end.',
+        powers: 'She draws whatever she has seen, perfectly. Once, she turns a goblet into blood.',
       },
       {
         book: 2,
         role: 'The girl who becomes others',
         text: 'Shipwrecked, she lies her way across a desert with an army of deserters. She remembers what she did as a child, and finds the way to a lost city.',
+        powers:
+          'Lightweaver: she makes images of light, and has a Shardblade that she does not want to talk about.',
+        also: ['Veil'],
       },
       {
         book: 3,
         role: 'Three women',
         text: 'Shallan, Veil who drinks and spies, Radiant who fights. She is not sure which one is the disguise. She marries Adolin as herself.',
+        also: ['Radiant'],
       },
       {
         book: 4,
@@ -1062,6 +1175,7 @@ export const characters: Appearance[] = [
   {
     character: 'pattern',
     name: 'Pattern',
+    intro: 'A spren that looks like a drawing in relief, moving over walls and dresses, and humming.',
     wiki: 'Pattern',
     group: 'davar',
     weight: 7,
@@ -1070,6 +1184,7 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'A design that likes lies',
         text: 'He is a moving pattern on a wall, then on a dress. He hums, collects human nonsense and is quite sure that Shallan will kill him one day.',
+        powers: 'Cryptic, bonded to Shallan. He becomes her Shardblade.',
       },
       {
         book: 3,
@@ -1086,6 +1201,8 @@ export const characters: Appearance[] = [
   {
     character: 'testament',
     name: 'Testament',
+    intro: 'A Cryptic whose pattern is broken, and who does not speak.',
+    late: true,
     wiki: 'Testament',
     group: 'davar',
     weight: 5,
@@ -1094,12 +1211,15 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The first one',
         text: 'A Cryptic with a broken pattern. She came to a child who needed her, and that child broke the bond. She would do it again.',
+        powers:
+          'Deadeye: a spren killed by a broken oath, before anybody thought that it could still happen.',
       },
     ],
   },
   {
     character: 'helaran',
     name: 'Helaran',
+    intro: "Shallan's eldest brother, who left home years ago.",
     wiki: 'Helaran_Davar',
     group: 'davar',
     weight: 5,
@@ -1120,6 +1240,8 @@ export const characters: Appearance[] = [
   {
     character: 'lin-davar',
     name: 'Lin Davar',
+    intro:
+      "Shallan's father, the lord of House Davar, who has just died and left his children nothing except debts.",
     wiki: 'Lin_Davar',
     group: 'davar',
     weight: 5,
@@ -1140,6 +1262,7 @@ export const characters: Appearance[] = [
   {
     character: 'balat',
     name: 'Balat',
+    intro: "The eldest of Shallan's brothers at home, who has to run a house without money.",
     wiki: 'Balat_Davar',
     group: 'davar',
     weight: 3,
@@ -1159,6 +1282,7 @@ export const characters: Appearance[] = [
   {
     character: 'wikim',
     name: 'Wikim',
+    intro: "One of Shallan's brothers, silent and hard to get out of his room.",
     wiki: 'Wikim_Davar',
     group: 'davar',
     weight: 2,
@@ -1173,6 +1297,7 @@ export const characters: Appearance[] = [
   {
     character: 'jushu',
     name: 'Jushu',
+    intro: "One of Shallan's brothers, who drinks and bets.",
     wiki: 'Jushu_Davar',
     group: 'davar',
     weight: 2,
@@ -1187,6 +1312,7 @@ export const characters: Appearance[] = [
   {
     character: 'chana',
     name: 'Chana',
+    intro: "Shallan's mother, who died when Shallan was a child. The family does not talk about how.",
     wiki: 'Chanarach',
     group: 'davar',
     weight: 6,
@@ -1194,20 +1320,23 @@ export const characters: Appearance[] = [
     entries: [
       {
         book: 2,
+        alias: "Shallan's mother",
         role: 'The one who came with a knife',
         text: 'She found out what her little girl could do and tried to kill her. The girl had a sword that nobody could see.',
-        alias: "Shallan's mother",
       },
       {
         book: 5,
         role: 'A Herald with a family',
         text: 'She was one of the ten. She had wanted a small life, and lost it on the day she was asked to choose between an order and her daughter.',
+        powers: 'Herald: she had lived for thousands of years.',
+        also: ['Chanarach'],
       },
     ],
   },
   {
     character: 'malise',
     name: 'Malise',
+    intro: "The second wife of Shallan's father, not much older than his children.",
     group: 'davar',
     weight: 2,
     diesIn: 2,
@@ -1222,6 +1351,8 @@ export const characters: Appearance[] = [
   {
     character: 'tyn',
     name: 'Tyn',
+    intro:
+      'A traveller with one leather glove, met on the road to the Shattered Plains, who likes to live by her wits.',
     wiki: 'Tyn',
     group: 'davar',
     weight: 4,
@@ -1237,6 +1368,7 @@ export const characters: Appearance[] = [
   {
     character: 'gaz',
     name: 'Gaz',
+    intro: 'The one-eyed sergeant who commands the bridge crews of Sadeas.',
     wiki: 'Gaz',
     group: 'davar',
     weight: 4,
@@ -1256,6 +1388,7 @@ export const characters: Appearance[] = [
   {
     character: 'vathah',
     name: 'Vathah',
+    intro: 'The leader of a band of deserters on the road to the Shattered Plains.',
     wiki: 'Vathah',
     group: 'davar',
     weight: 4,
@@ -1269,12 +1402,14 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'A Lightweaver who grumbles',
         text: 'He turns stone into bronze and denies any talent.',
+        powers: 'Lightweaver: he makes images of light, and turns one thing into another.',
       },
     ],
   },
   {
     character: 'ishnah',
     name: 'Ishnah',
+    intro: 'An Alethi thief who would love to be a spy.',
     wiki: 'Ishnah',
     group: 'davar',
     weight: 3,
@@ -1289,6 +1424,7 @@ export const characters: Appearance[] = [
   {
     character: 'red',
     name: 'Red',
+    intro: "A deserter from Vathah's band.",
     wiki: 'Red',
     group: 'davar',
     weight: 2,
@@ -1297,6 +1433,7 @@ export const characters: Appearance[] = [
   {
     character: 'beryl',
     name: 'Beryl',
+    intro: "A Lightweaver of Shallan's group, tall and beautiful, who has joined not long ago.",
     wiki: 'Beryl',
     group: 'davar',
     weight: 2,
@@ -1311,6 +1448,7 @@ export const characters: Appearance[] = [
   {
     character: 'yalb',
     name: 'Yalb',
+    intro: 'A young Thaylen sailor on the ship that brings Shallan to Kharbranth.',
     wiki: 'Yalb',
     group: 'davar',
     weight: 2,
@@ -1330,6 +1468,7 @@ export const characters: Appearance[] = [
   {
     character: 'tvlakv',
     name: 'Tvlakv',
+    intro: 'A slave merchant who crosses the empty lands with a few wagons.',
     wiki: 'Tvlakv',
     group: 'davar',
     weight: 3,
@@ -1350,6 +1489,8 @@ export const characters: Appearance[] = [
   {
     character: 'mraize',
     name: 'Mraize',
+    intro:
+      'A tall man with scars on his face, elegant clothes and a room full of trophies. He leads a cell of the Ghostbloods.',
     wiki: 'Mraize',
     group: 'ghosts',
     weight: 7,
@@ -1375,6 +1516,7 @@ export const characters: Appearance[] = [
   {
     character: 'iyatil',
     name: 'Iyatil',
+    intro: 'A small person in a wooden mask who goes where Mraize goes.',
     wiki: 'Iyatil',
     group: 'ghosts',
     weight: 5,
@@ -1395,6 +1537,7 @@ export const characters: Appearance[] = [
   {
     character: 'kelsier',
     name: 'Thaidakar',
+    intro: 'The master of the Ghostbloods, whom his own people have never seen.',
     wiki: 'Thaidakar',
     group: 'ghosts',
     weight: 6,
@@ -1419,6 +1562,8 @@ export const characters: Appearance[] = [
   {
     character: 'kabsal',
     name: 'Kabsal',
+    intro: 'A young ardent who brings bread and jam to Shallan in the library.',
+    late: true,
     wiki: 'Kabsal',
     group: 'ghosts',
     weight: 4,
@@ -1435,6 +1580,7 @@ export const characters: Appearance[] = [
   {
     character: 'eshonai',
     name: 'Eshonai',
+    intro: 'The Shardbearer of the Parshendi, the people whom the Alethi have been fighting for six years.',
     wiki: 'Eshonai',
     group: 'singers',
     weight: 8,
@@ -1442,14 +1588,15 @@ export const characters: Appearance[] = [
     entries: [
       {
         book: 1,
+        alias: 'The Parshendi Shardbearer',
         role: 'A knight on the wrong side',
         text: 'In the middle of the battle this enemy stops and looks at Dalinar, as if there were something to say.',
-        alias: 'The Parshendi Shardbearer',
       },
       {
         book: 2,
         role: 'The last general',
         text: 'An explorer who had to become a soldier. She wants peace, takes a new form to save her people, and it sings louder than she does.',
+        powers: 'Shardbearer, and one of the few who can hear the old rhythms and change form.',
       },
       {
         book: 3,
@@ -1466,6 +1613,8 @@ export const characters: Appearance[] = [
   {
     character: 'venli',
     name: 'Venli',
+    intro:
+      'A scholar of the Parshendi, looking for the forms that her people have lost. She likes to be admired.',
     wiki: 'Venli',
     group: 'singers',
     weight: 8,
@@ -1484,6 +1633,7 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The one who did it',
         text: 'She remembers all of it: the envy, the voice in the gem, the choice. She says words that she is ashamed of and means them, and goes to find those who are left.',
+        powers: 'Willshaper: stone answers her, and she can hold Stormlight and Voidlight.',
       },
       {
         book: 5,
@@ -1495,6 +1645,7 @@ export const characters: Appearance[] = [
   {
     character: 'timbre',
     name: 'Timbre',
+    intro: 'A spren like a small comet of light, who has begun to follow Venli.',
     wiki: 'Timbre',
     group: 'singers',
     weight: 4,
@@ -1503,12 +1654,14 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The little comet',
         text: 'A spren of light who had chosen Eshonai. She waits beside her, then chooses the sister and starts to teach her.',
+        powers: 'Reacher: she bonds with those who set people free.',
       },
     ],
   },
   {
     character: 'jaxlim',
     name: 'Jaxlim',
+    intro: 'The mother of Eshonai and Venli, who keeps the songs of her people by heart.',
     wiki: 'Jaxlim',
     group: 'singers',
     weight: 3,
@@ -1523,6 +1676,7 @@ export const characters: Appearance[] = [
   {
     character: 'thude',
     name: 'Thude',
+    intro: 'A warrior of the Parshendi, with a loud laugh and old friends.',
     wiki: 'Thude',
     group: 'singers',
     weight: 3,
@@ -1542,6 +1696,7 @@ export const characters: Appearance[] = [
   {
     character: 'demid',
     name: 'Demid',
+    intro: "A warrior of the Parshendi, Venli's mate.",
     wiki: 'Demid',
     group: 'singers',
     weight: 2,
@@ -1558,6 +1713,7 @@ export const characters: Appearance[] = [
   {
     character: 'ulim',
     name: 'Ulim',
+    intro: 'A small red spren shaped like a man, rude and in a hurry.',
     wiki: 'Ulim',
     group: 'singers',
     weight: 4,
@@ -1572,6 +1728,8 @@ export const characters: Appearance[] = [
   {
     character: 'leshwi',
     name: 'Leshwi',
+    intro:
+      'A Fused, one of the ancient singers who come back from death. She fights in the sky, and by the rules.',
     wiki: 'Leshwi',
     group: 'singers',
     weight: 6,
@@ -1580,6 +1738,7 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The one who salutes',
         text: 'A Fused who fights in the sky with a spear and rules. Kaladin killed her once, and she respects him for it.',
+        powers: 'Fused: she flies, and when she is killed she is born again in another body.',
       },
       {
         book: 4,
@@ -1590,12 +1749,14 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'One without powers',
         text: 'She paid for that choice with everything that made her a Fused.',
+        powers: 'None: she was cut off from what made her a Fused.',
       },
     ],
   },
   {
     character: 'khen',
     name: 'Khen',
+    intro: 'A former parshman, one of those who woke up when the red storm passed.',
     wiki: 'Khen',
     group: 'singers',
     weight: 3,
@@ -1610,6 +1771,7 @@ export const characters: Appearance[] = [
   {
     character: 'sah',
     name: 'Sah',
+    intro: 'A former parshman with a young daughter, who has taken his people into the wild.',
     wiki: 'Sah',
     group: 'singers',
     weight: 3,
@@ -1625,6 +1787,7 @@ export const characters: Appearance[] = [
   {
     character: 'raboniel',
     name: 'Raboniel',
+    intro: 'One of the oldest Fused, and their best scholar. She leads the attack on the tower.',
     wiki: 'Raboniel',
     group: 'singers',
     weight: 7,
@@ -1634,12 +1797,15 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The Lady of Wishes',
         text: 'She once tried to end the war with a plague. She is ancient, courteous and tired, and Navani is the best colleague that she has ever had.',
+        powers: 'Fused: a touch of her hand changes what a thing is made of.',
+        also: ['The Lady of Wishes'],
       },
     ],
   },
   {
     character: 'lezian',
     name: 'Lezian',
+    intro: 'A Fused who has sworn to kill Kaladin.',
     wiki: 'Lezian',
     group: 'singers',
     weight: 5,
@@ -1649,12 +1815,14 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The Pursuer',
         text: 'He kills whoever has killed him: that is the tradition, and he invented it. Kaladin beats him in front of everyone, and those above him do not forgive it.',
+        powers: 'Fused: he leaves one body for another in a streak of red light.',
       },
     ],
   },
   {
     character: 'el',
     name: 'El',
+    intro: 'A Fused without a title, whom the others avoid.',
     wiki: 'El',
     group: 'singers',
     weight: 5,
@@ -1674,6 +1842,7 @@ export const characters: Appearance[] = [
   {
     character: 'abidi',
     name: 'Abidi',
+    intro: 'A Fused who has been promised the throne of Azir.',
     wiki: 'Abidi',
     group: 'singers',
     weight: 3,
@@ -1682,6 +1851,7 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'The Monarch',
         text: "He leads the attack on Azimir and wants its throne. He puts on Adolin's armour, and the armour has its own opinion.",
+        powers: 'Fused: he flies.',
       },
     ],
   },
@@ -1689,6 +1859,8 @@ export const characters: Appearance[] = [
   {
     character: 'taln',
     name: 'Taln',
+    intro:
+      'One of the ten Heralds: the one who never ran away from a battle, and the only one to die in the last.',
     wiki: 'Taln',
     group: 'heralds',
     weight: 7,
@@ -1697,6 +1869,7 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The one they left behind',
         text: 'Ten Heralds held the line, and nine walked away. He was the one who had died, so he paid for all of them. On the last page a man with a sword walks up to a city and falls.',
+        also: ['Talenel', 'Stonesinew'],
       },
       {
         book: 2,
@@ -1718,6 +1891,7 @@ export const characters: Appearance[] = [
   {
     character: 'jezrien',
     name: 'Jezrien',
+    intro: 'The king of the Heralds, the ten who came back at every Desolation to fight for mankind.',
     wiki: 'Jezrien',
     group: 'heralds',
     weight: 6,
@@ -1727,17 +1901,20 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The king who put down his sword',
         text: 'He leads the ten, and it is he who says that it is over. He drives his blade into the stone and does not look back.',
+        also: ['Jezerezeh'],
       },
       {
         book: 3,
         role: 'A drunk at the door of a palace',
         text: 'People call him Ahu and leave him food. Moash finds him and kills him with a golden knife, and this time he does not return.',
+        also: ['Ahu'],
       },
     ],
   },
   {
     character: 'kalak',
     name: 'Kalak',
+    intro: 'One of the ten Heralds, tired of coming back to fight and die.',
     wiki: 'Kalak',
     group: 'heralds',
     weight: 5,
@@ -1751,6 +1928,7 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The one who hid among spren',
         text: "He used the name Restares and led the Sons of Honor. Now he sits as a judge at Adolin's trial, and is afraid of everything.",
+        also: ['Kelek', 'Restares'],
       },
       {
         book: 5,
@@ -1762,6 +1940,8 @@ export const characters: Appearance[] = [
   {
     character: 'nale',
     name: 'Nale',
+    intro: 'A tall man with a pale mark on his cheek, who walks into houses with a warrant and a sword.',
+    late: true,
     wiki: 'Nale',
     group: 'heralds',
     weight: 7,
@@ -1770,6 +1950,8 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'A man who executes by the book',
         text: 'He finds people who are about to become Radiant and has them killed, always with the right papers. He catches a dead assassin before death is final and gives him a sword.',
+        powers: 'Herald: he has lived for thousands of years, and carries an Honorblade.',
+        also: ['Darkness', 'Nalan'],
       },
       {
         book: 3,
@@ -1786,6 +1968,7 @@ export const characters: Appearance[] = [
   {
     character: 'ash',
     name: 'Ash',
+    intro: 'One of the ten Heralds, whose face is on half of the statues in the world. She breaks them.',
     wiki: 'Shalash',
     group: 'heralds',
     weight: 5,
@@ -1794,6 +1977,7 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The one who destroys her own face',
         text: 'She smashes statues and tears up paintings, always of the same woman. She goes looking for Taln, because she owes him an apology.',
+        also: ['Shalash'],
       },
       {
         book: 5,
@@ -1805,6 +1989,7 @@ export const characters: Appearance[] = [
   {
     character: 'ishar',
     name: 'Ishar',
+    intro: 'The wisest of the ten Heralds, who rules a country at war and calls himself a god.',
     wiki: 'Ishar',
     group: 'heralds',
     weight: 6,
@@ -1813,6 +1998,8 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The god-king of Tukar',
         text: 'The wisest of the ten believes that he is the Almighty. He tries to pull spren into the world, and it goes very badly.',
+        powers: 'Herald and Bondsmith: he can steal the bond between a Radiant and a spren.',
+        also: ['Tezim'],
       },
       {
         book: 5,
@@ -1824,6 +2011,8 @@ export const characters: Appearance[] = [
   {
     character: 'battar',
     name: 'Battar',
+    intro: 'One of the ten Heralds, who has been living under another name.',
+    late: true,
     wiki: 'Battar',
     group: 'heralds',
     weight: 3,
@@ -1832,6 +2021,7 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'The ardent who was a Herald',
         text: "She sat among Taravangian's friends under the name of Dova. She is the one who had been advising him.",
+        also: ['Dova', 'Battah'],
       },
     ],
   },
@@ -1839,6 +2029,7 @@ export const characters: Appearance[] = [
   {
     character: 'stormfather',
     name: 'Stormfather',
+    intro: 'The spirit of the highstorms: a face as wide as the sky.',
     wiki: 'Stormfather',
     group: 'gods',
     weight: 8,
@@ -1853,6 +2044,7 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'The one who refuses to be ridden',
         text: 'He is what is left of Honor. He bonds with Dalinar, and makes it clear that he will not be a sword.',
+        powers: 'Spren of the storms, bound to Dalinar.',
       },
       {
         book: 3,
@@ -1869,6 +2061,8 @@ export const characters: Appearance[] = [
   {
     character: 'honor',
     name: 'Honor',
+    intro: 'The god of the Alethi, also called the Almighty.',
+    late: true,
     wiki: 'Honor',
     group: 'gods',
     weight: 7,
@@ -1878,6 +2072,8 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The voice in the visions',
         text: 'He tells Dalinar to unite them, and to prepare. In the last vision he explains that he cannot answer, because he is dead, and that Odium killed him.',
+        powers: 'A Shard, one of the powers that made the worlds. His was the power of oaths.',
+        also: ['The Almighty', 'Tanavast'],
       },
       {
         book: 5,
@@ -1889,6 +2085,8 @@ export const characters: Appearance[] = [
   {
     character: 'odium',
     name: 'Odium',
+    intro: 'The enemy of mankind in the oldest stories.',
+    late: true,
     wiki: 'Odium',
     group: 'gods',
     weight: 9,
@@ -1897,11 +2095,13 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The enemy with a name',
         text: 'One line in a vision: he killed the Almighty and is held prisoner somewhere near.',
+        powers: 'A Shard, one of the powers that made the worlds. His is the power of passion and hatred.',
       },
       {
         book: 3,
         role: 'The old man with a golden staff',
         text: 'He is polite. He offers to take away what hurts, and asks for so little: that it was never your fault.',
+        also: ['Rayse'],
       },
       {
         book: 4,
@@ -1912,12 +2112,15 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'Retribution',
         text: 'Two powers in one hand. The other gods have noticed, and they are afraid.',
+        also: ['Retribution'],
       },
     ],
   },
   {
     character: 'cultivation',
     name: 'Cultivation',
+    intro: 'The third of the old gods, of whom nobody speaks much.',
+    late: true,
     wiki: 'Cultivation',
     group: 'gods',
     weight: 6,
@@ -1926,6 +2129,9 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The one who prunes',
         text: 'A goddess who answers Dalinar in person. She takes his memory so that it can grow back when he is strong enough.',
+        powers:
+          'A Shard, one of the powers that made the worlds. Hers is growth, and everything that must be cut to grow.',
+        also: ['Koravellium Avast'],
       },
       {
         book: 4,
@@ -1942,6 +2148,8 @@ export const characters: Appearance[] = [
   {
     character: 'nightwatcher',
     name: 'Nightwatcher',
+    intro:
+      'A spirit of the western valley, to whom people go with a wish. They come back with a curse as well.',
     wiki: 'Nightwatcher',
     group: 'gods',
     weight: 4,
@@ -1961,6 +2169,7 @@ export const characters: Appearance[] = [
   {
     character: 'sibling',
     name: 'The Sibling',
+    intro: 'The spirit of the tower of Urithiru, whom everybody believes to be dead.',
     wiki: 'Sibling',
     group: 'gods',
     weight: 6,
@@ -1969,6 +2178,7 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The spirit of the tower',
         text: 'Not a man and not a woman, and very tired of humans. The Sibling pretended to be dead for a long time, and needs a friend who will not put spren in cages.',
+        powers: 'The third great spren, made of two lights at once. The tower lives by it.',
       },
       {
         book: 5,
@@ -1980,6 +2190,7 @@ export const characters: Appearance[] = [
   {
     character: 'nohadon',
     name: 'Nohadon',
+    intro: 'A king of ancient times, the author of The Way of Kings, the book that Dalinar follows.',
     wiki: 'Nohadon',
     group: 'gods',
     weight: 5,
@@ -1999,6 +2210,8 @@ export const characters: Appearance[] = [
   {
     character: 'sja-anat',
     name: 'Sja-anat',
+    intro:
+      'An Unmade: an old and powerful spirit in the service of Odium, who changes the spren she touches.',
     wiki: 'Sja-anat',
     group: 'gods',
     weight: 6,
@@ -2023,6 +2236,8 @@ export const characters: Appearance[] = [
   {
     character: 're-shephir',
     name: 'Re-Shephir',
+    intro: 'An Unmade: an old and powerful spirit of Odium, who hides in the dark.',
+    late: true,
     wiki: 'Re-Shephir',
     group: 'gods',
     weight: 4,
@@ -2037,6 +2252,8 @@ export const characters: Appearance[] = [
   {
     character: 'nergaoul',
     name: 'Nergaoul',
+    intro: 'An Unmade: an old and powerful spirit of Odium. Soldiers know it by another name.',
+    late: true,
     wiki: 'Nergaoul',
     group: 'gods',
     weight: 4,
@@ -2045,12 +2262,15 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The Thrill',
         text: 'Dalinar knew it as the joy of battle. It is an Unmade, a red mist that loves him, and he puts it in a ruby like an old friend.',
+        also: ['The Thrill'],
       },
     ],
   },
   {
     character: 'yelig-nar',
     name: 'Yelig-nar',
+    intro: 'An Unmade: an old and powerful spirit of Odium, who needs somebody to eat its gem.',
+    late: true,
     wiki: 'Yelig-nar',
     group: 'gods',
     weight: 3,
@@ -2065,6 +2285,8 @@ export const characters: Appearance[] = [
   {
     character: 'moelach',
     name: 'Moelach',
+    intro: 'An Unmade: an old and powerful spirit of Odium, who passes through the minds of the dying.',
+    late: true,
     wiki: 'Moelach',
     group: 'gods',
     weight: 2,
@@ -2079,6 +2301,8 @@ export const characters: Appearance[] = [
   {
     character: 'mishram',
     name: 'Ba-Ado-Mishram',
+    intro: 'An Unmade: the strongest of the old spirits of Odium, not seen for two thousand years.',
+    late: true,
     wiki: 'Ba-Ado-Mishram',
     group: 'gods',
     weight: 6,
@@ -2103,6 +2327,7 @@ export const characters: Appearance[] = [
   {
     character: 'wind',
     name: 'The Wind',
+    intro: 'One of three very old spirits of Roshar, forgotten since the gods came.',
     wiki: 'Wind',
     group: 'gods',
     weight: 4,
@@ -2118,6 +2343,7 @@ export const characters: Appearance[] = [
   {
     character: 'taravangian',
     name: 'Taravangian',
+    intro: 'The king of Kharbranth, a harmless old man who is known for his hospitals.',
     wiki: 'Taravangian',
     group: 'kharbranth',
     weight: 9,
@@ -2141,17 +2367,21 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The one who struck a god',
         text: 'On a stupid day, full of feeling, he takes a black sword and kills the man who holds Odium. Then he picks up the power.',
+        powers: 'He holds a Shard now: the power of Odium.',
       },
       {
         book: 5,
         role: 'The god who did the sums',
         text: 'He knows every argument and has every means. He burns the city that he had sold the world to save.',
+        powers: 'He holds two Shards at once: hatred, and oaths.',
+        also: ['Odium', 'Retribution'],
       },
     ],
   },
   {
     character: 'adrotagia',
     name: 'Adrotagia',
+    intro: "Taravangian's oldest friend, a scholar who helps him to plan his days.",
     wiki: 'Adrotagia',
     group: 'kharbranth',
     weight: 3,
@@ -2166,6 +2396,7 @@ export const characters: Appearance[] = [
   {
     character: 'graves',
     name: 'Graves',
+    intro: 'A lighteyed gentleman who says that he loves his country, and that the king is ruining it.',
     wiki: 'Graves',
     group: 'kharbranth',
     weight: 4,
@@ -2175,6 +2406,7 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'The patriot with a Shardblade',
         text: 'He gathers people who want Elhokar dead for the good of the kingdom. The orders come from further away.',
+        powers: 'Shardbearer.',
       },
       {
         book: 3,
@@ -2186,6 +2418,7 @@ export const characters: Appearance[] = [
   {
     character: 'malata',
     name: 'Malata',
+    intro: "A Radiant who has come to Urithiru with Taravangian's people.",
     wiki: 'Malata',
     group: 'kharbranth',
     weight: 3,
@@ -2194,6 +2427,7 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The Dustbringer',
         text: 'She likes to break things, and her spren agrees that humans had it coming. She works the gate for Dalinar, and reports to somebody else.',
+        powers: 'Dustbringer: she burns things by touching them.',
       },
     ],
   },
@@ -2201,6 +2435,8 @@ export const characters: Appearance[] = [
   {
     character: 'szeth',
     name: 'Szeth',
+    intro:
+      'A bald man from Shinovar in white clothes, who obeys whoever holds a certain stone. He killed King Gavilar.',
     wiki: 'Szeth',
     group: 'shin',
     weight: 9,
@@ -2209,6 +2445,8 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The Assassin in White',
         text: 'He weeps while he kills. Whoever holds his stone holds him, and his masters keep passing him on. He killed the king of the Alethi in white, so that he would be seen.',
+        powers: 'He carries an Honorblade: he runs on walls, and makes people fall into the sky.',
+        also: ['Szeth-son-son-Vallano'],
       },
       {
         book: 2,
@@ -2219,6 +2457,7 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'A follower in search of a law',
         text: 'He trains with the Skybreakers and a sword that talks. He chooses to follow Dalinar, because a man can be better than a rule.',
+        powers: 'Skybreaker: he flies, and is about to choose the law that he will follow.',
       },
       {
         book: 4,
@@ -2229,21 +2468,25 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'The one who says no',
         text: 'He walks from monastery to monastery to cleanse his land, with someone who asks him what he would like. He says the last oath, then gives it back. He loses an arm and keeps himself.',
+        powers: 'None: he gave back his last oath of his own will.',
       },
     ],
   },
   {
     character: 'nightblood',
     name: 'Nightblood',
+    intro: "A black sword in a silver sheath, which speaks into people's heads.",
+    late: true,
     wiki: 'Nightblood',
     group: 'shin',
     weight: 6,
     entries: [
       {
         book: 2,
+        alias: 'The black sword',
         role: 'A cheerful voice in a sheath',
         text: 'Hello. Would you like to destroy some evil today? It leaks black smoke, and it is delighted with its new friend.',
-        alias: 'The black sword',
+        powers: 'It destroys whatever it cuts, and feeds on the Light of the one who holds it.',
       },
       {
         book: 3,
@@ -2265,6 +2508,7 @@ export const characters: Appearance[] = [
   {
     character: 'neturo',
     name: 'Neturo',
+    intro: "Szeth's father, a shepherd of Shinovar with a talent for dancing and for peace.",
     wiki: 'Neturo',
     group: 'shin',
     weight: 4,
@@ -2280,6 +2524,7 @@ export const characters: Appearance[] = [
   {
     character: 'elid',
     name: 'Elid',
+    intro: "Szeth's elder sister, who kept the sheep with him when they were children.",
     wiki: 'Elid',
     group: 'shin',
     weight: 4,
@@ -2295,6 +2540,7 @@ export const characters: Appearance[] = [
   {
     character: '12124',
     name: '12124',
+    intro: "Szeth's highspren, sent to see whether he deserves his last oath.",
     wiki: '12124',
     group: 'shin',
     weight: 3,
@@ -2303,12 +2549,14 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'A highspren with doubts',
         text: 'He has a number for a name and a rule for everything. He is supposed to judge Szeth, and instead begins to listen.',
+        powers: 'Highspren, bonded to Szeth.',
       },
     ],
   },
   {
     character: 'pozen',
     name: 'Pozen',
+    intro: 'One of the guardians of the Honorblades in Shinovar.',
     wiki: 'Pozen',
     group: 'shin',
     weight: 3,
@@ -2318,6 +2566,7 @@ export const characters: Appearance[] = [
         book: 5,
         role: 'The master of the assassin',
         text: 'He taught Szeth, and helped to call him a liar when he told the truth about the enemy.',
+        powers: 'He carries an Honorblade: he turns one thing into another.',
       },
     ],
   },
@@ -2325,6 +2574,7 @@ export const characters: Appearance[] = [
   {
     character: 'lift',
     name: 'Lift',
+    intro: 'A girl who has broken into the palace of an emperor because she heard that the dinner is good.',
     wiki: 'Lift',
     group: 'nations',
     weight: 7,
@@ -2333,6 +2583,7 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'The girl who steals dinners',
         text: 'She says that she is ten and that she has decided to stay ten. She turns food into light, breaks into a palace to eat and brings a dead friend back to life.',
+        powers: 'Edgedancer: she slides on anything, and heals. Her Stormlight comes from food.',
       },
       {
         book: 3,
@@ -2354,6 +2605,7 @@ export const characters: Appearance[] = [
   {
     character: 'wyndle',
     name: 'Wyndle',
+    intro: "Lift's spren, a vine with a face, who was happier when he had a garden.",
     wiki: 'Wyndle',
     group: 'nations',
     weight: 4,
@@ -2362,21 +2614,23 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'The spren who keeps gardens',
         text: 'He looks like a vine with a face. He wanted to grow chairs, and was given Lift.',
+        powers: 'Cultivationspren, bonded to Lift.',
       },
     ],
   },
   {
     character: 'yanagawn',
     name: 'Yanagawn',
+    intro: "A young thief from Azir, in the palace of the emperor with his uncle's gang.",
     wiki: 'Yanagawn',
     group: 'nations',
     weight: 5,
     entries: [
       {
         book: 2,
+        alias: 'Gawx',
         role: 'A thief who became emperor',
         text: 'He comes to rob a palace with Lift. He dies, comes back, and the priests decide that this is a sign.',
-        alias: 'Gawx',
       },
       {
         book: 3,
@@ -2393,6 +2647,7 @@ export const characters: Appearance[] = [
   {
     character: 'noura',
     name: 'Noura',
+    intro: 'The chief vizier of Azir, who advises the emperor and corrects his papers.',
     wiki: 'Noura',
     group: 'nations',
     weight: 3,
@@ -2407,6 +2662,7 @@ export const characters: Appearance[] = [
   {
     character: 'fen',
     name: 'Fen',
+    intro: 'The queen of Thaylenah, a nation of merchants and sailors.',
     wiki: 'Fen_Rnamdi',
     group: 'nations',
     weight: 5,
@@ -2426,6 +2682,7 @@ export const characters: Appearance[] = [
   {
     character: 'kmakl',
     name: 'Kmakl',
+    intro: 'The husband of Queen Fen, and the admiral of her fleet.',
     wiki: 'Kmakl',
     group: 'nations',
     weight: 2,
@@ -2440,6 +2697,7 @@ export const characters: Appearance[] = [
   {
     character: 'rysn',
     name: 'Rysn',
+    intro: 'A young Thaylen, apprentice to a master trader, who complains about every road that he takes.',
     wiki: 'Rysn',
     group: 'nations',
     weight: 5,
@@ -2464,6 +2722,7 @@ export const characters: Appearance[] = [
   {
     character: 'vstim',
     name: 'Vstim',
+    intro: 'A Thaylen master trader, patient and courteous in every country.',
     wiki: 'Vstim',
     group: 'nations',
     weight: 3,
@@ -2483,6 +2742,7 @@ export const characters: Appearance[] = [
   {
     character: 'chiri',
     name: 'Chiri-Chiri',
+    intro: "Rysn's larkin, a small winged animal with a shell, that eats Stormlight.",
     wiki: 'Chiri-Chiri',
     group: 'nations',
     weight: 3,
@@ -2497,6 +2757,8 @@ export const characters: Appearance[] = [
   {
     character: 'ym',
     name: 'Ym',
+    intro: 'A cobbler in Iri, an old man who gives shoes to street children.',
+    late: true,
     wiki: 'Ym',
     group: 'nations',
     weight: 2,
@@ -2506,12 +2768,14 @@ export const characters: Appearance[] = [
         book: 2,
         role: 'The old cobbler',
         text: 'He gives shoes to children and heals a cut foot without understanding how. A stranger comes to his shop with a list.',
+        powers: 'Truthwatcher, though he does not know the word.',
       },
     ],
   },
   {
     character: 'axies',
     name: 'Axies',
+    intro: 'An Aimian with blue skin and a shadow that falls the wrong way, who studies spren.',
     wiki: 'Axies_the_Collector',
     group: 'nations',
     weight: 1,
@@ -2526,6 +2790,7 @@ export const characters: Appearance[] = [
   {
     character: 'baxil',
     name: 'Baxil',
+    intro: 'A servant in a strange house, whose mistress breaks works of art.',
     wiki: 'Baxil',
     group: 'nations',
     weight: 1,
@@ -2540,6 +2805,7 @@ export const characters: Appearance[] = [
   {
     character: 'kushkam',
     name: 'Kushkam',
+    intro: 'The officer who commands the defence of the Azish capital.',
     wiki: 'Kushkam',
     group: 'nations',
     weight: 3,
@@ -2554,6 +2820,7 @@ export const characters: Appearance[] = [
   {
     character: 'notum',
     name: 'Notum',
+    intro: 'An honorspren, captain of a ship on the sea of beads in Shadesmar.',
     wiki: 'Notum',
     group: 'nations',
     weight: 4,
@@ -2578,6 +2845,7 @@ export const characters: Appearance[] = [
   {
     character: 'mink',
     name: 'The Mink',
+    intro: 'A small, elderly general from Herdaz who has never been caught for long.',
     wiki: 'Dieno',
     group: 'nations',
     weight: 5,
@@ -2586,12 +2854,14 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The general who always escapes',
         text: 'He kept Herdaz fighting for a year. He can get out of any room and any chain, and he checks that every time he sits down.',
+        also: ['Dieno'],
       },
     ],
   },
   {
     character: 'sekeir',
     name: 'Sekeir',
+    intro: 'An honorspren, one of the leaders of their fortress in Shadesmar.',
     wiki: 'Sekeir',
     group: 'nations',
     weight: 2,
@@ -2606,6 +2876,7 @@ export const characters: Appearance[] = [
   {
     character: 'godeke',
     name: 'Godeke',
+    intro: 'A former ardent, tall and gentle, who has joined the Edgedancers.',
     wiki: 'Godeke',
     group: 'nations',
     weight: 2,
@@ -2614,6 +2885,7 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The ardent who became an Edgedancer',
         text: 'He goes into Shadesmar with Adolin, and is happy to be there in a way that nobody else is.',
+        powers: 'Edgedancer: he slides on anything, and heals.',
       },
     ],
   },
@@ -2621,6 +2893,8 @@ export const characters: Appearance[] = [
   {
     character: 'hoid',
     name: 'Wit',
+    intro:
+      "The King's Wit: a thin man in black with white hair, paid to insult people at court. He knows too much for a jester.",
     wiki: 'Wit',
     group: 'strangers',
     weight: 9,
@@ -2629,6 +2903,7 @@ export const characters: Appearance[] = [
         book: 1,
         role: "The King's Wit",
         text: 'His job is to insult the court so that the king does not have to. He tells Kaladin a story about a ship that sailed off the edge, tells Dalinar to call him Hoid, and waits at a gate for something bad.',
+        also: ['Hoid'],
       },
       {
         book: 2,
@@ -2639,6 +2914,9 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'A beggar in a fallen city',
         text: 'He stays in Kholinar when it falls, tells Shallan about a girl who climbed a wall and leaves with a Cryptic in his pocket.',
+        powers:
+          'Lightweaver, by the bond with a Cryptic. He has lived for a very long time, and cannot hurt anybody.',
+        also: ['Cephandrius'],
       },
       {
         book: 4,
@@ -2655,6 +2933,8 @@ export const characters: Appearance[] = [
   {
     character: 'design',
     name: 'Design',
+    intro: 'A Cryptic with a loud voice and strong opinions.',
+    late: true,
     wiki: 'Design',
     group: 'strangers',
     weight: 4,
@@ -2663,6 +2943,7 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'A Cryptic in the rubble',
         text: 'She was looking for somebody interesting in the ruins of Kholinar, and found the most interesting person there is.',
+        powers: 'Cryptic, bonded to Wit.',
       },
       {
         book: 4,
@@ -2674,6 +2955,7 @@ export const characters: Appearance[] = [
   {
     character: 'vasher',
     name: 'Zahel',
+    intro: 'An ardent who teaches the lighteyes to use a Shardblade, unshaven and rude.',
     wiki: 'Zahel',
     group: 'strangers',
     weight: 5,
@@ -2698,6 +2980,7 @@ export const characters: Appearance[] = [
   {
     character: 'vivenna',
     name: 'Azure',
+    intro: 'The commander of the wall guard of Kholinar, who wears a blue cloak and carries a curious sword.',
     wiki: 'Azure',
     group: 'strangers',
     weight: 5,
@@ -2706,12 +2989,14 @@ export const characters: Appearance[] = [
         book: 3,
         role: 'The highmarshal of the wall',
         text: 'A woman with a sword of a strange kind who holds the wall of Kholinar and feeds the city. She is looking for a criminal and for another sword.',
+        powers: 'Her Blade does not kill as the others do, and nobody recognises it.',
       },
     ],
   },
   {
     character: 'felt',
     name: 'Felt',
+    intro: "A foreign scout who has been in Dalinar's service for years.",
     wiki: 'Felt_(Stormlight)',
     group: 'strangers',
     weight: 3,
@@ -2731,6 +3016,7 @@ export const characters: Appearance[] = [
   {
     character: 'demoux',
     name: 'Thinker',
+    intro: 'A foreigner on the shore of the Purelake, looking for somebody with two friends.',
     wiki: 'Thinker',
     group: 'strangers',
     weight: 2,
@@ -2745,6 +3031,7 @@ export const characters: Appearance[] = [
   {
     character: 'galladon',
     name: 'Grump',
+    intro: 'A foreigner on the shore of the Purelake, looking for somebody with two friends.',
     wiki: 'Grump',
     group: 'strangers',
     weight: 2,
@@ -2759,6 +3046,7 @@ export const characters: Appearance[] = [
   {
     character: 'baon',
     name: 'Blunt',
+    intro: 'A foreigner on the shore of the Purelake, looking for somebody with two friends.',
     wiki: 'Blunt',
     group: 'strangers',
     weight: 2,
@@ -2773,6 +3061,7 @@ export const characters: Appearance[] = [
   {
     character: 'axindweth',
     name: 'Axindweth',
+    intro: "A foreign lady at King Gavilar's feasts, in heavy robes, with a great deal of jewellery.",
     wiki: 'Axindweth',
     group: 'strangers',
     weight: 3,
@@ -2781,6 +3070,13 @@ export const characters: Appearance[] = [
         book: 4,
         role: 'The ambassador with metal on her arms',
         text: 'She gives Venli a gem with a voice inside. Nobody on Roshar can say where she comes from.',
+        powers: 'The metal that she wears stores what she needs, as people do in Terris, on another world.',
+      },
+      {
+        book: 5,
+        role: 'The hand behind the cage',
+        text: 'In the tower at war she keeps an old swordmaster in chains, and wants what he carries. A girl who is looking for a chicken finds them both.',
+        powers: 'The metal that she wears stores what she needs, as people do in Terris, on another world.',
       },
     ],
   },

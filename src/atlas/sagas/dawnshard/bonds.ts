@@ -3,6 +3,7 @@ import type { Bond } from '../../types';
 export const bonds: Bond[] = [
   {
     between: ['rysn', 'chiri'],
+    start: { kind: 'family', text: 'Everybody calls Chiri-Chiri a pet, except Rysn.' },
     stages: [
       {
         book: 1,
@@ -13,25 +14,30 @@ export const bonds: Bond[] = [
   },
   {
     between: ['rysn', 'vstim'],
-    stages: [{ book: 1, kind: 'mentor', text: 'He has stopped teaching her, and that is the last lesson.' }],
+    start: { kind: 'mentor', text: 'Vstim taught her the trade, and has bought her a ship.' },
+    stages: [
+      { book: 1, kind: 'mentor', text: 'Vstim has stopped teaching her, and that is the last lesson.' },
+    ],
   },
   {
     between: ['rysn', 'drlwan'],
+    start: { kind: 'alliance', text: 'Rysn owns the ship, and Drlwan knows it.' },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'One owns the ship, the other knows it. They learn to need each other.',
+        text: 'Rysn owns the ship, and Drlwan knows it. They learn to need each other.',
       },
     ],
   },
   {
     between: ['rysn', 'nikli'],
+    start: { kind: 'alliance', text: 'Nikli asks what Rysn wants to do, and not what she cannot.' },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He is the first who asks what she wants to do, and not what she cannot.',
+        text: 'Nikli is the first who asks what Rysn wants to do, and not what she cannot.',
       },
     ],
   },
@@ -41,7 +47,7 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He lost an arm once, and got it back. He is the only one who may joke about it, and it is not always funny.',
+        text: 'Lopen lost an arm once, and got it back. He thinks that gives him the right to joke about it, and Rysn does not always laugh.',
       },
     ],
   },
@@ -57,12 +63,13 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'She needs a scholar who can explain things. Rushu can, in the wrong order.',
+        text: 'Rysn needs a scholar who can explain things. Rushu can, in the wrong order.',
       },
     ],
   },
   {
     between: ['rysn', 'navani'],
+    start: { kind: 'alliance', text: 'A queen needs a ship, and a trader has one.' },
     stages: [
       {
         book: 1,
@@ -77,30 +84,41 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'conflict',
-        text: 'She has to bargain for the lives of her crew, with nothing to offer except herself.',
+        text: 'Rysn has to bargain for the lives of her crew, with nothing to offer except herself.',
       },
     ],
   },
   {
     between: ['rysn', 'guardians'],
-    stages: [{ book: 1, kind: 'alliance', text: 'They bow to the one who carries what they were guarding.' }],
-  },
-  {
-    between: ['rysn', 'kstled'],
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He would carry her out of danger. She would rather give the orders.',
+        text: 'The great larkin bow to the one who carries what they were guarding.',
+      },
+    ],
+  },
+  {
+    between: ['rysn', 'kstled'],
+    start: {
+      kind: 'alliance',
+      text: 'Kstled would carry her out of danger, and Rysn would rather give the orders.',
+    },
+    stages: [
+      {
+        book: 1,
+        kind: 'alliance',
+        text: 'Kstled would carry her out of danger. Rysn would rather give the orders.',
       },
     ],
   },
   {
     between: ['nikli', 'sleepless'],
-    stages: [{ book: 1, kind: 'family', text: 'He is one of them, and the one who is not sure.' }],
+    stages: [{ book: 1, kind: 'family', text: 'Nikli is one of them, and the one who is not sure.' }],
   },
   {
     between: ['nikli', 'lopen'],
+    start: { kind: 'alliance', text: 'They get on very well.' },
     stages: [
       {
         book: 1,
@@ -115,22 +133,30 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'She keeps the armour, and he tells her what she has just promised.',
+        text: 'Cord keeps the armour, and Nikli tells her what she has just promised.',
       },
     ],
   },
   {
     between: ['nikli', 'drlwan'],
-    stages: [{ book: 1, kind: 'conflict', text: 'The bad omens on her ship have hands, and he hired them.' }],
+    stages: [
+      { book: 1, kind: 'conflict', text: 'The bad omens on her ship have hands, and Nikli hired them.' },
+    ],
   },
   {
     between: ['lopen', 'rua'],
-    stages: [{ book: 1, kind: 'alliance', text: 'The perfect spren: he thinks that everything is funny.' }],
+    start: { kind: 'alliance', text: 'The perfect spren: Rua thinks that everything is funny.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'The perfect spren: Rua thinks that everything is funny.' }],
   },
-  { between: ['lopen', 'huio'], stages: [{ book: 1, kind: 'family', text: 'Cousins. One talks for two.' }] },
+  {
+    between: ['lopen', 'huio'],
+    start: { kind: 'family', text: 'Cousins. Lopen talks for two.' },
+    stages: [{ book: 1, kind: 'family', text: 'Cousins. Lopen talks for two.' }],
+  },
   {
     between: ['lopen', 'cord'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He owes her father more stew than can be counted.' }],
+    start: { kind: 'alliance', text: 'Lopen owes her father more stew than can be counted.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Lopen owes her father more stew than can be counted.' }],
   },
   {
     between: ['lopen', 'sleepless'],
@@ -138,21 +164,21 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'conflict',
-        text: 'On a beach, against a thing with too many legs, he says the words.',
+        text: 'On a beach, against a thing with too many legs, Lopen says the words.',
       },
     ],
   },
   {
     between: ['lopen', 'rushu'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She studies him. He finds this natural.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Rushu studies him. Lopen finds this natural.' }],
   },
   {
     between: ['huio', 'sleepless'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He answers their swarm with a very large hammer.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Huio answers their swarm with a very large hammer.' }],
   },
   {
     between: ['huio', 'rushu'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He builds what she explains, and corrects it.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Huio builds what she explains, and corrects it.' }],
   },
   {
     between: ['huio', 'cord'],
@@ -164,27 +190,30 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'conflict',
-        text: 'Her people have a name for them, and a prayer: they are the Gods Who Sleep Not.',
+        text: "Cord's people have a name for them, and a prayer: they are the Gods Who Sleep Not.",
       },
     ],
   },
   {
     between: ['rushu', 'navani'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She reports to her by a pen that writes across an ocean.' }],
+    start: { kind: 'alliance', text: 'Rushu reports to her by a pen that writes across an ocean.' },
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Rushu reports to her by a pen that writes across an ocean.' },
+    ],
   },
   {
     between: ['drlwan', 'kstled'],
+    start: { kind: 'family', text: 'Brother and sister, on a crew that sees bad signs everywhere.' },
     stages: [
-      {
-        book: 1,
-        kind: 'alliance',
-        text: 'A captain and her guards, on a crew that sees bad signs everywhere.',
-      },
+      { book: 1, kind: 'family', text: 'Brother and sister, on a crew that sees bad signs everywhere.' },
     ],
   },
   {
     between: ['drlwan', 'vstim'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He picked her for the ship before he picked the owner.' }],
+    start: { kind: 'alliance', text: 'Vstim picked her for the ship.' },
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Vstim picked her for the ship before he picked the owner.' },
+    ],
   },
   {
     between: ['chiri', 'guardians'],
@@ -193,7 +222,7 @@ export const bonds: Bond[] = [
   {
     between: ['chiri', 'nikli'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He knows what she needs, because his people drove hers away.' },
+      { book: 1, kind: 'alliance', text: 'Nikli knows what she needs, because his people drove hers away.' },
     ],
   },
   {
