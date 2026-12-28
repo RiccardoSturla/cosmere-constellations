@@ -3,7 +3,16 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["src/**", "browser/**", "public/**", "*.json", "*.html", "*.ts"]
+    "includes": [
+      "src/**",
+      "browser/**",
+      "art/**",
+      "!src/scene/figures",
+      "public/**",
+      "*.json",
+      "*.html",
+      "*.ts"
+    ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 110 },
   "linter": {
@@ -15,5 +24,11 @@
     }
   },
   "javascript": { "formatter": { "quoteStyle": "single" } },
+  "overrides": [
+    {
+      "includes": ["art/figures.js"],
+      "formatter": { "enabled": false }
+    }
+  ],
   "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } }
 }
