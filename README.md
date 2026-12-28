@@ -12,13 +12,13 @@ It covers sixteen sagas of the Cosmere by Brandon Sanderson, from Mistborn and T
 
 These pictures show the skies after *The Final Empire* and *The Way of Kings*, so they contain spoilers for those books.
 
-![The worlds of the Cosmere as planets with rings, with ash-covered Scadrial in front](docs/worlds.png)
+![A blue star chart: ten small planets, each inside its own constellation, such as a stag, a ship, a crown and a figure in a cloak of ribbons](docs/worlds.png)
 
-![A dashed line that joins seven planets, with the name one traveller used on each of them](docs/traveller.png)
+![A dashed line that joins the constellations of six worlds, with the name one traveller used on each of them](docs/traveller.png)
 
 The last picture follows one traveller through every saga, so it contains spoilers for all of them.
 
-Every saga has its own sky, with its own horizon, above one of these worlds. Their looks and places are imagined and drawn by code: this is not an official map.
+Every saga has its own sky, with its own horizon, above one of these worlds. Among them the sky is an old star chart, where each world shines inside a constellation. It takes after the chart printed in the books, but every figure is our own and drawn by code: this is not an official map.
 
 ![The home page: a saga with its own sky behind it, and arrows that turn to the next one](docs/home.png)
 
