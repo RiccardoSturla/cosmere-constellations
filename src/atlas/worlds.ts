@@ -2,15 +2,13 @@ import type { World } from './types';
 
 /**
  * The planets of the Cosmere. Their looks are imagined from the premise of the books, never from later events,
- * and nothing is traced from an official map. Their places only keep the neighbours of the star chart in the books,
- * and the worlds that are not on it fill the rest.
+ * and nothing is taken from an official map.
  */
 export const worlds: World[] = [
   {
     id: 'scadrial',
     name: 'Scadrial',
     premise: 'Ash falls from a red sun, and mist rules the night.',
-    place: [-16.8, 23, 3],
     radius: 11,
     look: {
       sea: '#2a1016',
@@ -29,7 +27,6 @@ export const worlds: World[] = [
     id: 'roshar',
     name: 'Roshar',
     premise: 'One continent of bare stone, swept by great storms.',
-    place: [-45.8, 10.1, 2],
     radius: 9.5,
     look: {
       sea: '#123a5c',
@@ -53,7 +50,6 @@ export const worlds: World[] = [
     id: 'sel',
     name: 'Sel',
     premise: 'A city of gods has fallen, and its light went out.',
-    place: [-9.4, -25.1, 3],
     radius: 8,
     look: {
       sea: '#1c4d6b',
@@ -71,7 +67,6 @@ export const worlds: World[] = [
     id: 'nalthis',
     name: 'Nalthis',
     premise: 'Colour is power, and breath is currency.',
-    place: [25.7, -25.6, 3],
     radius: 7.5,
     look: {
       sea: '#0f8a94',
@@ -89,7 +84,6 @@ export const worlds: World[] = [
     id: 'taldain',
     name: 'Taldain',
     premise: 'White sand under a sun that never sets.',
-    place: [-79.4, 4.1, -3],
     radius: 7,
     look: {
       sea: '#b9a88c',
@@ -107,7 +101,6 @@ export const worlds: World[] = [
     id: 'threnody',
     name: 'Threnody',
     premise: 'Dark forests, haunted by the shades of the dead.',
-    place: [-75, 43.8, -4],
     radius: 6.5,
     look: {
       sea: '#141c24',
@@ -125,7 +118,6 @@ export const worlds: World[] = [
     id: 'first-of-the-sun',
     name: 'First of the Sun',
     premise: 'An ocean of deadly islands.',
-    place: [81.1, -29, 2],
     radius: 7,
     look: {
       sea: '#0c5f86',
@@ -143,7 +135,6 @@ export const worlds: World[] = [
     id: 'lumar',
     name: 'Lumar',
     premise: 'Twelve moons pour down seas of spores.',
-    place: [67.6, 42.5, -3],
     radius: 7.5,
     look: {
       sea: '#1f9e63',
@@ -167,7 +158,6 @@ export const worlds: World[] = [
     id: 'komashi',
     name: 'Komashi',
     premise: 'Two bright lines hold back a night that has nightmares in it.',
-    place: [-43.2, 29.4, -4],
     radius: 6.5,
     look: {
       sea: '#0b0a18',
@@ -185,7 +175,6 @@ export const worlds: World[] = [
     id: 'canticle',
     name: 'Canticle',
     premise: 'A sunrise that burns the ground, and cities that fly to stay ahead of it.',
-    place: [19.7, 36.8, -4],
     radius: 6,
     look: {
       sea: '#3a1408',

@@ -1,7 +1,18 @@
 {
-  "name": "constellore",
+  "name": "cosmere-constellations",
   "version": "0.1.0",
-  "description": "An interactive sky of fantasy sagas, where every character is a star and every bond a line.",
+  "description": "An unofficial, spoiler-safe star map of Brandon Sanderson's Cosmere: every character is a star, every bond a line.",
+  "keywords": [
+    "cosmere",
+    "brandon-sanderson",
+    "mistborn",
+    "stormlight-archive",
+    "elantris",
+    "warbreaker",
+    "threejs",
+    "data-visualization",
+    "fan-project"
+  ],
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -10,6 +21,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "paint": "node art/paint.mjs",
     "check": "biome check .",
     "fix": "biome check --write .",
     "test": "vitest run",

@@ -1246,7 +1246,7 @@ dialog h3 + p {
 }
 
 #home h1 {
-  font-size: clamp(3.5rem, 11vw, 10rem);
+  font-size: clamp(3rem, 7.8vw, 7.5rem);
   line-height: 0.95;
   letter-spacing: -0.02em;
 }
@@ -1567,9 +1567,9 @@ div.choice {
   min-width: 64px;
   min-height: 44px;
   padding: 0.125rem 0.375rem;
-  align-content: start;
+  align-content: center;
   text-shadow: inherit;
-  translate: -50% 0;
+  translate: -50% -50%;
   white-space: nowrap;
 }
 
@@ -1849,7 +1849,7 @@ div.choice {
 
   /* The title leaves room for the button beside it, also when the text is enlarged. */
   #home h1 {
-    font-size: min(3rem, calc((100vw - 5.5rem) / 5));
+    font-size: min(2.75rem, calc((100vw - 5.5rem) / 6.2));
   }
 
   #home .lead {
@@ -2150,7 +2150,7 @@ div.choice {
   }
 
   #home h1 {
-    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    font-size: clamp(2.25rem, 6.2vw, 4rem);
   }
 
   .hello .lead {

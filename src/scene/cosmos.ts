@@ -2,19 +2,16 @@ import gsap from 'gsap';
 import * as THREE from 'three';
 import { random } from '../atlas/layout';
 import type { Atlas } from '../atlas/types';
-import { Constellation, crackTexture, goldStars } from './constellation';
-import { CHART, cloudTexture, makeDust, POLE, turned } from './heavens';
+import { CHARTS, PIXELS } from './chart';
+import { Constellation, goldStars } from './constellation';
+import { CHART, makeDust, POLE, turned } from './heavens';
 import type { Insets } from './labels';
+import { PAINT, paint } from './paint';
 import { Planet } from './planet';
 import { Rig } from './rig';
 import { attribute, glow, reducedMotion, shared } from './shared';
 import { Trail } from './trail';
 
-/** Size of the planets on the chart, where the constellations have the stage. */
-const SMALL = 0.44;
-/** Rows of figures where the whole chart would be too small: set like bricks, so the names have room. */
-const BRICKS = { tall: [3, 2, 3, 2], low: [4, 3, 3] };
-const BRICK = { width: 30, across: { tall: 31, low: 36 }, down: 29 };
 /** Distance of the camera, in radii, when it is about to enter the air of a world. */
 const DOOR = 1.45;
 
@@ -48,7 +45,7 @@ export class Cosmos {
   constructor(atlas: Atlas) {
     const charted = new Set(atlas.sagas.map((s) => s.world));
     this.planets = atlas.worlds.map((world, i) => new Planet(world, charted.has(world.id), i));
-    this.figures = this.planets.map((p) => new Constellation(p.world));
+    this.figures = this.planets.map((p) => new Constellation(p.world.id, this.painted(p.world.id)));
     this.far.add(this.dome(), this.dust);
     this.scene.add(
       this.far,
@@ -86,32 +83,30 @@ export class Cosmos {
     else this.trail.clear();
   }
 
-  private get portrait() {
-    return this.shape === 'tall';
+  /** Order in which the figure of a world is painted: the later ones are in front. */
+  private painted(id: string) {
+    return Object.keys(CHARTS.wide.spots).indexOf(id);
   }
 
-  /** Follows the chart where there is room, and otherwise sets the figures in rows, in the same order. */
+  /** Every figure to its place in the composition, and every world to its place in the figure. */
   private arrange() {
-    if (this.shape === 'wide') {
-      for (const planet of this.planets) {
-        const figure = this.figureOf(planet);
-        figure.scale = 1;
-        planet.moveTo(...planet.world.place);
-        figure.follow(planet.centre);
-      }
-    } else {
-      const down = this.planets.toSorted((a, b) => b.world.place[1] - a.world.place[1]);
-      const across = BRICK.across[this.shape];
-      BRICKS[this.shape].forEach((count, y) => {
-        const row = down.splice(0, count).sort((a, b) => a.world.place[0] - b.world.place[0]);
-        row.forEach((planet, i) => {
-          const figure = this.figureOf(planet);
-          figure.fit(BRICK.width);
-          const x = (i - (row.length - 1) / 2) * across;
-          planet.moveTo(...figure.heldFrom(x, -y * BRICK.down, 0));
-          figure.follow(planet.centre);
-        });
-      });
+    const { frame, spots } = CHARTS[this.shape];
+    const eye = frame[1] / 2 / PIXELS / Math.tan((this.rig.camera.fov * Math.PI) / 360);
+    for (const planet of this.planets) {
+      const { at, width, depth = 0, turn, mirrored } = spots[planet.world.id]!;
+      // Seen from the front, the depth changes nothing.
+      const near = (eye - depth) / eye / PIXELS;
+      const figure = this.figureOf(planet);
+      figure.place(
+        (at[0] - frame[0] / 2) * near,
+        (frame[1] / 2 - at[1]) * near,
+        depth,
+        width * near,
+        turn,
+        mirrored,
+      );
+      const { x, y, z } = figure.heart;
+      planet.moveTo(x, y, z);
     }
     this.setRoutes(this.pairs);
     this.setTrail(this.stops);
@@ -134,23 +129,35 @@ export class Cosmos {
     return this.planets.find((p) => p.world.id === id)!;
   }
 
-  /** On the chart the worlds are small and the figures shine. A world in front grows, and the rest steps back. */
+  /** Fetches the paintings while the mist still covers the sky. */
+  prepare() {
+    for (const figure of this.figures) figure.load();
+  }
+
+  /** On the chart a world is one star of its figure. A world in front grows, and the rest steps back. */
   private stage(front: string | undefined, duration: number) {
     this.front = front;
-    gsap.to(this.routes, { opacity: front ? 0.16 : 0.9, duration: reducedMotion() ? 0 : duration });
+    this.prepare();
+    gsap.to(this.routes, {
+      opacity: front ? 0.08 : this.shape === 'wide' ? 0.28 : 0.16,
+      duration: reducedMotion() ? 0 : duration,
+    });
     for (const planet of this.planets) {
-      const together = this.shape === 'wide' ? SMALL : 0.36;
+      const { radius } = planet;
+      const star =
+        this.figureOf(planet).core ?? (this.shape === 'wide' ? 1.15 + radius * 0.09 : 0.62 + radius * 0.05);
       const idle = this.stops && !this.stops.includes(planet.world.id);
-      const size = !front ? together * (idle ? 0.45 : 1) : planet.world.id === front ? 1 : 0;
+      const size = !front ? (star / radius) * (idle ? 0.6 : 1) : planet.world.id === front ? 1 : 0;
       gsap.to(planet, {
         size,
+        ringed: planet.world.id === front ? 1 : 0,
         duration: reducedMotion() ? 0 : duration,
         ease: 'power2.inOut',
         overwrite: true,
       });
       const ghost = planet.world.id === front ? 0.34 : 0.12;
       gsap.to(this.figureOf(planet).light, {
-        value: front ? ghost : idle ? 0.2 : 1,
+        value: front ? ghost : idle ? 0.3 : 1,
         duration: reducedMotion() ? 0 : duration * 0.7,
         ease: 'power1.inOut',
         overwrite: true,
@@ -158,35 +165,20 @@ export class Cosmos {
     }
   }
 
-  /** Shows every world in the free part of the screen. */
+  /** Shows the whole chart in the free part of the screen. */
   overview(insets: Insets, duration = 2.4) {
-    const { top, right, left } = insets;
     this.stage(undefined, duration);
-    const bottom = insets.bottom + (this.shape === 'wide' ? 8 : 30); // Room for the last names.
+    const { frame } = CHARTS[this.shape];
+    // With enough room the chart fills the screen, and the words lie on it.
+    const full = this.shape === 'wide' && !insets.left;
+    const { top, right, bottom, left } = full ? { top: 0, right: 0, bottom: 0, left: 0 } : insets;
     this.rig.shiftTo((right - left) / 2, (bottom - top) / 2);
-    const half = Math.tan((this.rig.camera.fov * Math.PI) / 360);
-    const wide = (half * Math.max(140, this.width - left - right - 40)) / this.height;
-    const tall = (half * Math.max(140, this.height - top - bottom)) / this.height;
-    // A narrow screen has no room for the worlds that a traveller never saw.
-    const { stops } = this;
-    const shown =
-      this.portrait && stops ? this.planets.filter((p) => stops.includes(p.world.id)) : this.planets;
-    // Every figure has to fit, with the world that it holds.
-    const corners = shown.flatMap((planet) => {
-      const { centre } = planet;
-      const reach = planet.radius * SMALL * 1.4;
-      return [
-        ...this.figureOf(planet).corners(),
-        new THREE.Vector3(centre.x - reach, centre.y - reach, centre.z),
-        new THREE.Vector3(centre.x + reach, centre.y + reach, centre.z),
-      ];
-    });
-    const middle = new THREE.Box3().setFromPoints(corners).getCenter(new THREE.Vector3());
-    let distance = 60;
-    for (const { x, y, z } of corners) {
-      distance = Math.max(distance, z + Math.abs(x - middle.x) / wide, z + Math.abs(y - middle.y) / tall);
-    }
-    this.rig.fly({ x: middle.x, y: middle.y, z: 0, yaw: 0, pitch: 0, distance }, duration);
+    const half = Math.tan((this.rig.camera.fov * Math.PI) / 360) / this.height;
+    const distance = Math.max(
+      frame[0] / 2 / PIXELS / (half * Math.max(140, this.width - left - right)),
+      frame[1] / 2 / PIXELS / (half * Math.max(140, this.height - top - bottom)),
+    );
+    this.rig.fly({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, distance }, duration);
   }
 
   /** Travels to a world and stops where the whole globe fits in the free part of the screen. */
@@ -203,6 +195,7 @@ export class Cosmos {
 
   /** Puts the camera at the door of a world at once. */
   leave(id: string) {
+    this.prepare();
     const { centre, radius } = this.planet(id);
     this.rig.jump({ x: centre.x, y: centre.y, z: centre.z, yaw: 0.35, pitch: 0.2, distance: radius * DOOR });
   }
@@ -224,12 +217,13 @@ export class Cosmos {
       );
     });
     if (planet || this.front) return planet?.world.id;
-    // On the chart the whole figure can be touched.
-    return this.planets.find((p) => {
-      const figure = this.figureOf(p);
-      const spot = this.project(figure.middle, figure.span * 0.4);
-      return Math.hypot(x - spot.x, y - spot.y) < spot.radius;
-    })?.world.id;
+    // On the chart the whole figure can be touched: the closest one, for its size.
+    const near = this.figures.map((figure, i) => {
+      const spot = this.project(figure.middle, figure.width * 0.32);
+      return { id: this.planets[i]!.world.id, far: Math.hypot(x - spot.x, y - spot.y) / spot.radius };
+    });
+    const best = near.sort((a, b) => a.far - b.far)[0]!;
+    return best.far < 1 ? best.id : undefined;
   }
 
   private project(centre: THREE.Vector3, radius: number) {
@@ -257,9 +251,12 @@ export class Cosmos {
       const name = this.names.get(planet.world.id);
       if (!name) continue;
       const spot = this.project(planet.centre, planet.radius * planet.size);
+      const [right, down, turn] = CHARTS[this.shape].spots[planet.world.id]!.name;
       const half = name.offsetWidth / 2 + 6;
-      const x = Math.min(this.width - half, Math.max(half, spot.x));
-      name.style.transform = `translate(${x.toFixed(1)}px, ${(spot.y + spot.radius * planet.hem + 2).toFixed(1)}px)`;
+      // On a big screen the figures grow, and the names step aside as much.
+      const wide = Math.min(2, Math.max(1, this.project(planet.centre, 1 / PIXELS).radius));
+      const x = Math.min(this.width - half, Math.max(half, spot.x + right * wide));
+      name.style.transform = `translate(${x.toFixed(1)}px, ${(spot.y + down * wide - (down < -14 && name.classList.contains('told') ? 9 : 0)).toFixed(1)}px) rotate(${turn}deg)`;
     }
   }
 
@@ -272,8 +269,7 @@ export class Cosmos {
         depthWrite: false,
         uniforms: {
           turn: shared.turn,
-          noise: { value: cloudTexture() },
-          cracks: { value: crackTexture() },
+          ...paint,
         },
         vertexShader: /* glsl */ `
           varying vec3 direction;
@@ -283,24 +279,15 @@ export class Cosmos {
           }`,
         fragmentShader: /* glsl */ `
           varying vec3 direction;
-          uniform sampler2D noise, cracks;
           ${CHART}
+          ${PAINT}
           void main() {
             vec3 d = normalize(direction);
-            vec2 at = d.xy * 0.62 + vec2(0.12, 0.31);
-            float slow = texture2D(noise, at).r;
-            float fine = texture2D(noise, at * 2.7 + slow * 0.3).r;
-            float soft = texture2D(noise, at * 0.6 + 0.7).r;
+            vec3 sky = painted(d);
             // Blue paint in clouds, lighter where the brush came back.
-            float cloud = smoothstep(0.3, 0.66, slow * 0.62 + soft * 0.38 + (fine - 0.5) * 0.22);
-            vec3 color = mix(vec3(0.016, 0.1, 0.2), vec3(0.055, 0.265, 0.44), cloud);
-            color += vec3(0.1, 0.2, 0.26) * pow(cloud, 3.0) * smoothstep(0.4, 0.75, fine) * 0.8;
-            // A breath of violet far away.
-            color = mix(color, vec3(0.17, 0.13, 0.3), smoothstep(0.55, 0.85, soft) * 0.35);
-            // The paint is old: fine cracks run through some parts of it.
-            float bend = texture2D(noise, d.xy * 5.0).r;
-            float crack = texture2D(cracks, d.xy * 3.6 + vec2(bend, fine) * 0.09).r;
-            color *= 1.0 - crack * smoothstep(0.35, 0.7, fine) * 0.34;
+            vec3 color = mix(vec3(0.016, 0.1, 0.2), vec3(0.055, 0.265, 0.44), sky.x);
+            color += vec3(0.1, 0.2, 0.26) * pow(sky.x, 3.0) * smoothstep(0.4, 0.75, sky.y) * 0.8;
+            color *= 1.0 - sky.z * 0.34;
             color += vec3(1.0, 0.8, 0.45) * chart(d) * 0.075;
             color += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
             gl_FragColor = vec4(color, 1.0);

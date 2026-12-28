@@ -1,7 +1,7 @@
 import type { Atlas, Reading } from './atlas/types';
 
-const KEY = 'constellore-reading';
-const LAST = 'constellore-saga';
+const KEY = 'cosmere-constellations-reading';
+const LAST = 'cosmere-constellations-saga';
 
 /** What the reader has finished, kept in this browser only. Nothing means a first visit. */
 export function loadReading(atlas: Atlas): Reading | undefined {
@@ -48,8 +48,8 @@ export function rememberSaga(id: string) {
 /** True only once in this browser: the first sky explains how to move. */
 export function firstSky(): boolean {
   try {
-    if (localStorage.getItem('constellore-greeted')) return false;
-    localStorage.setItem('constellore-greeted', 'yes');
+    if (localStorage.getItem('cosmere-constellations-greeted')) return false;
+    localStorage.setItem('cosmere-constellations-greeted', 'yes');
     return true;
   } catch {
     return false;
