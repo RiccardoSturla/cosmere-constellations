@@ -45,6 +45,12 @@ const open = async (page, saga) => {
   await page.waitForFunction((title) => document.querySelector('.saga-name')?.textContent === title, saga);
 };
 /** Moves one or two fingers from place to place, with the timing of a real hand even on a busy computer. */
+/** A first visit starts from the chart of the worlds: this goes on to the page of the saga in front. */
+const pastChart = async (page) => {
+  await page.waitForSelector('#cosmere.welcome .go');
+  await page.click('#to-home');
+  await page.waitForSelector('#home:not([hidden])');
+};
 /** Names of worlds that cover one another. */
 const touching = (page) =>
   page.evaluate(() => {
@@ -89,6 +95,61 @@ const gap = (page, one, other) =>
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 const visits = {
+  firstVisit: {
+    chart: true,
+    context: { viewport: { width: 1440, height: 900 } },
+    async run(page, shot) {
+      await page.click('.start .go');
+      assert.equal(await page.locator('#saga-list .pick').count(), 16, 'every saga is one touch away');
+      await page.click('#saga-list .pick >> text="The Stormlight Archive"');
+      await page.waitForFunction(() => document.querySelectorAll('#home .choice').length === 5);
+      await page.goBack();
+      await page.waitForSelector('#cosmere.welcome .go');
+      await page.waitForTimeout(6000);
+      await shot('chart');
+      assert.deepEqual(await touching(page), [], 'every name has room');
+      const words = await page.locator('#cosmere .page').boundingBox();
+      for (const name of await page.locator('.world .who').all()) {
+        const box = await name.boundingBox();
+        assert(box.y + box.height <= words.y || box.x >= words.x + words.width, 'the title covers no world');
+      }
+      await page.mouse.click(620, 480);
+      await page.keyboard.press('Escape');
+      assert(await page.locator('.start').isVisible(), 'the empty sky and Escape do not leave the page');
+      await page.click('.world >> text=Lumar');
+      await page.waitForSelector('#cosmere.close-up');
+      await page.goBack();
+      await page.waitForSelector('#cosmere.welcome .go');
+      await page.click('#to-worlds');
+      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'The Cosmere');
+      await page.reload();
+      await page.waitForSelector('#cosmere.welcome .go');
+      await pastChart(page);
+      await begin(page, 1);
+      await page.waitForSelector('#home', { state: 'hidden' });
+      await page.reload();
+      await page.waitForSelector('.book.done');
+      assert(await page.locator('#cosmere').isHidden(), 'who comes back finds their sky');
+    },
+  },
+  phoneFirstVisit: {
+    chart: true,
+    context: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true },
+    async run(page, shot) {
+      await page.waitForSelector('.start .go');
+      await page.waitForTimeout(6000);
+      await shot('chart');
+      assert.deepEqual(await touching(page), [], 'every name has room');
+      assert(await noSideScroll(page), 'nothing sticks out');
+      await page.setViewportSize({ width: 740, height: 360 });
+      await page.waitForTimeout(2000);
+      await shot('sideways');
+      assert.deepEqual(await touching(page), [], 'every name has room on its side');
+      await page.tap('.start .go');
+      await page.tap('#saga-list .pick >> text="Elantris"');
+      await page.waitForSelector('#home .go');
+    },
+  },
   desktop: {
     context: { viewport: { width: 1440, height: 900 } },
     async run(page, shot) {
@@ -737,7 +798,7 @@ await server.listen();
 const url = server.resolvedUrls.local[0];
 const browser = await launch();
 const outcomes = [];
-const visit = async ([name, { context, reading, saga, run }]) => {
+const visit = async ([name, { context, reading, saga, chart, run }]) => {
   const page = await (await browser.newContext(context)).newPage();
   if (reading) {
     await page.addInitScript(
@@ -759,6 +820,7 @@ const visit = async ([name, { context, reading, saga, run }]) => {
   page.setDefaultTimeout(15000);
   try {
     await page.goto(url);
+    if (!reading && !chart && name !== 'noWebgl') await pastChart(page);
     await run(page, (shot) => page.screenshot({ path: `screenshots/${name}-${shot}.png` }));
     const real = errors.filter(
       (e) => !/GPU stall|swiftshader|GL Driver Message|Error creating WebGL context/i.test(e),
