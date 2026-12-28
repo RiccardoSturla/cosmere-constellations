@@ -23,6 +23,7 @@ const saga = (id: string, title: string, books: string[], others: Partial<Saga>)
 const person = (character: string, name: string, weight: number) => ({
   character,
   name,
+  intro: `Test introduction of ${name}.`,
   wiki: name,
   group: 'all',
   weight,

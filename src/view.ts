@@ -2,6 +2,7 @@ import {
   type Graph,
   isDead,
   isKnown,
+  isNew,
   type Link,
   nameOf,
   type Stage,
@@ -13,6 +14,12 @@ import type { BondKind, Reading } from './atlas/types';
 
 /** With more bonds than this, a sky at rest draws the lesser ones faintly. */
 const CROWD = 110;
+/** From this weight on, somebody belongs to the first look at a crowded sky... */
+const MAIN = 8;
+/** ...where at least so many names are always written. */
+const FEW = 8;
+/** Somebody met in a book still open looks like everybody else: a bigger star would tell too much. */
+const NEW_WEIGHT = 5;
 
 export interface Attention {
   focus?: Star | undefined;
@@ -23,6 +30,10 @@ export interface Attention {
   travellers?: ReadonlySet<Star>;
   /** Dims everything, when a page lies over the sky. */
   asleep?: boolean;
+  /** There is little room for each star, so a sky at rest shows only the main characters and their bonds. */
+  crowded?: boolean;
+  /** Only the shape of the sky, for the home page: no names, and nobody looks dead. */
+  silhouette?: boolean;
 }
 
 export interface StarView {
@@ -30,7 +41,11 @@ export interface StarView {
   lit: boolean;
   dead: boolean;
   travels: boolean;
+  /** Nothing when they are not known: a hidden name must not be in the page at all. */
   name: string;
+  weight: number;
+  /** One of those who are named even when there is little room. */
+  main: boolean;
 }
 
 export interface LinkView {
@@ -49,13 +64,15 @@ export interface LinkView {
 export interface View {
   stars: Map<Star, StarView>;
   links: Map<Link, LinkView>;
+  /** Only the main names have a place, until the reader comes closer. */
+  crowded: boolean;
 }
 
 /** Decides what is drawn and what stands out, without knowing anything about WebGL. */
 export function look(
   graph: Graph,
   reading: Reading,
-  { focus, path, muted, travellers, asleep }: Attention,
+  { focus, path, muted, travellers, asleep, crowded = false, silhouette = false }: Attention,
 ): View {
   const lit = new Set<Star>();
   const active = new Set<Link>();
@@ -78,21 +95,30 @@ export function look(
       active.add(link);
     }
   }
-  const calm = !lit.size && !asleep;
+  const calm = !lit.size && (!asleep || silhouette);
+  const size = (s: Star) => (isNew(s, reading) ? NEW_WEIGHT : s.weight);
+  const known = graph.stars.filter((s) => isKnown(s, reading)).sort((a, b) => size(b) - size(a));
+  const main = new Set(known.filter((s, i) => size(s) >= MAIN || i < FEW));
+  if (calm && crowded && !silhouette) {
+    for (const l of [...stages.keys()]) if (!main.has(l.from) || !main.has(l.to)) stages.delete(l);
+  }
   const weight = (l: Link) => l.from.weight * l.to.weight;
   const faint = new Set(
     calm ? [...stages.keys()].sort((a, b) => weight(b) - weight(a)).slice(CROWD) : undefined,
   );
   return {
+    crowded: crowded && calm,
     stars: new Map(
       graph.stars.map((s) => [
         s,
         {
           known: isKnown(s, reading),
           lit: calm || lit.has(s),
-          dead: isDead(s, reading),
+          dead: !silhouette && isDead(s, reading),
           travels: travellers?.has(s) ?? false,
-          name: nameOf(s, reading),
+          name: isKnown(s, reading) && !silhouette ? nameOf(s, reading) : '',
+          weight: size(s),
+          main: main.has(s),
         },
       ]),
     ),

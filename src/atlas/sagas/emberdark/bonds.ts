@@ -3,30 +3,40 @@ import type { Bond } from '../../types';
 export const bonds: Bond[] = [
   {
     between: ['dusk', 'vathi'],
+    start: {
+      kind: 'alliance',
+      text: 'Vathi has learned to rule, and Dusk has learned to finish a sentence.',
+    },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'She has learned to rule and he has learned to finish a sentence. They still do not agree, and she trusts nobody more.',
+        text: 'Vathi has learned to rule, and Dusk has learned to finish a sentence. They still do not agree, and she trusts nobody more.',
       },
     ],
   },
   {
     between: ['dusk', 'sak'],
+    start: { kind: 'alliance', text: 'Dusk has always looked away from the corpses she shows him.' },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He has always looked away from the corpses she shows him. This time he goes to look.',
+        text: 'Dusk has always looked away from the corpses she shows him. This time he goes to look.',
       },
     ],
   },
   {
     between: ['dusk', 'kokerlii'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He still leaves out a piece of fruit.' }],
+    start: { kind: 'alliance', text: 'Dusk still leaves out a piece of fruit.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Dusk still leaves out a piece of fruit.' }],
   },
   {
     between: ['dusk', 'patji'],
+    start: {
+      kind: 'family',
+      text: 'The Father taught him to survive. Nobody taught him what to do afterwards.',
+    },
     stages: [
       {
         book: 1,
@@ -38,12 +48,14 @@ export const bonds: Bond[] = [
   {
     between: ['dusk', 'cakoban'],
     stages: [
-      { book: 1, kind: 'mentor', text: 'He follows a man dead for centuries, by the shape of his song.' },
+      { book: 1, kind: 'mentor', text: 'Dusk follows a man dead for centuries, by the shape of his song.' },
     ],
   },
   {
     between: ['dusk', 'dakwara'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He tells it who it is. It decides to believe him.' }],
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Dusk tells the serpent who it is. It decides to believe him.' },
+    ],
   },
   {
     between: ['dusk', 'starling'],
@@ -67,11 +79,12 @@ export const bonds: Bond[] = [
   },
   {
     between: ['dusk', 'ones-above'],
+    start: { kind: 'conflict', text: 'Dusk does not trust what they are selling.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'They want to buy birds. He finds something else to sell, and only his people have it.',
+        text: 'The visitors want to buy birds. Dusk finds something else to sell, and only his people have it.',
       },
     ],
   },
@@ -81,7 +94,7 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He has met many things that wanted to be one creature. This is the first with good advice.',
+        text: 'Dusk has met many things that wanted to be one creature. This is the first with good advice.',
       },
     ],
   },
@@ -91,7 +104,10 @@ export const bonds: Bond[] = [
   },
   {
     between: ['vathi', 'ones-above'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She smiles, and counts the days until they stop smiling.' }],
+    start: { kind: 'conflict', text: 'Vathi smiles, and counts the days until they stop smiling.' },
+    stages: [
+      { book: 1, kind: 'conflict', text: 'Vathi smiles, and counts the days until they stop smiling.' },
+    ],
   },
   {
     between: ['vathi', 'sak'],
@@ -109,17 +125,18 @@ export const bonds: Bond[] = [
   },
   {
     between: ['vathi', 'patji'],
+    start: { kind: 'alliance', text: 'Vathi studied the island, then had to put a fence around it.' },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'She studied the island, then saved it, then had to put a fence around it.',
+        text: 'Vathi studied the island, then saved it, then had to put a fence around it.',
       },
     ],
   },
   {
     between: ['patji', 'sak'],
-    stages: [{ book: 1, kind: 'alliance', text: 'Her gift was born in that pool.' }],
+    stages: [{ book: 1, kind: 'alliance', text: "Sak's gift was born in Patji's pool." }],
   },
   {
     between: ['patji', 'cakoban'],
@@ -127,17 +144,18 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He went through the door before there was a legend to tell where it was.',
+        text: 'Cakoban went through the door before there was a legend to tell where it was.',
       },
     ],
   },
   {
     between: ['cakoban', 'dakwara'],
+    start: { kind: 'conflict', text: 'In the songs, a hero and a monster.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'One held the way open, the other held it shut, and the songs have mixed them up.',
+        text: 'Cakoban held the way open, the Dakwara held it shut, and the songs have mixed them up.',
       },
     ],
   },
@@ -149,29 +167,36 @@ export const bonds: Bond[] = [
   },
   {
     between: ['starling', 'frost'],
-    stages: [{ book: 1, kind: 'family', text: 'He is her uncle, and he let it happen.' }],
+    start: { kind: 'family', text: 'Uncle and niece.' },
+    stages: [{ book: 1, kind: 'family', text: 'Frost is her uncle, and he let it happen.' }],
   },
   {
     between: ['starling', 'hoid'],
+    start: { kind: 'mentor', text: 'Hoid taught her, and then left her with his ship.' },
     stages: [
       {
         book: 1,
         kind: 'mentor',
-        text: 'He told her that a person is what they do when the magic is gone. She would like to tell him what she thinks of that.',
+        text: 'Hoid told her that a person is what they do when the magic is gone. Starling would like to tell him what she thinks of that.',
       },
     ],
   },
   {
     between: ['starling', 'nazh'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He calls it security. It is mostly worry.' }],
+    start: { kind: 'alliance', text: 'Nazh calls it security. It is mostly worry.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Nazh calls it security. It is mostly worry.' }],
   },
   {
     between: ['starling', 'zeetzi'],
+    start: {
+      kind: 'alliance',
+      text: 'Starling says that it will hold, and ZeetZi explains why it will not.',
+    },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'She says that it will hold. He explains why it will not, and makes it hold.',
+        text: 'Starling says that it will hold. ZeetZi explains why it will not, and makes it hold.',
       },
     ],
   },
@@ -181,36 +206,39 @@ export const bonds: Bond[] = [
   },
   {
     between: ['starling', 'leonore'],
+    start: { kind: 'alliance', text: 'Starling flew with wings, and Leonore flies with an engine.' },
     stages: [{ book: 1, kind: 'alliance', text: 'One flew with wings, the other flies with an engine.' }],
   },
   {
     between: ['starling', 'aditil'],
+    start: { kind: 'alliance', text: 'Starling was new once, and remembers it.' },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'Somebody was once kind to her on her first day, and she remembers how.',
+        text: 'Somebody was once kind to Starling on her first day, and she remembers how.',
       },
     ],
   },
   {
     between: ['starling', 'ed'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He has a theory about her chains. He has several.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Ed has a theory about her chains. He has several.' }],
   },
   {
-    between: ['starling', 'captain'],
+    between: ['starling', 'crow'],
+    start: { kind: 'conflict', text: 'Crow counts the money, and Starling counts the people.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'The captain counts what a rescue costs. Starling has already gone.',
+        text: 'Crow will not pay for a rescue. The crew goes with Starling, and Starling ends up as captain.',
       },
     ],
   },
   {
     between: ['starling', 'dajer'],
     stages: [
-      { book: 1, kind: 'conflict', text: 'He holds her friends and puts a contract in front of her.' },
+      { book: 1, kind: 'conflict', text: 'Dajer holds her friends and puts a contract in front of her.' },
     ],
   },
   {
@@ -222,47 +250,66 @@ export const bonds: Bond[] = [
   {
     between: ['nazh', 'dajer'],
     stages: [
-      { book: 1, kind: 'conflict', text: 'There are ways to lock up even a shade, and he knows them.' },
+      { book: 1, kind: 'conflict', text: 'There are ways to lock up even a shade, and Dajer knows them.' },
     ],
   },
   {
     between: ['nazh', 'hoid'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He has followed stranger masters, though not many.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Nazh has followed stranger masters, though not many.' }],
   },
   {
     between: ['chrysalis', 'dajer'],
     stages: [
-      { book: 1, kind: 'conflict', text: 'His soldiers find out how much of a doctor they can break.' },
+      { book: 1, kind: 'conflict', text: "Dajer's soldiers find out how much of a doctor they can break." },
     ],
   },
   {
     between: ['zeetzi', 'leonore'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She asks the engine for more, and he hears about it.' }],
+    start: { kind: 'alliance', text: 'Leonore asks the engine for more, and ZeetZi hears about it.' },
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Leonore asks the engine for more, and ZeetZi hears about it.' },
+    ],
   },
   {
     between: ['zeetzi', 'aditil'],
-    stages: [{ book: 1, kind: 'mentor', text: 'He teaches her which noises are normal.' }],
+    start: { kind: 'mentor', text: 'ZeetZi teaches her which noises are normal.' },
+    stages: [{ book: 1, kind: 'mentor', text: 'ZeetZi teaches her which noises are normal.' }],
   },
   {
     between: ['zeetzi', 'ed'],
+    start: { kind: 'alliance', text: 'Theory and practice, in the same small engine room.' },
     stages: [{ book: 1, kind: 'alliance', text: 'Theory and practice, in the same small engine room.' }],
   },
   {
-    between: ['captain', 'hoid'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He left the keys behind, and the bills.' }],
+    between: ['crow', 'hoid'],
+    start: { kind: 'alliance', text: 'Hoid left her the keys, and the bills.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Hoid left her the keys, and the bills.' }],
   },
   {
-    between: ['captain', 'xisis'],
-    stages: [{ book: 1, kind: 'conflict', text: 'Every letter from him is an invoice.' }],
+    between: ['crow', 'xisis'],
+    stages: [
+      {
+        book: 1,
+        kind: 'conflict',
+        text: 'Crow belongs to him, by contract, and he has put her where she can watch his money.',
+      },
+    ],
   },
   {
     between: ['dakwara', 'dajer'],
-    stages: [{ book: 1, kind: 'conflict', text: 'It has never liked things that fly over its water.' }],
+    stages: [
+      { book: 1, kind: 'conflict', text: 'The Dakwara has never liked things that fly over its water.' },
+    ],
   },
   {
     between: ['dajer', 'ones-above'],
+    start: { kind: 'alliance', text: 'Dajer serves one half of them.' },
     stages: [
-      { book: 1, kind: 'alliance', text: 'He serves one half of them, and thinks that it is the only half.' },
+      {
+        book: 1,
+        kind: 'alliance',
+        text: 'Dajer serves one half of them, and thinks that it is the only half.',
+      },
     ],
   },
   {
@@ -273,12 +320,13 @@ export const bonds: Bond[] = [
   },
   {
     between: ['frost', 'hoid'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He has asked him to stop, in writing.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Frost has asked him to stop, in writing.' }],
   },
   {
     between: ['sak', 'kokerlii'],
+    start: { kind: 'alliance', text: 'Sak keeps to her own shoulder, and leaves the other one free.' },
     stages: [
-      { book: 1, kind: 'alliance', text: 'She keeps to her own shoulder, and leaves the other one free.' },
+      { book: 1, kind: 'alliance', text: 'Sak keeps to her own shoulder, and leaves the other one free.' },
     ],
   },
 ];

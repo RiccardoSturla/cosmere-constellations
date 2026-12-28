@@ -5,6 +5,8 @@ export const characters: Appearance[] = [
   {
     character: 'shai',
     name: 'Shai',
+    intro:
+      'A forger and a thief, waiting for her execution in a cell of the imperial palace. She was caught stealing from the emperor.',
     wiki: 'Shai',
     group: 'cell',
     weight: 10,
@@ -13,12 +15,15 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'Forger',
         text: 'She can persuade a table that it has always been beautiful. They catch her with a stolen sceptre and offer her a deal: a new soul for an emperor who has lost his, in a hundred days. Everybody knows that it cannot be done. She stays longer than she should, because it is the best thing she will ever make.',
+        powers: 'Forger: with a carved seal she rewrites the past of a thing, and it becomes something else.',
       },
     ],
   },
   {
     character: 'gaotona',
     name: 'Gaotona',
+    intro:
+      'The oldest of the five arbiters who govern for the emperor, and the only one who treats a prisoner with courtesy.',
     wiki: 'Gaotona',
     group: 'palace',
     weight: 7,
@@ -33,6 +38,7 @@ export const characters: Appearance[] = [
   {
     character: 'frava',
     name: 'Frava',
+    intro: 'One of the five arbiters, and the one who usually decides for the others.',
     wiki: 'Frava',
     group: 'palace',
     weight: 6,
@@ -47,6 +53,7 @@ export const characters: Appearance[] = [
   {
     character: 'ashravan',
     name: 'Ashravan',
+    intro: 'The emperor of the Rose Empire. He was attacked, and the palace hides how badly.',
     wiki: 'Ashravan',
     group: 'palace',
     weight: 7,
@@ -61,6 +68,7 @@ export const characters: Appearance[] = [
   {
     character: 'kurshina',
     name: 'Kurshina',
+    intro: 'The empress, killed in the attack on her husband.',
     group: 'palace',
     weight: 2,
     diesIn: 1,
@@ -75,6 +83,7 @@ export const characters: Appearance[] = [
   {
     character: 'zu',
     name: 'Zu',
+    intro: 'The captain of the guards who watch Shai: high-born, proud, and not fond of her.',
     wiki: 'Zu',
     group: 'cell',
     weight: 4,
@@ -89,6 +98,7 @@ export const characters: Appearance[] = [
   {
     character: 'hurli',
     name: 'Hurli',
+    intro: "One of the guards at Shai's door, fond of cards and of talking.",
     group: 'cell',
     weight: 2,
     entries: [
@@ -102,6 +112,7 @@ export const characters: Appearance[] = [
   {
     character: 'bloodsealer',
     name: 'The Bloodsealer',
+    intro: "A man in a robe who comes every day to renew the seal on Shai's door.",
     wiki: 'Bloodsealer',
     group: 'cell',
     weight: 4,
@@ -110,6 +121,7 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'The other craft',
         text: 'Every day he paints her door with her own blood, so that his creatures can find her. He is paid, and he enjoys it.',
+        powers: "Bloodsealer: with somebody's blood he can lock them in, or send the dead after them.",
       },
     ],
   },

@@ -1,5 +1,8 @@
 import type { Atlas } from './types';
 
+/** A bond is read on the page of both people, so who does what has to be said by name. */
+const UNCLEAR = /^(He|She|His|Her|Him|It|Its) /;
+
 /** Finds mistakes in the data. An empty list means the atlas is sound. */
 export function validate(atlas: Atlas): string[] {
   const problems: string[] = [];
@@ -31,6 +34,7 @@ export function validate(atlas: Atlas): string[] {
       first.set(key, a.entries[0]?.book ?? 0);
       homes.set(a.character, [...(homes.get(a.character) ?? []), key]);
       if (!saga.groups.some((g) => g.id === a.group)) say(a.character, `unknown group "${a.group}"`);
+      if (!a.intro.trim()) say(a.character, 'has no intro');
       if (a.weight < 1 || a.weight > 10) say(a.character, 'weight must be from 1 to 10');
       if (a.diesIn !== undefined && (a.diesIn < 1 || a.diesIn > last)) say(a.character, 'wrong diesIn');
       rising(
@@ -39,7 +43,7 @@ export function validate(atlas: Atlas): string[] {
       );
     }
     const pairs = new Set<string>();
-    for (const { between, stages } of saga.bonds) {
+    for (const { between, start, stages } of saga.bonds) {
       const where = between.join('~');
       const pair = [...between].sort().join('~');
       if (between[0] === between[1]) say(where, 'joins a character to itself');
@@ -49,6 +53,9 @@ export function validate(atlas: Atlas): string[] {
         where,
         stages.map((s) => s.book),
       );
+      for (const { text } of start ? [start, ...stages] : stages) {
+        if (UNCLEAR.test(text)) say(where, `does not say who: "${text}"`);
+      }
       for (const id of between) {
         const from = first.get(`${saga.id}/${id}`);
         if (from === undefined) say(where, `unknown character "${id}"`);

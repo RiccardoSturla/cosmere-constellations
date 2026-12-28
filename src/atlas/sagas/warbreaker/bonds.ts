@@ -3,6 +3,10 @@ import type { Bond } from '../../types';
 export const bonds: Bond[] = [
   {
     between: ['siri', 'vivenna'],
+    start: {
+      kind: 'family',
+      text: 'Sisters. One was trained for a wedding, and the other one is sent to it.',
+    },
     stages: [
       {
         book: 1,
@@ -13,83 +17,124 @@ export const bonds: Bond[] = [
   },
   {
     between: ['siri', 'dedelin'],
+    start: { kind: 'family', text: 'Father and daughter.' },
     stages: [
-      { book: 1, kind: 'family', text: 'He sends her because he can bear to lose her, and she knows it.' },
+      {
+        book: 1,
+        kind: 'family',
+        text: 'Dedelin sends Siri because he can bear to lose her, and she knows it.',
+      },
     ],
   },
   {
     between: ['siri', 'susebron'],
+    start: { kind: 'love', text: 'The bride is terrified of the groom.' },
     stages: [
       { book: 1, kind: 'love', text: 'They were a treaty. Then they were two people with a picture book.' },
     ],
   },
   {
     between: ['siri', 'treledees'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He explains her duty to her as one explains a machine.' }],
+    start: { kind: 'conflict', text: 'Treledees explains her duty to her as one explains a machine.' },
+    stages: [
+      { book: 1, kind: 'conflict', text: 'Treledees explains her duty to Siri as one explains a machine.' },
+    ],
   },
   {
     between: ['siri', 'bluefingers'],
+    start: { kind: 'alliance', text: 'Bluefingers is the only one in the palace who gives her advice.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'He warns her about the priests, and it is true that somebody wants her dead.',
+        text: 'Bluefingers warns her about the priests, and it is true that somebody wants her dead.',
       },
     ],
   },
   {
     between: ['siri', 'lightsong'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He teases her, and watches over her more than he admits.' }],
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Lightsong teases Siri, and watches over her more than he admits.' },
+    ],
   },
   {
     between: ['siri', 'hoid'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She asks for a story, and gets a warning.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Siri asks for a story, and gets a warning.' }],
   },
   {
     between: ['siri', 'mab'],
+    start: { kind: 'alliance', text: 'The kitchen was the best room in the palace.' },
     stages: [{ book: 1, kind: 'alliance', text: 'The kitchen was the best room in the palace.' }],
   },
   {
     between: ['siri', 'ridger'],
-    stages: [{ book: 1, kind: 'family', text: 'She was the sister who climbed out of windows.' }],
+    start: { kind: 'family', text: 'Brother and sister.' },
+    stages: [{ book: 1, kind: 'family', text: 'Siri was the sister who climbed out of windows.' }],
   },
   {
     between: ['vivenna', 'dedelin'],
+    start: { kind: 'family', text: 'Vivenna is his favourite daughter.' },
     stages: [
-      { book: 1, kind: 'family', text: 'His favourite, and that is why she is not the one who left.' },
+      {
+        book: 1,
+        kind: 'family',
+        text: 'Vivenna is his favourite, and that is why she is not the one who left.',
+      },
     ],
   },
   {
     between: ['vivenna', 'fafen'],
-    stages: [{ book: 1, kind: 'family', text: 'She taught her the prayers, and the patience.' }],
+    start: { kind: 'family', text: 'Sisters.' },
+    stages: [{ book: 1, kind: 'family', text: 'Vivenna taught Fafen the prayers, and the patience.' }],
   },
   {
     between: ['vivenna', 'parlin'],
+    start: { kind: 'alliance', text: 'Parlin follows her without asking why.' },
     stages: [
-      { book: 1, kind: 'alliance', text: 'He follows her without asking why, and he should have asked.' },
+      {
+        book: 1,
+        kind: 'alliance',
+        text: 'Parlin follows Vivenna without asking why, and he should have asked.',
+      },
     ],
   },
   {
     between: ['vivenna', 'lemex'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He dies, and she wakes up with his crime inside her.' }],
+    stages: [
+      { book: 1, kind: 'conflict', text: 'Lemex dies, and Vivenna wakes up with his crime inside her.' },
+    ],
   },
   {
     between: ['vivenna', 'denth'],
+    start: { kind: 'alliance', text: 'Denth makes her laugh, and tells her how the city works.' },
     stages: [
-      { book: 1, kind: 'conflict', text: 'He was the first friend she made in the city, and the worst.' },
+      {
+        book: 1,
+        kind: 'conflict',
+        text: 'Denth was the first friend Vivenna made in the city, and the worst.',
+      },
     ],
   },
   {
     between: ['vivenna', 'tonk-fah'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He made her laugh. She finds out what was in the cellar.' }],
+    stages: [
+      {
+        book: 1,
+        kind: 'conflict',
+        text: 'Tonk Fah made her laugh. Then Vivenna finds out what was in the cellar.',
+      },
+    ],
   },
   {
     between: ['vivenna', 'jewels'],
+    start: { kind: 'conflict', text: 'Two faiths that find each other obscene.' },
     stages: [{ book: 1, kind: 'conflict', text: 'Two faiths that find each other obscene.' }],
   },
   {
     between: ['vivenna', 'clod'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She is afraid of him, and he gives her a chance to run.' }],
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Vivenna is afraid of Clod, and he gives her a chance to run.' },
+    ],
   },
   {
     between: ['vivenna', 'vasher'],
@@ -97,37 +142,46 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'mentor',
-        text: 'He is rude, he is impossible, and he teaches her to wake up a cloak.',
+        text: 'Vasher is rude, he is impossible, and he teaches Vivenna to wake up a cloak.',
       },
     ],
   },
   {
     between: ['vivenna', 'nightblood'],
-    stages: [{ book: 1, kind: 'conflict', text: 'It likes her very much. She is sick when she touches it.' }],
-  },
-  {
-    between: ['dedelin', 'lemex'],
-    stages: [{ book: 1, kind: 'alliance', text: 'A king, and the last of his spies.' }],
-  },
-  {
-    between: ['dedelin', 'fafen'],
-    stages: [
-      { book: 1, kind: 'family', text: 'She is his daughter too, and she is not part of any treaty.' },
-    ],
-  },
-  {
-    between: ['susebron', 'treledees'],
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'They took his voice so that he could not use his power, and called it devotion.',
+        text: 'The sword likes Vivenna very much. She is sick when she touches it.',
+      },
+    ],
+  },
+  {
+    between: ['dedelin', 'lemex'],
+    start: { kind: 'alliance', text: 'A king, and the last of his spies.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'A king, and the last of his spies.' }],
+  },
+  {
+    between: ['dedelin', 'fafen'],
+    start: { kind: 'family', text: 'Father and daughter.' },
+    stages: [
+      { book: 1, kind: 'family', text: 'Fafen is his daughter too, and she is not part of any treaty.' },
+    ],
+  },
+  {
+    between: ['susebron', 'treledees'],
+    start: { kind: 'alliance', text: 'Treledees leads the priests who speak for the God King.' },
+    stages: [
+      {
+        book: 1,
+        kind: 'conflict',
+        text: "The priests took the God King's voice so that he could not use his power, and called it devotion.",
       },
     ],
   },
   {
     between: ['susebron', 'bluefingers'],
-    stages: [{ book: 1, kind: 'conflict', text: 'The secretary knows every key in the palace.' }],
+    stages: [{ book: 1, kind: 'conflict', text: "The secretary knows every key in the God King's palace." }],
   },
   {
     between: ['susebron', 'lightsong'],
@@ -141,10 +195,12 @@ export const bonds: Bond[] = [
   },
   {
     between: ['lightsong', 'llarimar'],
+    start: { kind: 'alliance', text: 'A god who jokes, and a priest who takes notes.' },
     stages: [{ book: 1, kind: 'family', text: 'Priest and god. Before that, two brothers in a boat.' }],
   },
   {
     between: ['lightsong', 'blushweaver'],
+    start: { kind: 'love', text: 'They joke about it every day, so that neither has to say it.' },
     stages: [{ book: 1, kind: 'love', text: 'They joke about it every day, so that neither has to say it.' }],
   },
   {
@@ -153,14 +209,18 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'She has refused him for years. This time he comes without a joke.',
+        text: 'Allmother has refused him for years. This time Lightsong comes without a joke.',
       },
     ],
   },
   {
     between: ['lightsong', 'mercystar'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He plays the detective in her palace, and she plays the victim.' },
+      {
+        book: 1,
+        kind: 'alliance',
+        text: 'Lightsong plays the detective in her palace, and Mercystar plays the victim.',
+      },
     ],
   },
   {
@@ -169,15 +229,17 @@ export const bonds: Bond[] = [
   },
   {
     between: ['lightsong', 'bluefingers'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He sees who has won only when he is already in a cage.' }],
+    stages: [
+      { book: 1, kind: 'conflict', text: 'Lightsong sees who has won only when he is already in a cage.' },
+    ],
   },
   {
     between: ['blushweaver', 'bluefingers'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She dies to prove that he is serious.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Bluefingers has her killed to prove that he is serious.' }],
   },
   {
     between: ['blushweaver', 'hopefinder'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She collects the words that wake an army.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Blushweaver collects the words that wake an army.' }],
   },
   {
     between: ['blushweaver', 'allmother'],
@@ -189,17 +251,17 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: "He pays, and the mercenary makes it look like somebody else's war.",
+        text: "Bluefingers pays, and the mercenary makes it look like somebody else's war.",
       },
     ],
   },
   {
     between: ['treledees', 'bluefingers'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He never looked at his own secretary.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Treledees never looked at his own secretary.' }],
   },
   {
     between: ['nanrovah', 'denth'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He holds his daughter in a cellar.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Denth holds his daughter in a cellar.' }],
   },
   {
     between: ['nanrovah', 'vasher'],
@@ -207,10 +269,12 @@ export const bonds: Bond[] = [
   },
   {
     between: ['vasher', 'nightblood'],
-    stages: [{ book: 1, kind: 'family', text: 'He made it, and he has to carry it.' }],
+    start: { kind: 'alliance', text: 'Vasher carries the sword, and tells it to be quiet.' },
+    stages: [{ book: 1, kind: 'family', text: 'Vasher made it, and he has to carry it.' }],
   },
   {
     between: ['vasher', 'denth'],
+    start: { kind: 'conflict', text: 'They know each other, and it is an old story.' },
     stages: [
       { book: 1, kind: 'conflict', text: "Friends, once. One of them killed the other one's sister." },
     ],
@@ -221,22 +285,24 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'love',
-        text: 'He loved her, and he killed her so that there would never be a second sword.',
+        text: 'Vasher loved Shashara, and he killed her so that there would never be a second sword.',
       },
     ],
   },
   {
     between: ['vasher', 'arsteel'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He killed him in a duel, and will not say how.' }],
+    start: { kind: 'conflict', text: 'People say that Vasher killed him.' },
+    stages: [{ book: 1, kind: 'conflict', text: 'Vasher killed him in a duel, and will not say how.' }],
   },
   {
     between: ['vasher', 'vahr'],
+    start: { kind: 'conflict', text: 'A bargain in a cell.' },
     stages: [{ book: 1, kind: 'conflict', text: 'A bargain in a cell, and a quick end.' }],
   },
   {
     between: ['vasher', 'susebron'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He gives a king the secret of the statues in his streets.' },
+      { book: 1, kind: 'alliance', text: 'Vasher gives a king the secret of the statues in his streets.' },
     ],
   },
   {
@@ -247,20 +313,23 @@ export const bonds: Bond[] = [
   },
   {
     between: ['denth', 'tonk-fah'],
+    start: { kind: 'alliance', text: 'Partners for years.' },
     stages: [
       { book: 1, kind: 'alliance', text: "Two old friends, and one of them holds the other one's leash." },
     ],
   },
   {
     between: ['denth', 'jewels'],
+    start: { kind: 'alliance', text: 'Jewels works for him, and believes in the work.' },
     stages: [
-      { book: 1, kind: 'alliance', text: 'She believes in the work. She does not ask what the work is.' },
+      { book: 1, kind: 'alliance', text: 'Jewels believes in the work. She does not ask what the work is.' },
     ],
   },
-  { between: ['denth', 'shashara'], stages: [{ book: 1, kind: 'family', text: 'His sister.' }] },
+  { between: ['denth', 'shashara'], stages: [{ book: 1, kind: 'family', text: 'Shashara was his sister.' }] },
   {
     between: ['denth', 'arsteel'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He misses him, and has made a purpose of it.' }],
+    start: { kind: 'alliance', text: 'A friend whom Denth has not finished mourning.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Denth misses him, and has made a purpose of it.' }],
   },
   {
     between: ['denth', 'parlin'],
@@ -268,10 +337,11 @@ export const bonds: Bond[] = [
   },
   {
     between: ['jewels', 'clod'],
-    stages: [{ book: 1, kind: 'love', text: 'She talks to him as if he could answer.' }],
+    start: { kind: 'alliance', text: 'Jewels looks after him, and corrects anybody who calls him a thing.' },
+    stages: [{ book: 1, kind: 'love', text: 'Jewels talks to Clod as if he could answer.' }],
   },
   {
     between: ['nightblood', 'shashara'],
-    stages: [{ book: 1, kind: 'family', text: 'She gave it life, and only one order.' }],
+    stages: [{ book: 1, kind: 'family', text: 'Shashara gave it life, and only one order.' }],
   },
 ];

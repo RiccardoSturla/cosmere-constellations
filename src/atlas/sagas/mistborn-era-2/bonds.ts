@@ -3,37 +3,58 @@ import type { Bond } from '../../types';
 export const bonds: Bond[] = [
   {
     between: ['wax', 'wayne'],
+    start: {
+      kind: 'alliance',
+      text: 'Partners since the Roughs. One of them has a plan, the other one has a hat.',
+    },
     stages: [
       {
         book: 1,
         kind: 'alliance',
         text: 'Partners since the Roughs. One of them has a plan, the other one has a hat.',
       },
-      { book: 2, kind: 'alliance', text: 'He goes after Wax when Wax stops being careful.' },
-      { book: 4, kind: 'alliance', text: 'Wayne pushes him off the ship and stays there.' },
+      { book: 2, kind: 'alliance', text: 'Wayne goes after Wax when Wax stops being careful.' },
+      { book: 4, kind: 'alliance', text: 'Wayne pushes Wax off the ship and stays there.' },
     ],
   },
   {
     between: ['wax', 'marasi'],
+    start: {
+      kind: 'alliance',
+      text: 'Marasi has read about all his cases, and blushes when Wax speaks to her.',
+    },
     stages: [
-      { book: 1, kind: 'mentor', text: 'She has read about all his cases. He turns down the rest, kindly.' },
+      {
+        book: 1,
+        kind: 'mentor',
+        text: 'Marasi has read about all his cases. Wax teaches her what the books leave out, and turns down the rest, kindly.',
+      },
       { book: 2, kind: 'alliance', text: 'They work well together, now that nobody is blushing.' },
-      { book: 4, kind: 'alliance', text: 'She leads her own cases, and he comes when she calls.' },
+      { book: 4, kind: 'alliance', text: 'Marasi leads her own cases, and Wax comes when she calls.' },
     ],
   },
   {
     between: ['wax', 'steris'],
+    start: { kind: 'love', text: 'A contract, with clauses. Neither of them has mentioned love.' },
     stages: [
       { book: 1, kind: 'love', text: 'A contract, with clauses. It is signed before the first kiss.' },
-      { book: 2, kind: 'love', text: 'She stays beside him while he mourns another woman.' },
-      { book: 3, kind: 'love', text: 'He tells her that he loves her, and he is as surprised as she is.' },
+      { book: 2, kind: 'love', text: 'Steris stays beside Wax while he mourns another woman.' },
+      {
+        book: 3,
+        kind: 'love',
+        text: 'Wax tells Steris that he loves her, and he is as surprised as she is.',
+      },
       { book: 4, kind: 'love', text: 'Two children, one timetable, and a great deal of joy.' },
     ],
   },
   {
     between: ['wax', 'ranette'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'She keeps his guns better than he keeps his promises to visit.' },
+      {
+        book: 1,
+        kind: 'alliance',
+        text: 'Ranette keeps his guns better than Wax keeps his promises to visit.',
+      },
     ],
   },
   {
@@ -48,6 +69,7 @@ export const bonds: Bond[] = [
   },
   {
     between: ['wax', 'tillaume'],
+    start: { kind: 'alliance', text: 'The butler of his house, and one of the few who came with it.' },
     stages: [
       {
         book: 1,
@@ -58,32 +80,40 @@ export const bonds: Bond[] = [
   },
   {
     between: ['wax', 'vwafendal'],
+    start: { kind: 'family', text: 'Wax is her grandson, who left the Village and came back with a badge.' },
     stages: [
-      { book: 2, kind: 'family', text: 'Her grandson, who left the Village and came back with a badge.' },
+      {
+        book: 2,
+        kind: 'family',
+        text: 'Wax is her grandson, who left the Village and came back with a badge.',
+      },
     ],
   },
   {
     between: ['wax', 'max'],
+    start: { kind: 'family', text: 'Father and son.' },
     stages: [
       {
         book: 4,
         kind: 'family',
-        text: 'His son, who can already hit a target that he should not be aiming at.',
+        text: 'Max is his son, who can already hit a target that he should not be aiming at.',
       },
     ],
   },
   {
     between: ['wax', 'little-tindwyl'],
-    stages: [{ book: 4, kind: 'family', text: 'He sings to her badly.' }],
+    start: { kind: 'family', text: 'Father and daughter.' },
+    stages: [{ book: 4, kind: 'family', text: 'Wax sings to her badly.' }],
   },
   {
     between: ['wax', 'paalm'],
+    start: { kind: 'love', text: 'The two hunt criminals together, and love each other.' },
     stages: [
-      { book: 1, kind: 'love', text: 'He loved her, and he fired the shot.' },
+      { book: 1, kind: 'love', text: 'Wax loved her, and he fired the shot.' },
       {
         book: 2,
         kind: 'conflict',
-        text: 'He hunts a killer and finds Lessie under her face. He loses her a second time.',
+        text: 'Wax hunts a killer and finds Lessie under her face. He loses her a second time.',
       },
     ],
   },
@@ -95,12 +125,13 @@ export const bonds: Bond[] = [
         kind: 'alliance',
         text: 'An honest constable and a lord with a badge, on the same side of a riot.',
       },
-      { book: 3, kind: 'alliance', text: 'The governor sends him where he cannot go himself.' },
+      { book: 3, kind: 'alliance', text: 'Governor Aradel sends Wax where he cannot go himself.' },
     ],
   },
   {
     between: ['wax', 'brettin'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He does not want a lord on his crime scene.' }],
+    start: { kind: 'conflict', text: 'Brettin does not want a lord on his crime scene.' },
+    stages: [{ book: 1, kind: 'conflict', text: 'Brettin does not want a lord on his crime scene.' }],
   },
   {
     between: ['wax', 'innate'],
@@ -108,19 +139,21 @@ export const bonds: Bond[] = [
   },
   {
     between: ['wax', 'hoid'],
+    start: { kind: 'alliance', text: 'Wax hired him without asking many questions.' },
     stages: [
-      { book: 2, kind: 'alliance', text: 'He hired him without asking many questions.' },
-      { book: 3, kind: 'alliance', text: 'He gives him a note, and gets a mystery as change.' },
-      { book: 4, kind: 'alliance', text: 'He still has no idea who drives his car.' },
+      { book: 2, kind: 'alliance', text: 'Wax hired Hoid without asking many questions.' },
+      { book: 3, kind: 'alliance', text: 'Wax gives a beggar a note, and gets a mystery as change.' },
+      { book: 4, kind: 'alliance', text: 'Wax still has no idea who drives his car.' },
     ],
   },
   {
     between: ['wax', 'bloody-tan'],
+    start: { kind: 'conflict', text: 'Wax has followed this murderer for days, across half of the Roughs.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'He follows him into a church, and nothing is the same after that.',
+        text: 'Wax follows Tan into a church, and nothing is the same after that.',
       },
     ],
   },
@@ -140,31 +173,40 @@ export const bonds: Bond[] = [
   },
   {
     between: ['wax', 'edwarn'],
+    start: {
+      kind: 'family',
+      text: 'Edwarn was his uncle and his predecessor. Wax has inherited the title, and the debts.',
+    },
     stages: [
-      { book: 1, kind: 'family', text: 'His uncle, dead in an accident, sends his regards.' },
+      { book: 1, kind: 'family', text: 'Edwarn, his uncle, dead in an accident, sends his regards.' },
       { book: 2, kind: 'conflict', text: 'A truce that nobody intends to keep.' },
-      { book: 3, kind: 'conflict', text: 'He takes him home in chains, to a cell that is not safe enough.' },
+      {
+        book: 3,
+        kind: 'conflict',
+        text: 'Wax takes his uncle home in chains, to a cell that is not safe enough.',
+      },
     ],
   },
   {
     between: ['wax', 'telsin'],
+    start: { kind: 'family', text: 'Brother and sister. Wax has been told that she is alive.' },
     stages: [
       {
         book: 3,
         kind: 'conflict',
-        text: 'He comes to save his sister. She shoots him and leaves him in a pit.',
+        text: 'Wax comes to save his sister. She shoots him and leaves him in a pit.',
       },
       { book: 4, kind: 'conflict', text: 'A brother and a sister, two gods, one bomb.' },
     ],
   },
   {
     between: ['wax', 'kelesina'],
-    stages: [{ book: 3, kind: 'conflict', text: 'She is murdered so that he can be accused.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'Kelesina is murdered so that Wax can be accused.' }],
   },
   {
     between: ['wax', 'melaan'],
     stages: [
-      { book: 2, kind: 'alliance', text: 'She saves him from an ambush, and introduces herself later.' },
+      { book: 2, kind: 'alliance', text: 'MeLaan saves Wax from an ambush, and introduces herself later.' },
     ],
   },
   {
@@ -175,14 +217,15 @@ export const bonds: Bond[] = [
   },
   {
     between: ['wax', 'vendell'],
+    start: { kind: 'alliance', text: 'VenDell has a mission for Wax, and photographs to convince him.' },
     stages: [
-      { book: 3, kind: 'alliance', text: 'He says no to him, then he sees the photograph.' },
+      { book: 3, kind: 'alliance', text: 'Wax says no to VenDell, then he sees the photograph.' },
       { book: 4, kind: 'alliance', text: 'A present for the laboratory.' },
     ],
   },
   {
     between: ['wax', 'allik'],
-    stages: [{ book: 3, kind: 'alliance', text: 'His steel makes the ship fly.' }],
+    stages: [{ book: 3, kind: 'alliance', text: "Wax's steel makes Allik's ship fly." }],
   },
   {
     between: ['wax', 'khriss'],
@@ -190,71 +233,89 @@ export const bonds: Bond[] = [
   },
   {
     between: ['wax', 'sazed'],
+    start: {
+      kind: 'mentor',
+      text: 'Wax wears an earring to pray to Harmony, and does not expect an answer.',
+    },
     stages: [
-      { book: 1, kind: 'mentor', text: 'He prays with an earring, and does not expect an answer.' },
+      { book: 1, kind: 'mentor', text: 'Wax prays with an earring, and does not expect an answer.' },
       {
         book: 2,
         kind: 'conflict',
         text: 'The answer comes, and it hides the only thing that he needed to know.',
       },
-      { book: 3, kind: 'alliance', text: 'They talk between life and death, and he chooses to go back.' },
-      { book: 4, kind: 'alliance', text: 'The sword of a god who cannot strike.' },
+      { book: 3, kind: 'alliance', text: 'They talk between life and death, and Wax chooses to go back.' },
+      { book: 4, kind: 'alliance', text: 'Wax is the sword of a god who cannot strike.' },
     ],
   },
   {
     between: ['wayne', 'marasi'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He teases her, and saves her a seat.' },
+      { book: 1, kind: 'alliance', text: 'Wayne teases Marasi, and saves her a seat.' },
       { book: 4, kind: 'alliance', text: 'They are partners in the constables, and she writes the reports.' },
     ],
   },
   {
     between: ['wayne', 'steris'],
+    start: { kind: 'conflict', text: 'Wayne has decided that Steris is not good enough for Wax.' },
     stages: [
-      { book: 1, kind: 'conflict', text: 'He has decided that she is not good enough for Wax.' },
-      { book: 3, kind: 'alliance', text: 'She turns out to be odder than he is. That changes everything.' },
-      { book: 4, kind: 'family', text: 'She cries for him as one cries for a brother.' },
+      { book: 1, kind: 'conflict', text: 'Wayne has decided that Steris is not good enough for Wax.' },
+      {
+        book: 3,
+        kind: 'alliance',
+        text: 'Steris turns out to be odder than Wayne is. That changes everything.',
+      },
+      { book: 4, kind: 'family', text: 'Steris cries for Wayne as one cries for a brother.' },
     ],
   },
   {
     between: ['wayne', 'ranette'],
     stages: [
-      { book: 1, kind: 'love', text: 'He loves her. She has a shotgun, and prefers women.' },
-      { book: 4, kind: 'alliance', text: 'He finally lets it go, and says so.' },
+      { book: 1, kind: 'love', text: 'Wayne loves Ranette. She has a shotgun, and prefers women.' },
+      { book: 4, kind: 'alliance', text: 'Wayne finally lets it go, and says so.' },
     ],
   },
   {
     between: ['wayne', 'allriandre'],
+    start: {
+      kind: 'conflict',
+      text: 'Every month Wayne brings her money, and stands there while she hates him.',
+    },
     stages: [
       {
         book: 2,
         kind: 'conflict',
-        text: 'He killed her father. He brings money, and stands there while she hates him.',
+        text: 'Wayne killed her father. He brings money, and stands there while Allriandre hates him.',
       },
-      { book: 4, kind: 'alliance', text: 'His last gift comes without a visit.' },
+      { book: 4, kind: 'alliance', text: "Wayne's last gift comes without a visit." },
     ],
   },
   {
     between: ['wayne', 'sophi'],
     stages: [
-      { book: 2, kind: 'alliance', text: 'He is the only one in the hall who stays to listen.' },
-      { book: 4, kind: 'alliance', text: 'She has made him rich, and he does not know what to do about it.' },
+      { book: 2, kind: 'alliance', text: 'Wayne is the only one in the hall who stays to listen.' },
+      {
+        book: 4,
+        kind: 'alliance',
+        text: 'Sophi has made Wayne rich, and he does not know what to do about it.',
+      },
     ],
   },
   {
     between: ['wayne', 'melaan'],
     stages: [
       { book: 3, kind: 'love', text: 'Two people who wear other people, and like what is under it.' },
-      { book: 4, kind: 'love', text: 'She says goodbye in person. He says that it is all right.' },
+      { book: 4, kind: 'love', text: 'MeLaan says goodbye in person. Wayne says that it is all right.' },
     ],
   },
   {
     between: ['wayne', 'hoid'],
-    stages: [{ book: 2, kind: 'alliance', text: 'He rides on the roof, with a colleague in the arts.' }],
+    stages: [{ book: 2, kind: 'alliance', text: 'Wayne rides on the roof, with a colleague in the arts.' }],
   },
   {
     between: ['wayne', 'max'],
-    stages: [{ book: 4, kind: 'family', text: 'The uncle whom no parent would choose.' }],
+    start: { kind: 'family', text: 'Wayne is the uncle whom no parent would choose.' },
+    stages: [{ book: 4, kind: 'family', text: 'Wayne is the uncle whom no parent would choose.' }],
   },
   {
     between: ['wayne', 'miles'],
@@ -262,22 +323,31 @@ export const bonds: Bond[] = [
   },
   {
     between: ['wayne', 'telsin'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He thinks he has killed her. He counted wrong.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'Wayne thinks he has killed Telsin. He counted wrong.' }],
   },
   {
     between: ['wayne', 'dumad'],
-    stages: [{ book: 4, kind: 'conflict', text: 'Somebody took his gifts and forgot the jokes.' }],
+    stages: [
+      { book: 4, kind: 'conflict', text: 'Dumad was given the same gifts as Wayne, and none of the jokes.' },
+    ],
   },
   {
     between: ['wayne', 'reddi'],
-    stages: [{ book: 4, kind: 'alliance', text: 'His commander has stopped counting the missing hats.' }],
+    stages: [
+      {
+        book: 4,
+        kind: 'alliance',
+        text: 'Reddi is his commander now, and has stopped counting the missing hats.',
+      },
+    ],
   },
   {
     between: ['wayne', 'tillaume'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He drinks the tea that was meant for Wax.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Wayne notices that something is wrong with the tea.' }],
   },
   {
     between: ['marasi', 'steris'],
+    start: { kind: 'family', text: 'The world is told that they are cousins.' },
     stages: [
       { book: 1, kind: 'family', text: 'Half-sisters. The world says cousins.' },
       {
@@ -289,7 +359,14 @@ export const bonds: Bond[] = [
   },
   {
     between: ['marasi', 'lord-harms'],
-    stages: [{ book: 1, kind: 'family', text: 'He pays for her studies, and does not say why in public.' }],
+    start: { kind: 'family', text: 'Lord Harms pays for her studies, and does not say why in public.' },
+    stages: [
+      {
+        book: 1,
+        kind: 'family',
+        text: 'Lord Harms pays for her studies, and does not say in public that Marasi is his daughter.',
+      },
+    ],
   },
   {
     between: ['marasi', 'marsh'],
@@ -297,50 +374,62 @@ export const bonds: Bond[] = [
   },
   {
     between: ['marasi', 'aradel'],
-    stages: [{ book: 2, kind: 'mentor', text: 'He took her on because she was the best one.' }],
+    start: { kind: 'mentor', text: 'Aradel took Marasi on because she was the best one.' },
+    stages: [{ book: 2, kind: 'mentor', text: 'Aradel took Marasi on because she was the best one.' }],
   },
   {
     between: ['marasi', 'reddi'],
+    start: { kind: 'conflict', text: 'Reddi thinks that Marasi stole his place.' },
     stages: [
-      { book: 2, kind: 'conflict', text: 'He thinks that she stole his place.' },
-      { book: 4, kind: 'alliance', text: 'He sends her on the difficult cases, because he trusts her.' },
+      { book: 2, kind: 'conflict', text: 'Reddi thinks that Marasi stole his place.' },
+      {
+        book: 4,
+        kind: 'alliance',
+        text: 'Reddi sends Marasi on the difficult cases, because he trusts her.',
+      },
     ],
   },
   {
     between: ['marasi', 'miles'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She slows time around him for as long as it takes.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Marasi slows time around Miles for as long as it takes.' }],
   },
   {
     between: ['marasi', 'tarson'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He uses her as a shield, twice.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Tarson uses Marasi as a shield, twice.' }],
   },
   {
     between: ['marasi', 'innate'],
-    stages: [{ book: 2, kind: 'conflict', text: 'She finds his thefts in the statistics.' }],
+    stages: [{ book: 2, kind: 'conflict', text: 'Marasi finds his thefts in the statistics.' }],
   },
   {
     between: ['marasi', 'melaan'],
-    stages: [{ book: 2, kind: 'alliance', text: 'They give a dead governor one last speech.' }],
+    stages: [{ book: 2, kind: 'alliance', text: 'The two of them give a dead governor one last speech.' }],
   },
   {
     between: ['marasi', 'reluur'],
-    stages: [{ book: 3, kind: 'alliance', text: 'She promises to bring back the piece that he lost.' }],
+    stages: [
+      { book: 3, kind: 'alliance', text: 'Marasi promises to bring back the piece that ReLuur lost.' },
+    ],
   },
   {
     between: ['marasi', 'vendell'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He asks the right person, after Wax has said no.' }],
+    stages: [{ book: 3, kind: 'alliance', text: 'VenDell asks the right person, after Wax has said no.' }],
   },
   {
     between: ['marasi', 'allik'],
     stages: [
-      { book: 3, kind: 'alliance', text: 'She opens his cage, and he shares his chocolate.' },
-      { book: 4, kind: 'love', text: 'He bakes, she investigates, and it works.' },
+      { book: 3, kind: 'alliance', text: "Marasi opens Allik's cage, and he shares his chocolate." },
+      { book: 4, kind: 'love', text: 'Allik bakes, Marasi investigates, and it works.' },
     ],
   },
   {
     between: ['marasi', 'kelsier'],
     stages: [
-      { book: 4, kind: 'alliance', text: 'He offers her the truth about everything, and she turns it down.' },
+      {
+        book: 4,
+        kind: 'alliance',
+        text: 'Kelsier offers Marasi the truth about everything, and she turns it down.',
+      },
     ],
   },
   {
@@ -349,11 +438,13 @@ export const bonds: Bond[] = [
   },
   {
     between: ['marasi', 'twinsoul'],
-    stages: [{ book: 4, kind: 'alliance', text: 'He invites her to an adventure as if it were a dinner.' }],
+    stages: [
+      { book: 4, kind: 'alliance', text: 'TwinSoul invites Marasi to an adventure as if it were a dinner.' },
+    ],
   },
   {
     between: ['marasi', 'cycle'],
-    stages: [{ book: 4, kind: 'conflict', text: 'She goes through him to close the door.' }],
+    stages: [{ book: 4, kind: 'conflict', text: 'Marasi goes through him to close the door.' }],
   },
   {
     between: ['marasi', 'irich'],
@@ -361,31 +452,34 @@ export const bonds: Bond[] = [
       {
         book: 3,
         kind: 'conflict',
-        text: 'She walks through his laboratory, and sees what was done to the prisoners.',
+        text: 'Marasi walks through his laboratory, and sees what was done to the prisoners.',
       },
     ],
   },
   {
     between: ['steris', 'lord-harms'],
-    stages: [{ book: 1, kind: 'family', text: 'She has already forgiven him, in writing.' }],
+    start: { kind: 'family', text: 'Harms is her father. The contract was partly his idea.' },
+    stages: [{ book: 1, kind: 'family', text: 'Steris has already forgiven her father, in writing.' }],
   },
   {
     between: ['steris', 'max'],
-    stages: [{ book: 4, kind: 'family', text: 'She has a list for him too. It is longer every year.' }],
+    start: { kind: 'family', text: 'Mother and son.' },
+    stages: [{ book: 4, kind: 'family', text: 'Steris has a list for Max too. It is longer every year.' }],
   },
   {
     between: ['steris', 'little-tindwyl'],
+    start: { kind: 'family', text: 'Mother and daughter.' },
     stages: [
       {
         book: 4,
         kind: 'family',
-        text: 'Her mother, prepared for everything except how much she would love her.',
+        text: 'Steris was prepared for everything except how much she would love her daughter.',
       },
     ],
   },
   {
     between: ['steris', 'miles'],
-    stages: [{ book: 1, kind: 'conflict', text: 'His men take her from a wedding.' }],
+    stages: [{ book: 1, kind: 'conflict', text: "Miles's men take Steris from a wedding." }],
   },
   {
     between: ['steris', 'varlance'],
@@ -393,7 +487,7 @@ export const bonds: Bond[] = [
       {
         book: 4,
         kind: 'conflict',
-        text: 'He does not want to evacuate the city. She has the plan ready in her bag.',
+        text: 'The governor does not want to evacuate the city. Steris has the plan ready in her bag.',
       },
     ],
   },
@@ -403,38 +497,40 @@ export const bonds: Bond[] = [
   },
   {
     between: ['paalm', 'bloody-tan'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He holds her in front of him when the shot is fired.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Tan holds her in front of him when the shot is fired.' }],
   },
   {
     between: ['paalm', 'sazed'],
     stages: [
-      { book: 2, kind: 'conflict', text: 'She served him, and then she tore him out of her own body.' },
+      { book: 2, kind: 'conflict', text: 'Paalm served Harmony, and then she tore him out of her own body.' },
     ],
   },
   {
     between: ['paalm', 'innate'],
-    stages: [{ book: 2, kind: 'conflict', text: 'She wears him for longer than anybody noticed.' }],
+    stages: [{ book: 2, kind: 'conflict', text: 'Paalm wears him for longer than anybody noticed.' }],
   },
   {
     between: ['paalm', 'winsting'],
-    stages: [{ book: 2, kind: 'conflict', text: 'He is the first one that she kills.' }],
+    stages: [{ book: 2, kind: 'conflict', text: 'Winsting is the first one that Bleeder kills.' }],
   },
   {
     between: ['paalm', 'drim'],
-    stages: [{ book: 2, kind: 'conflict', text: 'She walks into the locked room.' }],
+    stages: [{ book: 2, kind: 'conflict', text: 'Paalm walks into the locked room that Drim is guarding.' }],
   },
   {
     between: ['paalm', 'idashwy'],
-    stages: [{ book: 2, kind: 'conflict', text: 'She takes her speed, with a spike.' }],
+    stages: [{ book: 2, kind: 'conflict', text: "Paalm takes Idashwy's speed, with a spike." }],
   },
   {
     between: ['paalm', 'father-bin'],
-    stages: [{ book: 2, kind: 'conflict', text: 'She kills him in the costume of the other church.' }],
+    stages: [
+      { book: 2, kind: 'conflict', text: 'Paalm kills the priest in the costume of the other church.' },
+    ],
   },
   {
     between: ['paalm', 'tensoon'],
     stages: [
-      { book: 2, kind: 'alliance', text: 'He knew her for centuries, and has to explain her to Wax.' },
+      { book: 2, kind: 'alliance', text: 'TenSoon knew Paalm for centuries, and has to explain her to Wax.' },
     ],
   },
   {
@@ -447,25 +543,32 @@ export const bonds: Bond[] = [
   },
   {
     between: ['innate', 'winsting'],
+    start: {
+      kind: 'family',
+      text: 'Brothers in politics: one has the votes, the other one has the price list.',
+    },
     stages: [
       { book: 2, kind: 'family', text: 'One of them has the votes, the other one has the price list.' },
     ],
   },
   {
     between: ['innate', 'drim'],
-    stages: [{ book: 2, kind: 'alliance', text: 'He guards a man who is no longer there.' }],
+    start: { kind: 'alliance', text: 'Drim would take a bullet for the governor.' },
+    stages: [{ book: 2, kind: 'alliance', text: 'Drim guards a man who is no longer there.' }],
   },
   {
     between: ['aradel', 'innate'],
-    stages: [{ book: 2, kind: 'conflict', text: 'He arrests him in front of the whole city.' }],
+    stages: [{ book: 2, kind: 'conflict', text: 'Aradel arrests the governor in front of the whole city.' }],
   },
   {
     between: ['reddi', 'aradel'],
-    stages: [{ book: 2, kind: 'alliance', text: 'He would follow him anywhere, and does.' }],
+    start: { kind: 'alliance', text: 'Reddi would follow him anywhere.' },
+    stages: [{ book: 2, kind: 'alliance', text: 'Reddi would follow Aradel anywhere, and does.' }],
   },
   {
     between: ['varlance', 'adawathwyn'],
-    stages: [{ book: 4, kind: 'alliance', text: 'He has the medals. She has the documents.' }],
+    start: { kind: 'alliance', text: 'Varlance has the medals. Adawathwyn has the documents.' },
+    stages: [{ book: 4, kind: 'alliance', text: 'Varlance has the medals. Adawathwyn has the documents.' }],
   },
   {
     between: ['miles', 'tarson'],
@@ -485,27 +588,33 @@ export const bonds: Bond[] = [
   },
   {
     between: ['miles', 'autonomy'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He dies with a promise about men of gold and red.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Miles dies with a promise about men of gold and red.' }],
   },
   {
     between: ['tillaume', 'edwarn'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He never stopped working for the old lord.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Tillaume never stopped working for the old lord.' }],
   },
   {
     between: ['edwarn', 'telsin'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He thought that he was the one in charge.' }],
+    stages: [{ book: 3, kind: 'alliance', text: 'Edwarn thought that he was the one in charge.' }],
   },
   {
     between: ['edwarn', 'kelesina'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He has her killed, and is not even in the room.' }],
+    stages: [{ book: 3, kind: 'conflict', text: 'Edwarn has her killed, and is not even in the room.' }],
   },
   {
     between: ['edwarn', 'irich'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He pays for the laboratory.' }],
+    stages: [{ book: 3, kind: 'alliance', text: 'Edwarn pays for the laboratory.' }],
   },
   {
     between: ['edwarn', 'autonomy'],
-    stages: [{ book: 3, kind: 'conflict', text: 'It sends a servant with red eyes to close his mouth.' }],
+    stages: [
+      {
+        book: 3,
+        kind: 'conflict',
+        text: 'The god of the red mist sends a servant with red eyes to close his mouth.',
+      },
+    ],
   },
   {
     between: ['telsin', 'autonomy'],
@@ -513,7 +622,7 @@ export const bonds: Bond[] = [
       {
         book: 4,
         kind: 'alliance',
-        text: 'She has a god inside her, for as long as it is convenient to the god.',
+        text: 'Telsin has a god inside her, for as long as it is convenient to the god.',
       },
     ],
   },
@@ -523,44 +632,57 @@ export const bonds: Bond[] = [
   },
   {
     between: ['telsin', 'cycle'],
-    stages: [{ book: 4, kind: 'alliance', text: 'He guards what she has built.' }],
+    stages: [{ book: 4, kind: 'alliance', text: 'The Cycle guards what Telsin has built.' }],
   },
   {
     between: ['telsin', 'getruda'],
-    stages: [{ book: 4, kind: 'alliance', text: 'She keeps a better brother in uniform.' }],
+    stages: [{ book: 4, kind: 'alliance', text: 'Telsin keeps a better brother in uniform.' }],
   },
   { between: ['getruda', 'dumad'], stages: [{ book: 4, kind: 'alliance', text: 'A pair made to measure.' }] },
   {
     between: ['wax', 'getruda'],
-    stages: [{ book: 4, kind: 'conflict', text: 'She has his powers, and none of his reasons.' }],
+    stages: [{ book: 4, kind: 'conflict', text: "Getruda has Wax's powers, and none of his reasons." }],
   },
   {
     between: ['melaan', 'tensoon'],
-    stages: [{ book: 2, kind: 'alliance', text: 'The first generations are not impressed by her. He is.' }],
+    stages: [
+      { book: 2, kind: 'alliance', text: 'The first generations are not impressed by MeLaan. TenSoon is.' },
+    ],
   },
   {
     between: ['melaan', 'sazed'],
+    start: { kind: 'alliance', text: 'MeLaan serves Harmony, and tells him when he is wrong.' },
     stages: [
-      { book: 2, kind: 'alliance', text: 'She serves him, and tells him when he is wrong.' },
-      { book: 4, kind: 'alliance', text: 'He sends her where he cannot go.' },
+      { book: 2, kind: 'alliance', text: 'MeLaan serves Harmony, and tells him when he is wrong.' },
+      { book: 4, kind: 'alliance', text: 'Harmony sends MeLaan where he cannot go.' },
     ],
   },
   {
     between: ['tensoon', 'sazed'],
-    stages: [{ book: 2, kind: 'alliance', text: 'He has guarded his people since the world began again.' }],
+    stages: [
+      {
+        book: 2,
+        kind: 'alliance',
+        text: 'TenSoon has guarded his people for Harmony since the world began again.',
+      },
+    ],
   },
   {
     between: ['vendell', 'reluur'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He takes care of a friend who cannot find his words.' }],
+    start: { kind: 'alliance', text: 'VenDell takes care of a friend who cannot find his words.' },
+    stages: [
+      { book: 3, kind: 'alliance', text: 'VenDell takes care of a friend who cannot find his words.' },
+    ],
   },
   {
     between: ['vendell', 'sazed'],
-    stages: [{ book: 3, kind: 'alliance', text: 'He speaks for a god who is busy.' }],
+    start: { kind: 'alliance', text: 'VenDell speaks for a god who is busy.' },
+    stages: [{ book: 3, kind: 'alliance', text: 'VenDell speaks for a god who is busy.' }],
   },
   {
     between: ['marsh', 'sazed'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'He has walked for him since the world began again.' },
+      { book: 1, kind: 'alliance', text: 'Ironeyes has walked for Harmony since the world began again.' },
       { book: 4, kind: 'alliance', text: 'They grow old together, in their own way.' },
     ],
   },
@@ -570,25 +692,33 @@ export const bonds: Bond[] = [
   },
   {
     between: ['allik', 'jordis'],
-    stages: [{ book: 3, kind: 'alliance', text: 'His captain, and what is left of his crew.' }],
+    stages: [
+      { book: 3, kind: 'alliance', text: 'Jordis is his captain, and leads what is left of his crew.' },
+    ],
   },
   {
     between: ['allik', 'irich'],
-    stages: [{ book: 3, kind: 'conflict', text: 'He kept them in cages, to see how the masks came off.' }],
+    stages: [
+      {
+        book: 3,
+        kind: 'conflict',
+        text: "Irich kept Allik's people in cages, to see how the masks came off.",
+      },
+    ],
   },
   {
     between: ['allik', 'kelsier'],
     stages: [
-      { book: 3, kind: 'alliance', text: 'His people owe their lives to a man with a spike in his eye.' },
+      { book: 3, kind: 'alliance', text: "Allik's people owe their lives to a man with a spike in his eye." },
     ],
   },
   {
     between: ['daal', 'adawathwyn'],
-    stages: [{ book: 4, kind: 'conflict', text: 'He negotiates, and she counts the threats.' }],
+    stages: [{ book: 4, kind: 'conflict', text: 'Daal negotiates, and Adawathwyn counts the threats.' }],
   },
   {
     between: ['daal', 'allik'],
-    stages: [{ book: 4, kind: 'conflict', text: 'He would like him to remember which side he is on.' }],
+    stages: [{ book: 4, kind: 'conflict', text: 'Daal would like Allik to remember which side he is on.' }],
   },
   {
     between: ['kelsier', 'sazed'],
@@ -602,7 +732,7 @@ export const bonds: Bond[] = [
   },
   {
     between: ['kelsier', 'shai'],
-    stages: [{ book: 4, kind: 'alliance', text: 'He leads, and she decides how to obey.' }],
+    stages: [{ book: 4, kind: 'alliance', text: 'Kelsier leads, and Moonlight decides how to obey.' }],
   },
   {
     between: ['kelsier', 'twinsoul'],
@@ -611,12 +741,16 @@ export const bonds: Bond[] = [
   {
     between: ['kelsier', 'kaise'],
     stages: [
-      { book: 4, kind: 'alliance', text: 'She keeps him in touch with the others, through a ball of light.' },
+      {
+        book: 4,
+        kind: 'alliance',
+        text: 'Kaise keeps him in touch with the others, through a ball of light.',
+      },
     ],
   },
   {
     between: ['kelsier', 'dlavil'],
-    stages: [{ book: 4, kind: 'alliance', text: 'One of the masks who report to him.' }],
+    stages: [{ book: 4, kind: 'alliance', text: 'Dlavil is one of the masks who report to him.' }],
   },
   {
     between: ['twinsoul', 'shai'],
@@ -631,11 +765,11 @@ export const bonds: Bond[] = [
   {
     between: ['sazed', 'autonomy'],
     stages: [
-      { book: 3, kind: 'conflict', text: 'It is coming, and he is holding the door.' },
+      { book: 3, kind: 'conflict', text: 'The red mist is coming, and Harmony is holding the door.' },
       {
         book: 4,
         kind: 'conflict',
-        text: 'She sees a god who is divided, and thinks that he will not be able to hit back.',
+        text: 'Autonomy sees a god who is divided, and thinks that he will not be able to hit back.',
       },
     ],
   },

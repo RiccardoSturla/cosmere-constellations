@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { atlas } from './atlas';
-import { buildGraph, findPath, isDead, knownEntries, linksOf, nameOf, sagaGraph, stageOf } from './graph';
+import {
+  alsoOf,
+  buildGraph,
+  findPath,
+  isDead,
+  isKnown,
+  isNew,
+  knownEntries,
+  linksOf,
+  nameOf,
+  powersOf,
+  sagaGraph,
+  stageOf,
+  stagesOf,
+} from './graph';
 import { layout } from './layout';
 import { roams, routes, trail, travellerAt, worldsOf } from './travellers';
 import { twoSagas } from './two-sagas.fixture';
@@ -27,22 +41,29 @@ describe('the published atlas', () => {
     expect(alone).toEqual([]);
   });
 
-  it('never names a hidden character in the texts of an earlier book', () => {
+  it('never names a hidden character to somebody who has read less, or is in the middle of a book', () => {
     const leaks: string[] = [];
     for (const { sky, saga } of skies) {
-      for (const { number } of saga.books.slice(0, -1)) {
-        const reading = { [saga.id]: number };
+      const halves = saga.books.flatMap(({ number }) => [number - 0.5, number]);
+      for (const read of halves) {
+        const reading = { [saga.id]: read };
         const secret = sky.stars.flatMap((s) => {
-          const known = knownEntries(s, reading);
-          return known.length && !known.at(-1)!.alias ? [] : [s.name.replace(/^The /, '').split(' ')[0]!];
+          if (isKnown(s, reading) && nameOf(s, reading) === s.name) return [];
+          return [s.name.replace(/^The /, '').split(' ')[0]!];
         });
         const texts = [
           ...sky.stars.flatMap((s) => knownEntries(s, reading).flatMap((e) => [e.role, e.text])),
-          ...sky.links.flatMap((l) => stageOf(l, reading)?.text ?? []),
+          ...sky.stars.filter((s) => isKnown(s, reading)).map((s) => s.intro),
+          ...sky.stars.flatMap((s) => [powersOf(s, reading) ?? '', ...alsoOf(s, reading)]),
+          ...sky.links.flatMap((l) => stagesOf(l, reading).map((s) => s.text)),
         ];
         for (const name of secret) {
           if (name === 'Human') continue;
-          leaks.push(...texts.filter((t) => new RegExp(`\\b${name}\\b`).test(t)).map((t) => `${name}: ${t}`));
+          leaks.push(
+            ...texts
+              .filter((t) => new RegExp(`\\b${name}\\b`).test(t))
+              .map((t) => `${saga.id} ${read}, ${name}: ${t}`),
+          );
         }
       }
     }
@@ -71,6 +92,43 @@ describe('reading progress', () => {
   it('marks the dead only from the book in which they die', () => {
     expect(isDead(star('elend'), finished(2))).toBe(false);
     expect(isDead(star('elend'), finished(3))).toBe(true);
+  });
+});
+
+describe('a book that is still open', () => {
+  const [first, second] = [{ 'mistborn-era-1': 0.5 }, { 'mistborn-era-1': 1.5 }];
+
+  it('introduces its people, without what happens to them', () => {
+    expect(isNew(star('vin'), first)).toBe(true);
+    expect(knownEntries(star('vin'), first)).toEqual([]);
+    expect(isKnown(star('zane'), finished(1))).toBe(false);
+    expect(isKnown(star('zane'), second)).toBe(true);
+    expect(isDead(star('kelsier'), first)).toBe(false);
+  });
+
+  it('leaves the people of the finished books as they were', () => {
+    expect(isNew(star('vin'), second)).toBe(false);
+    expect(knownEntries(star('vin'), second)).toHaveLength(1);
+  });
+
+  it('keeps to itself whoever is a surprise', () => {
+    for (const { sky, saga } of skies) {
+      for (const s of sky.stars.filter((s) => s.late)) {
+        expect(isKnown(s, { [saga.id]: s.entries[0]!.book - 0.5 })).toBe(false);
+      }
+    }
+  });
+
+  it('shows only the bonds that are plain from the start, in the words of the start', () => {
+    for (const { sky, saga } of skies) {
+      for (const { number } of saga.books) {
+        const reading = { [saga.id]: number - 0.5 };
+        for (const link of sky.links.filter((l) => l.stages[0]!.book === number)) {
+          const shown = stagesOf(link, reading);
+          if (shown.length) expect(shown).toEqual([{ book: number, ...link.start }]);
+        }
+      }
+    }
   });
 });
 
@@ -114,6 +172,18 @@ describe('several sagas', () => {
     (typeof both.stars)[number],
     (typeof both.stars)[number],
   ];
+
+  it('reports a text that does not say who it is about', () => {
+    const [saga, other] = twoSagas.sagas;
+    const [bond] = saga!.bonds;
+    const vague = {
+      ...saga!,
+      bonds: [{ ...bond!, start: { kind: 'love' as const, text: 'She likes him.' } }],
+    };
+    expect(validate({ ...twoSagas, sagas: [vague, other!] })).toEqual([
+      expect.stringContaining('She likes him'),
+    ]);
+  });
 
   it('accepts a character who appears in two sagas', () => {
     expect(validate(twoSagas)).toEqual([]);

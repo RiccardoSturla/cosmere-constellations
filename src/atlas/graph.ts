@@ -7,6 +7,8 @@ export interface Star {
   saga: Saga;
   group: Group;
   name: string;
+  intro: string;
+  late: boolean;
   wiki: string | undefined;
   weight: number;
   diesIn: number | undefined;
@@ -19,6 +21,7 @@ export interface Link {
   id: string;
   from: Star;
   to: Star;
+  start: Bond['start'];
   stages: Stage[];
 }
 
@@ -45,6 +48,8 @@ export function buildGraph(atlas: Atlas): Graph {
         saga,
         group,
         name: a.name,
+        intro: a.intro,
+        late: a.late ?? false,
         wiki: a.wiki,
         weight: a.weight,
         diesIn: a.diesIn,
@@ -59,9 +64,9 @@ export function buildGraph(atlas: Atlas): Graph {
     return found;
   };
   const links = atlas.sagas.flatMap((saga) =>
-    saga.bonds.map(({ between: [a, b], stages }): Link => {
+    saga.bonds.map(({ between: [a, b], start, stages }): Link => {
       const [from, to] = [star(`${saga.id}/${a}`), star(`${saga.id}/${b}`)];
-      return { id: `${from.key}~${to.key}`, from, to, stages };
+      return { id: `${from.key}~${to.key}`, from, to, start, stages };
     }),
   );
   return { stars, links, byKey };
@@ -76,23 +81,49 @@ export function sagaGraph(graph: Graph, sagaId: string): Graph {
 
 export const bookRead = (reading: Reading, sagaId: string) => reading[sagaId] ?? 0;
 
+export const booksFinished = (reading: Reading, sagaId: string) => Math.floor(bookRead(reading, sagaId));
+
+/** The book the reader is in the middle of, if there is one. */
+export const openBook = (reading: Reading, sagaId: string) => {
+  const read = bookRead(reading, sagaId);
+  return Number.isInteger(read) ? undefined : Math.ceil(read);
+};
+
 /** Entries the reader can see, oldest first. */
 export const knownEntries = (star: Star, reading: Reading) =>
   star.entries.filter((e) => e.book <= bookRead(reading, star.saga.id));
 
-export const isKnown = (star: Star, reading: Reading) => knownEntries(star, reading).length > 0;
+/** Met in the book that is still open: only who they are at the start can be told. */
+export const isNew = (star: Star, reading: Reading) =>
+  !star.late && star.entries[0]!.book === openBook(reading, star.saga.id);
+
+export const isKnown = (star: Star, reading: Reading) =>
+  knownEntries(star, reading).length > 0 || isNew(star, reading);
 
 export const nameOf = (star: Star, reading: Reading) =>
-  knownEntries(star, reading).at(-1)?.alias ?? star.name;
+  (knownEntries(star, reading).at(-1) ?? star.entries[0]!).alias ?? star.name;
+
+/** The last thing the reader learned about what somebody can do. */
+export const powersOf = (star: Star, reading: Reading) =>
+  knownEntries(star, reading).findLast((e) => e.powers)?.powers;
+
+/** Every other name the reader has heard for somebody. */
+export const alsoOf = (star: Star, reading: Reading) =>
+  knownEntries(star, reading).flatMap((e) => e.also ?? []);
 
 export const isDead = (star: Star, reading: Reading) =>
   star.diesIn !== undefined && star.diesIn <= bookRead(reading, star.saga.id);
 
-/** The latest stage the reader has reached, or nothing if the bond is still a secret. */
-export const stageOf = (link: Link, reading: Reading): Stage | undefined =>
-  isKnown(link.from, reading) && isKnown(link.to, reading)
-    ? link.stages.filter((s) => s.book <= bookRead(reading, link.from.saga.id)).at(-1)
-    : undefined;
+/** The stages the reader has reached, oldest first. None if the bond is still a secret. */
+export function stagesOf({ from, to, start, stages }: Link, reading: Reading): Stage[] {
+  if (!isKnown(from, reading) || !isKnown(to, reading)) return [];
+  const known = stages.filter((s) => s.book <= bookRead(reading, from.saga.id));
+  if (known.length || !start || stages[0]!.book !== openBook(reading, from.saga.id)) return known;
+  return [{ book: stages[0]!.book, ...start }];
+}
+
+/** The latest stage the reader has reached. */
+export const stageOf = (link: Link, reading: Reading) => stagesOf(link, reading).at(-1);
 
 export const otherEnd = (link: Link, star: Star) => (link.from === star ? link.to : link.from);
 

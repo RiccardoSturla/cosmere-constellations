@@ -5,6 +5,8 @@ export const characters: Appearance[] = [
   {
     character: 'dusk',
     name: 'Sixth of the Dusk',
+    intro:
+      'A trapper who lives alone on Patji, the most dangerous of the islands, and speaks as little as he can.',
     wiki: 'Sixth_of_the_Dusk_%28character%29',
     group: 'island',
     weight: 10,
@@ -13,12 +15,14 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'Trapper',
         text: 'He lives alone on an island that tries to kill him every day, and calls it Father. His bird shows him his own corpse, so that he can avoid it. For the first time in years he has to save somebody who talks.',
+        powers: 'His two birds share their gifts with him: he sees his own death, and his mind stays hidden.',
       },
     ],
   },
   {
     character: 'sak',
     name: 'Sak',
+    intro: "Dusk's black bird. She shows him his own corpse wherever he could die.",
     wiki: 'Sak',
     group: 'island',
     weight: 6,
@@ -27,12 +31,14 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'A black bird with a bad gift',
         text: 'She shows the ways in which he could die. On the day when there are too many corpses to count, he understands that something else has arrived.',
+        powers: 'Aviar: she gives a glimpse of the death that is near.',
       },
     ],
   },
   {
     character: 'kokerlii',
     name: 'Kokerlii',
+    intro: "Dusk's colourful bird, vain and noisy.",
     wiki: 'Kokerlii',
     group: 'island',
     weight: 5,
@@ -41,12 +47,15 @@ export const characters: Appearance[] = [
         book: 1,
         role: 'A bright bird, very pleased with itself',
         text: 'He hides the thoughts of his friend from everything that hunts by listening. He asks for fruit in return.',
+        powers: 'Aviar: he hides the mind of his owner from the hunters of the island.',
       },
     ],
   },
   {
     character: 'patji',
     name: 'Patji',
+    intro:
+      'The largest island of the Pantheon, which the trappers call Father. Everything on it hunts, and much of it hears thoughts.',
     wiki: 'Patji',
     group: 'island',
     weight: 6,
@@ -61,6 +70,7 @@ export const characters: Appearance[] = [
   {
     character: 'uncle',
     name: "Dusk's uncle",
+    intro: 'The trapper who taught Dusk the trade.',
     group: 'island',
     weight: 3,
     diesIn: 1,
@@ -76,6 +86,7 @@ export const characters: Appearance[] = [
   {
     character: 'vathi',
     name: 'Vathi',
+    intro: 'A young woman of the Northern Interests Trading Company, whom Dusk finds where nobody should be.',
     wiki: 'Vathi',
     group: 'company',
     weight: 8,
@@ -90,6 +101,8 @@ export const characters: Appearance[] = [
   {
     character: 'company',
     name: 'The company',
+    intro:
+      'The Northern Interests Trading Company, which wants a safe harbour on an island that has never allowed one.',
     group: 'company',
     weight: 4,
     entries: [
@@ -103,6 +116,7 @@ export const characters: Appearance[] = [
   {
     character: 'ones-above',
     name: 'The Ones Above',
+    intro: 'Visitors who came down from the sky in ships. They promise wonders, and refuse to sell them.',
     wiki: 'Ones_Above',
     group: 'company',
     weight: 6,

@@ -27,6 +27,10 @@ export class Observatory {
   /** True when the camera is among the worlds. */
   private outside = false;
   private passage: gsap.core.Timeline | undefined;
+  /** Between two skies: a touch or Escape makes it quick. */
+  private travelling = false;
+  /** Pairs of worlds already flown between. The second time the way is short. */
+  private readonly flown = new Set<string>();
   private stars: StarField | undefined;
   private bonds: BondLines | undefined;
   private labels: Labels | undefined;
@@ -88,6 +92,7 @@ export class Observatory {
   /** Hides the screen with mist, makes the change and clears it. Calling it again drops a change still waiting. */
   private pass(change: () => void, closing = 1, wait = 0, opening = 1.5) {
     const still = reducedMotion();
+    this.travelling = true;
     this.passage?.kill();
     this.passage = gsap
       .timeline()
@@ -96,19 +101,28 @@ export class Observatory {
         { value: 1, duration: still ? 0.15 : closing, ease: 'power1.in' },
         still ? 0 : wait,
       )
-      .add(change)
+      .add(() => {
+        this.travelling = false;
+        change();
+        if (!this.travelling && this.passage!.timeScale() > 1) this.passage!.timeScale(2);
+      })
       .to(this.mist.amount, { value: 0, duration: still ? 0.25 : opening, ease: 'power1.out' });
+  }
+
+  /** Runs to the end of a passage. False when there is nothing to hurry. */
+  hurry() {
+    if (!this.travelling) return false;
+    this.passage?.timeScale(7);
+    return true;
   }
 
   /** Turns on the spot, and another sky comes round. */
   turn(way: 1 | -1, change: () => void) {
-    const home = { yaw: 0.5, pitch: 0.12, distance: 440 };
     this.rig.fly({ yaw: this.rig.at.yaw + way * 0.4 }, 0.7);
     this.pass(
       () => {
+        this.rig.jump({ yaw: -way * 0.4 });
         change();
-        this.rig.jump({ yaw: home.yaw - way * 0.4 });
-        this.rig.fly(home, 1.3);
       },
       0.28,
       0,
@@ -140,13 +154,28 @@ export class Observatory {
     );
   }
 
-  /** Flies from the sky of a world to the sky of another one. */
+  /** Flies from the sky of a world to the sky of another one. Whoever knows the way only goes through the mist. */
   voyage(from: string, to: string, arrived: () => void) {
-    if (from === to || reducedMotion()) return this.descend(to, arrived);
+    const way = [from, to].sort().join(' ');
+    if (from === to || reducedMotion() || this.flown.has(way)) {
+      return this.pass(
+        () => {
+          this.outside = false;
+          arrived();
+        },
+        0.3,
+        0,
+        0.9,
+      );
+    }
+    this.flown.add(way);
     this.ascend(from, () => {
+      this.travelling = true;
       this.cosmos.land(to, 3.4);
       this.passage!.to(this.mist.amount, { value: 1, duration: 0.9, ease: 'power1.in' }, '+=1')
         .add(() => {
+          this.travelling = false;
+          this.passage!.timeScale(1);
           this.outside = false;
           arrived();
         })
@@ -310,7 +339,7 @@ export class Observatory {
       const dy = y - n.y;
       let gap = Math.hypot(x - n.x, dy);
       const onName =
-        n.visible && Math.abs(x - n.x) < n.width / 2 + 4 && Math.abs(dy) < 40 && dy < 0 === n.above;
+        n.visible && Math.abs(x - n.x - n.shift) < n.width / 2 + 4 && Math.abs(dy) < 40 && dy < 0 === n.above;
       if (onName) gap = Math.min(gap, 3); // A name beats a star that happens to shine near it.
       if (this.stars!.light(i) < 0.5) gap += 14;
       if (gap < best) {
@@ -340,7 +369,7 @@ export class Observatory {
     // Or the browser takes a flick for a scroll, and swallows the touch that comes after it.
     canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     canvas.addEventListener('pointerdown', (e) => {
-      if (this.mist.amount.value > 0.4) return;
+      if (this.hurry() || this.mist.amount.value > 0.4) return;
       canvas.setPointerCapture(e.pointerId);
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, time: e.timeStamp });
       if (fingers.size === 1) {

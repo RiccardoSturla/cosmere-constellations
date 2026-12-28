@@ -5,27 +5,30 @@ import './styles.css';
 import { atlas } from './atlas/atlas';
 import {
   bookRead,
+  booksFinished,
   buildGraph,
   findPath,
   type Graph,
   isKnown,
   linksOf,
   nameOf,
+  openBook,
   otherEnd,
   type Star,
   type Step,
   sagaGraph,
   stageOf,
+  stagesOf,
 } from './atlas/graph';
 import { roams, routes, trail, travellerAt, worldsOf } from './atlas/travellers';
-import type { BondKind, Saga, Sighting, Traveller } from './atlas/types';
+import type { BondKind, Reading, Saga, Sighting, Traveller } from './atlas/types';
 import { firstSky, lastSaga, loadReading, rememberSaga, saveReading } from './reading';
 import { Cosmos } from './scene/cosmos';
 import { Observatory } from './scene/observatory';
 import { drawBooks } from './ui/books';
 import { makeCosmere } from './ui/cosmere';
-import { byId, closeIcon, lightDismiss } from './ui/dom';
-import { askAgain, hideHome, isHome, pickSaga, showHome } from './ui/home';
+import { byId, closeIcon, isLow, isWide, lightDismiss } from './ui/dom';
+import { askAgain, hideHome, isHome, openSkyAt, pickSaga, showHome } from './ui/home';
 import { makeLegend } from './ui/legend';
 import { closePanel, makeSheet, type Neighbour, showPath, showStar } from './ui/panel';
 import { openSearch } from './ui/search';
@@ -35,7 +38,9 @@ const whole = buildGraph(atlas);
 const saved = loadReading(atlas);
 const reading = saved ?? {};
 /** The furthest book the reader agreed to see, so going back and forth asks only once. */
-const agreed = { ...reading };
+const agreed: Reading = Object.fromEntries(
+  Object.keys(reading).map((id) => [id, booksFinished(reading, id)]),
+);
 const muted = new Set<BondKind>();
 
 const last = lastSaga();
@@ -73,6 +78,7 @@ try {
   const reshape = () => {
     waiting?.();
     render();
+    if (isHome()) return;
     settle();
     compose();
   };
@@ -91,9 +97,15 @@ const besides = (world: string, way: 1 | -1) => {
 
 const knownStars = () => sky.stars.filter((s) => isKnown(s, reading));
 
+const NO_SKY = 'This browser cannot draw the sky, but the search still lists every character.';
+/** With less room than this for each star, in square pixels, the sky at rest only names the main characters. */
+const ROOM = 8000;
+
 let hush = 0;
-function say(text: string, seconds = 0) {
+function say(message: string, seconds = 0) {
   const status = byId('status');
+  // Without a sky, silence would be an empty page.
+  const text = message || (observatory || isHome() || space ? '' : NO_SKY);
   clearTimeout(hush);
   if (text) status.textContent = text;
   status.classList.toggle('shown', text !== '');
@@ -101,10 +113,24 @@ function say(text: string, seconds = 0) {
 }
 
 function render(event?: 'reveal' | 'trace') {
+  if (isHome()) return outline();
   const travellers = new Set(
     sky.stars.filter((s) => isKnown(s, reading) && travellerAt(atlas, saga.id, s.character, reading)),
   );
-  observatory?.show(look(sky, reading, { focus, path, muted, travellers, asleep: isHome() }), event);
+  const crowded = (innerWidth * (innerHeight - 180)) / Math.max(1, knownStars().length) < ROOM;
+  observatory?.show(look(sky, reading, { focus, path, muted, travellers, crowded }), event);
+}
+
+/** Behind the home page: the bare shape of the first book, so everybody sees what they will find. */
+function outline() {
+  if (!observatory) return;
+  const seen = { [saga.id]: 1 };
+  observatory.show(look(sky, seen, { asleep: true, silhouette: true }), 'reveal');
+  observatory.setInsets(openSkyAt());
+  observatory.frameStars(
+    sky.stars.filter((s) => isKnown(s, seen)),
+    1.6,
+  );
 }
 
 /** Tells the sky which part of the screen is free. */
@@ -113,12 +139,14 @@ function settle() {
   // On a phone the books stand on the bar of the places.
   const foot = innerHeight - byId('foot').getBoundingClientRect().top + 4;
   const key = byId('legend');
-  const side = panel.hidden ? undefined : panel.getBoundingClientRect();
-  const wide = innerWidth >= 760;
+  // Where the panel will be, and not where it is while it slides in.
+  const side = panel.hidden ? undefined : { left: panel.offsetLeft, top: panel.offsetTop };
+  const wide = isWide();
   document.body.classList.toggle('reading', side !== undefined);
   observatory?.setInsets({
     top,
-    left: wide && !key.hidden ? key.getBoundingClientRect().right + 8 : 0,
+    left:
+      wide && !key.hidden ? key.getBoundingClientRect().right + 8 : isLow() ? byId('places').offsetWidth : 0,
     right: side && wide ? innerWidth - side.left : 0,
     bottom: side && !wide ? innerHeight - side.top + 4 : foot,
     block: side && !wide ? undefined : byId('lens').getBoundingClientRect(),
@@ -127,7 +155,7 @@ function settle() {
 
 /** Points the camera at the world in front, or at all of them. */
 function survey(duration?: number) {
-  const wide = innerWidth >= 760;
+  const wide = isWide();
   const page = cosmere.page.getBoundingClientRect();
   const insets = {
     top: byId('top').offsetHeight + 8,
@@ -181,8 +209,13 @@ function drawPanel() {
   if (!focus) return closePanel();
   const star = focus;
   const near = linksOf(sky, star, reading).map((link): Neighbour => {
-    const { kind, text } = stageOf(link, reading)!;
-    return { star: otherEnd(link, star), kind, text };
+    const stages = stagesOf(link, reading);
+    const { kind, text } = stages.at(-1)!;
+    // The book in which the bond became what it is now, and what it was before.
+    const turn = stages.findLastIndex((s, i) => i > 0 && s.kind !== stages[i - 1]!.kind);
+    const change =
+      turn > 0 ? { was: stages[turn - 1]!.kind, book: saga.books[stages[turn]!.book - 1]!.title } : undefined;
+    return { star: otherEnd(link, star), kind, text, change };
   });
   const traveller = travellerAt(atlas, saga.id, star.character, reading);
   const titles = new Map([...atlas.sagas, ...atlas.planned].map((s) => [s.id, s.title]));
@@ -261,7 +294,11 @@ function trace(from: Star, to: Star) {
     say(`No bond joins ${nameOf(from, reading)} and ${nameOf(to, reading)} yet`, 4);
     return;
   }
-  if (focus) visited.push(focus);
+  if (focus) {
+    visited.push(focus);
+    // The path is a step of its own: Back returns to the card it started from.
+    if (history.state?.open) history.pushState({ view: 'sky', open: true }, '');
+  }
   opened(true);
   focus = undefined;
   path = found;
@@ -290,34 +327,52 @@ byId('search').addEventListener('close', () => {
 
 /* Books */
 
-const moodOf = (book: number) => saga.books[Math.max(1, book) - 1]!.mood;
+/** The colours of the last book finished: those of a book still open would already say something. */
+const moodOf = (book: number) => saga.books[Math.max(1, Math.floor(book)) - 1]!.mood;
 
-function confirmBook(title: string): Promise<boolean> {
+/**
+ * How far the reader is once they have chosen a book: at its end, or somewhere in the middle.
+ * Nothing if they go back. It asks only the first time, because an ending cannot be unseen.
+ */
+function askBook(book: number): Promise<number | undefined> {
+  if (book <= bookRead(agreed, saga.id)) return Promise.resolve(book);
   const dialog = byId<HTMLDialogElement>('confirm');
-  byId('confirm-title').textContent = `Finished ${title}?`;
-  byId('confirm-text').textContent = 'The sky will show who dies, who lies and how it ends.';
+  const { id, books, notice } = saga;
+  byId('confirm-title').textContent = `Have you finished ${books[book - 1]!.title}?`;
+  byId('confirm-text').textContent =
+    `${notice ? `${notice} ` : ''}The whole sky shows who dies, who lies and how it ends. If you are still reading, it only shows who people are when you meet them.`;
   dialog.returnValue = 'no';
   dialog.showModal();
   return new Promise((resolve) => {
-    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
+    dialog.addEventListener(
+      'close',
+      () => {
+        if (dialog.returnValue === 'yes') {
+          agreed[id] = book;
+          resolve(book);
+        } else resolve(dialog.returnValue === 'reading' ? book - 0.5 : undefined);
+      },
+      { once: true },
+    );
   });
 }
 
-async function readUpTo(book: number) {
+async function readUpTo(choice: number) {
   const before = bookRead(reading, saga.id);
-  if (book === before) return;
-  if (book > bookRead(agreed, saga.id)) {
-    if (!(await confirmBook(saga.books[book - 1]!.title))) return;
-    agreed[saga.id] = book;
-  }
+  if (choice === before) return;
+  const book = await askBook(choice);
+  if (book === undefined || book === before) return;
   const count = () => ({
     stars: knownStars().length,
     links: sky.links.filter((l) => stageOf(l, reading)).length,
   });
+  const kinds = () => new Map(sky.links.map((l) => [l, stageOf(l, reading)?.kind]));
+  const were = kinds();
   const old = count();
   reading[saga.id] = book;
   saveReading(reading);
   const now = count();
+  const changed = [...kinds()].filter(([l, kind]) => were.get(l) && kind && were.get(l) !== kind).length;
   path = undefined;
   tracing = undefined;
   if (focus && !isKnown(focus, reading)) focus = undefined;
@@ -328,10 +383,13 @@ async function readUpTo(book: number) {
   render('reveal');
   settle();
   compose();
+  const open = openBook(reading, saga.id);
   say(
-    book > before
-      ? `${now.stars - old.stars} new stars, ${now.links - old.links} new bonds`
-      : `Back to the end of ${saga.books[book - 1]!.title}`,
+    open
+      ? `In the middle of ${saga.books[open - 1]!.title}: nothing here spoils it`
+      : book > before
+        ? `${now.stars - old.stars} new stars, ${now.links - old.links} new bonds${changed ? `, ${changed} changed` : ''}`
+        : `Back to the end of ${saga.books[book - 1]!.title}`,
     3.5,
   );
 }
@@ -422,7 +480,7 @@ function finished(id: string, book: number) {
   const before = knownTravellers();
   if (book) reading[id] = book;
   else delete reading[id];
-  agreed[id] = Math.max(book, bookRead(agreed, id));
+  agreed[id] = Math.max(Math.floor(book), bookRead(agreed, id));
   saveReading(reading);
   cosmos.setRoutes(routes(atlas, reading));
   const fresh = knownTravellers().filter((t) => !before.includes(t));
@@ -433,6 +491,7 @@ function finished(id: string, book: number) {
 function explore(place: Place = {}) {
   waiting?.();
   step('cosmere');
+  history.replaceState(stateOf(place), '');
   close();
   say('');
   hideHome();
@@ -446,13 +505,28 @@ function explore(place: Place = {}) {
   else arrive();
 }
 
-/** Travels to a world, or back to where all of them can be seen. */
+const stateOf = ({ world, traveller }: Place) => ({
+  view: 'cosmere',
+  world,
+  traveller: traveller?.character,
+});
+
+/** Travels to a world, or back to where all of them can be seen. Every place is a step of the history. */
 function goTo(place: Place) {
   if (!space || byId('cosmere').hidden) return;
   if (space.world === place.world && space.traveller === place.traveller) return;
+  // Going from planet to planet is one step: Back returns to all of them.
+  if (space.world && place.world) history.replaceState(stateOf(place), '');
+  else history.pushState(stateOf(place), '');
   space = place;
   arrange();
 }
+
+/** The place among the worlds written in the history. */
+const placeNow = (): Place => ({
+  world: history.state?.world,
+  traveller: atlas.travellers.find((t) => t.character === history.state?.traveller),
+});
 
 function touchWorld(world: string | undefined) {
   // Touching the empty space leaves a world, but does not lose the person being followed.
@@ -509,7 +583,6 @@ function home() {
   close();
   say('');
   step('home');
-  observatory?.rig.fly({ yaw: 0.5, pitch: 0.12, distance: 440 }, 1.8);
   drawHome();
   render();
 }
@@ -526,10 +599,12 @@ function drawHome(way?: 1 | -1) {
       total: sagas.length,
     },
     {
-      choose(book) {
-        const change = book !== bookRead(reading, saga.id);
+      async choose(picked) {
+        const before = bookRead(reading, saga.id);
+        const book = picked === before ? picked : await askBook(picked);
+        if (book === undefined) return;
+        const change = book !== before;
         reading[saga.id] = book;
-        agreed[saga.id] = Math.max(book, bookRead(agreed, saga.id));
         saveReading(reading);
         waiting?.();
         if (change) observatory?.setMood(moodOf(book));
@@ -551,6 +626,7 @@ function enter(duration: number) {
   settle();
   render('reveal');
   compose(duration);
+  say('');
   if (observatory && firstSky()) {
     const touch = matchMedia('(pointer: coarse)').matches;
     say(
@@ -567,7 +643,9 @@ addEventListener('popstate', () => {
   const view = history.state?.view;
   const inSky = !space && !isHome();
   if (inSky && view === 'sky') {
-    if (focus || path) {
+    const start = path && visited.at(-1);
+    if (start) select(start, true);
+    else if (focus || path) {
       visited = [];
       focus = undefined;
       path = undefined;
@@ -578,8 +656,11 @@ addEventListener('popstate', () => {
     }
     // The panel was already closed: this step has nothing more to undo.
     else history.back();
-  } else if (view === 'cosmere') explore();
-  else if (space) descend(saga.id, view === 'home' ? 'home' : undefined);
+  } else if (view === 'cosmere') {
+    if (!space || byId('cosmere').hidden) return explore(placeNow());
+    space = placeNow();
+    arrange();
+  } else if (space) descend(saga.id, view === 'home' ? 'home' : undefined);
   else if (view === 'sky' && bookRead(reading, saga.id)) enter(1.8);
   else home();
 });
@@ -624,6 +705,7 @@ byId('show-all').addEventListener('click', () => {
 
 addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape' && observatory?.hurry()) return;
   if (e.key === '/') {
     e.preventDefault();
     return searchAll();
@@ -666,10 +748,13 @@ canvas.addEventListener('keydown', (e) => {
 });
 addEventListener('resize', () => {
   if (space) survey(0.6);
-  else settle();
+  else if (isHome()) outline();
+  else {
+    settle();
+    render();
+  }
 });
 
-if (!observatory) say('This browser cannot draw the sky, but the search still lists every character.');
 // After a reload no panel is open, whatever the history says.
 if (history.state?.open) history.replaceState({ view: 'sky' }, '');
 openSaga(saga.id);

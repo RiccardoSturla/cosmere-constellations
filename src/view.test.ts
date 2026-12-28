@@ -36,6 +36,37 @@ describe('look', () => {
     expect([...look(graph, reading, {}).links.values()].some((l) => l.faint)).toBe(false);
   });
 
+  it('never hands over a name that the reader has not met', () => {
+    const { stars } = look(graph, reading, {});
+    expect(stars.get(star('zane'))).toMatchObject({ known: false, name: '' });
+    expect(stars.get(star('ruin'))?.name).toBe('');
+    expect(stars.get(star('vin'))?.name).toBe('Vin');
+  });
+
+  it('makes everybody new in an open book look the same', () => {
+    const { stars } = look(graph, { 'mistborn-era-1': 0.5 }, {});
+    const met = [...stars.values()].filter((s) => s.known);
+    expect(new Set(met.map((s) => s.weight)).size).toBe(1);
+    expect(met.some((s) => s.dead)).toBe(false);
+  });
+
+  it('keeps to the main people where there is little room, until somebody is chosen', () => {
+    const big = sagaGraph(buildGraph(atlas), 'stormlight-archive');
+    const all = { 'stormlight-archive': 5 };
+    const drawn = (focus?: Star) =>
+      [...look(big, all, { crowded: true, focus }).links].filter(([, v]) => v.stage);
+    expect(drawn().length).toBeLessThan(80);
+    const { stars, crowded } = look(big, all, { crowded: true });
+    expect(crowded).toBe(true);
+    expect(drawn().every(([l]) => stars.get(l.from)!.main && stars.get(l.to)!.main)).toBe(true);
+    expect(drawn(big.byKey.get('stormlight-archive/ym')).length).toBeGreaterThan(200);
+  });
+
+  it('shows only a shape on the home page', () => {
+    const { stars } = look(graph, { 'mistborn-era-1': 3 }, { asleep: true, silhouette: true });
+    expect([...stars.values()].every((s) => s.lit && !s.dead && !s.name)).toBe(true);
+  });
+
   it('hides the kinds of bond that are switched off', () => {
     const { links } = look(graph, reading, { muted: new Set(['conflict']) });
     const kinds = new Set([...links.values()].map((l) => l.stage?.kind));

@@ -3,83 +3,93 @@ import type { Bond } from '../../types';
 export const bonds: Bond[] = [
   {
     between: ['silence', 'william-ann'],
+    start: { kind: 'family', text: 'Mother and daughter.' },
     stages: [
       {
         book: 1,
         kind: 'family',
-        text: 'She wanted to keep her out of the Forests. She ends up giving her silver, blood and breath.',
+        text: 'Silence wanted to keep her daughter out of the Forests. She ends up giving her silver, blood and breath.',
       },
     ],
   },
   {
     between: ['silence', 'sebruki'],
+    start: { kind: 'family', text: 'A child that Silence has taken in.' },
     stages: [
       {
         book: 1,
         kind: 'family',
-        text: 'She takes a coin from a child, and keeps the promise that comes with it.',
+        text: 'Silence takes a coin from a child, and keeps the promise that comes with it.',
       },
     ],
   },
   {
     between: ['silence', 'dob'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He covers her with silver when she is almost gone.' }],
+    start: { kind: 'alliance', text: 'Dob works for her.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Dob covers Silence with silver when she is almost gone.' }],
   },
   {
     between: ['silence', 'grandmother'],
+    start: { kind: 'family', text: 'The old woman taught Silence everything she knows about staying alive.' },
     stages: [
       {
         book: 1,
         kind: 'family',
-        text: 'Everything she knows about staying alive, and everything she is afraid of becoming.',
+        text: 'Everything Silence knows about staying alive, and everything she is afraid of becoming.',
       },
     ],
   },
   {
     between: ['silence', 'daggon'],
-    stages: [{ book: 1, kind: 'alliance', text: 'A good customer. He would never forgive himself.' }],
+    start: { kind: 'alliance', text: 'A good customer.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'A good customer. Daggon would never forgive himself.' }],
   },
   {
     between: ['silence', 'lamentation'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She is too curious for a guest.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Lamentation is too curious for a guest.' }],
   },
   {
     between: ['silence', 'chesterton'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She serves him dinner, and then she follows him.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Silence serves him dinner, and then she follows him.' }],
   },
   {
     between: ['silence', 'red-hunter'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He takes her prize on the road, at night, with torches.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Red takes her prize on the road, at night, with torches.' }],
   },
   {
     between: ['silence', 'theopolis'],
+    start: { kind: 'conflict', text: 'Silence owes him money, and he knows it.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'He has let her hunt for him for years, and now he wants the profit.',
+        text: 'Theopolis has let Silence hunt for him for years, and now he wants the profit.',
       },
     ],
   },
   {
     between: ['silence', 'shades'],
-    stages: [{ book: 1, kind: 'conflict', text: 'She knows their rules, and lives by them.' }],
+    start: { kind: 'conflict', text: 'Silence knows their rules, and lives by them.' },
+    stages: [{ book: 1, kind: 'conflict', text: 'Silence knows their rules, and lives by them.' }],
   },
   {
     between: ['william-ann', 'shades'],
-    stages: [{ book: 1, kind: 'conflict', text: 'One of them touches her, and she begins to wither.' }],
+    stages: [
+      { book: 1, kind: 'conflict', text: 'One of the shades touches William Ann, and she begins to wither.' },
+    ],
   },
   {
     between: ['william-ann', 'sebruki'],
+    start: { kind: 'family', text: 'Something like a sister.' },
     stages: [{ book: 1, kind: 'family', text: 'Something like a sister, with something like a wound.' }],
   },
   {
     between: ['sebruki', 'chesterton'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He killed her family.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Chesterton killed her family.' }],
   },
   {
     between: ['theopolis', 'grandmother'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He opens the wrong door.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Theopolis opens the wrong door.' }],
   },
   {
     between: ['theopolis', 'red-hunter'],
@@ -89,7 +99,7 @@ export const bonds: Bond[] = [
   },
   {
     between: ['red-hunter', 'shades'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He runs, he bleeds, he lights a fire.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Red runs, he bleeds, he lights a fire.' }],
   },
   {
     between: ['daggon', 'lamentation'],

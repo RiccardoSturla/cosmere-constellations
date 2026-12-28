@@ -10,6 +10,7 @@ interface Lamp {
   shown: number;
   light: number;
   dead: number;
+  weight: number;
   /** Seconds to wait before the star ignites. */
   delay: number;
 }
@@ -21,7 +22,7 @@ export class StarField {
   private readonly state: THREE.BufferAttribute;
 
   constructor(stars: Star[], places: Map<string, Point>) {
-    this.lamps = stars.map((star) => ({ star, shown: 0, light: 1, dead: 0, delay: 0 }));
+    this.lamps = stars.map((star) => ({ star, shown: 0, light: 1, dead: 0, weight: star.weight, delay: 0 }));
     const geometry = new THREE.BufferGeometry();
     attribute(
       geometry,
@@ -99,7 +100,7 @@ export class StarField {
   update(view: View, delta: number, instant: boolean) {
     const ease = instant ? 1 : 1 - Math.exp(-delta * 5);
     this.lamps.forEach((lamp, i) => {
-      const { known, lit, dead } = view.stars.get(lamp.star)!;
+      const { known, lit, dead, weight: goal } = view.stars.get(lamp.star)!;
       if (instant) {
         lamp.shown = known ? 1 : 0;
         lamp.delay = 0;
@@ -109,7 +110,8 @@ export class StarField {
       lamp.light += ((lit ? 1 : 0.14) - lamp.light) * ease;
       lamp.dead += ((dead ? 1 : 0) - lamp.dead) * ease * 0.5;
       if (instant) lamp.dead = dead ? 1 : 0;
-      const { weight } = lamp.star;
+      lamp.weight = lamp.shown ? lamp.weight + (goal - lamp.weight) * ease : goal;
+      const { weight } = lamp;
       this.state.setXYZW(i, lamp.shown, lamp.light, lamp.dead, 0.42 + weight * 0.07 + weight * weight * 0.02);
     });
     this.state.needsUpdate = true;

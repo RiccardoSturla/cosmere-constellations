@@ -3,41 +3,48 @@ import type { Bond } from '../../types';
 export const bonds: Bond[] = [
   {
     between: ['lift', 'wyndle'],
+    start: { kind: 'alliance', text: 'Wyndle complains, and Lift eats.' },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He complains, she eats, and neither would last a day without the other.',
+        text: 'Wyndle complains, Lift eats, and neither would last a day without the other.',
       },
     ],
   },
   {
     between: ['lift', 'yanagawn'],
+    start: {
+      kind: 'alliance',
+      text: 'Lift brought him back from the dead, and ran away from being thanked.',
+    },
     stages: [
       {
         book: 1,
         kind: 'alliance',
-        text: 'She brought him back from the dead, and ran away from being thanked.',
+        text: 'Lift brought him back from the dead, and ran away from being thanked.',
       },
     ],
   },
   {
     between: ['lift', 'nale'],
+    start: { kind: 'conflict', text: 'Darkness hunts her with a warrant in his hand.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'He has hunted her for years with a warrant in his hand. She beats him with a hug.',
+        text: 'Darkness has hunted her for years with a warrant in his hand. Lift beats him with a hug.',
       },
     ],
   },
   {
     between: ['lift', 'stump'],
+    start: { kind: 'conflict', text: 'Lift thinks that this woman steals from orphans.' },
     stages: [
       {
         book: 1,
         kind: 'conflict',
-        text: 'She thinks that this woman steals from orphans. She is wrong about almost everything.',
+        text: 'Lift thinks that this woman steals from orphans. She is wrong about almost everything.',
       },
     ],
   },
@@ -57,7 +64,7 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'mentor',
-        text: 'He asks her what she is for. She hates the question, and carries it about all day.',
+        text: 'Arclo asks her what she is for. Lift hates the question, and carries it about all day.',
       },
     ],
   },
@@ -83,7 +90,7 @@ export const bonds: Bond[] = [
   },
   {
     between: ['lift', 'szeth'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He could have given her away twice.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Szeth could have given her away twice.' }],
   },
   {
     between: ['stump', 'mik'],
@@ -91,17 +98,18 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'family',
-        text: 'She heals him and calls him a cheat, because he must have been pretending.',
+        text: 'The Stump heals him and calls him a cheat, because he must have been pretending.',
       },
     ],
   },
   {
     between: ['mik', 'mik-mother'],
+    start: { kind: 'family', text: 'Mother and son.' },
     stages: [
       {
         book: 1,
         kind: 'family',
-        text: 'She left him so that he would eat. He forgives her before she can explain.',
+        text: "Mik's mother left him so that he would eat. He forgives her before she can explain.",
       },
     ],
   },
@@ -111,7 +119,7 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'conflict',
-        text: 'He comes for her when the storm covers the noise. She fights him with a stick.',
+        text: 'Darkness comes for her when the storm covers the noise. The Stump fights him with a stick.',
       },
     ],
   },
@@ -121,18 +129,26 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'conflict',
-        text: 'To her, a mother who leaves a child has no right to wait at the door.',
+        text: 'To the Stump, a mother who leaves a child has no right to wait at the door.',
       },
     ],
   },
   {
     between: ['nale', 'pupils'],
-    stages: [{ book: 1, kind: 'mentor', text: 'He teaches that mercy is a mistake with good manners.' }],
+    start: { kind: 'mentor', text: 'Darkness teaches that mercy is a mistake with good manners.' },
+    stages: [
+      { book: 1, kind: 'mentor', text: 'Darkness teaches that mercy is a mistake with good manners.' },
+    ],
   },
   {
     between: ['nale', 'szeth'],
+    start: { kind: 'mentor', text: 'Szeth follows him, and is given no answers.' },
     stages: [
-      { book: 1, kind: 'mentor', text: 'He gave him back his life, and expects him to give it to the law.' },
+      {
+        book: 1,
+        kind: 'mentor',
+        text: 'Darkness gave him back his life, and expects him to give it to the law.',
+      },
     ],
   },
   {
@@ -141,16 +157,18 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'conflict',
-        text: 'They have known each other for a very long time. One hunts, the other watches.',
+        text: 'They have known each other for a very long time. Darkness hunts, and Arclo watches.',
       },
     ],
   },
   {
     between: ['szeth', 'nightblood'],
-    stages: [{ book: 1, kind: 'alliance', text: 'It is sure that he will be very good at this.' }],
+    start: { kind: 'alliance', text: 'The sword is sure that Szeth will be very good at this.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'The sword is sure that Szeth will be very good at this.' }],
   },
   {
     between: ['szeth', 'pupils'],
+    start: { kind: 'conflict', text: 'They look at him as one looks at a loaded crossbow.' },
     stages: [{ book: 1, kind: 'conflict', text: 'They look at him as one looks at a loaded crossbow.' }],
   },
   {
@@ -165,7 +183,10 @@ export const bonds: Bond[] = [
   },
   {
     between: ['wyndle', 'nale'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He begs her not to go near him, and goes with her.' }],
+    start: { kind: 'conflict', text: 'Wyndle begs her to stay away from this man.' },
+    stages: [
+      { book: 1, kind: 'conflict', text: 'Wyndle begs her not to go near Darkness, and goes with her.' },
+    ],
   },
   {
     between: ['arclo', 'stump'],
@@ -173,7 +194,7 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'He is the one who tells the girl whom she should have been watching.',
+        text: 'Arclo is the one who tells the girl whom she should have been watching.',
       },
     ],
   },

@@ -1,5 +1,6 @@
 import type { Atlas, Reading, Saga } from '../atlas/types';
-import { button, byId, chevron, el, lightDismiss } from './dom';
+import type { Insets } from '../scene/labels';
+import { button, byId, chevron, el, isWide, lightDismiss } from './dom';
 
 const host = byId('home');
 let leaving = 0;
@@ -8,7 +9,13 @@ const picker = byId<HTMLDialogElement>('sagas');
 lightDismiss(picker);
 
 const progress = ({ books }: Saga, read: number) =>
-  !read ? 'Not read yet' : read < books.length ? `${read} of ${books.length} books` : 'Finished';
+  !read
+    ? 'Not read yet'
+    : !Number.isInteger(read)
+      ? 'Reading'
+      : read < books.length
+        ? `${read} of ${books.length} books`
+        : 'Finished';
 
 /** Lists every saga under its world, with how far the reader is. */
 export function pickSaga(atlas: Atlas, saga: Saga, reading: Reading, onPick: (id: string) => void) {
@@ -41,7 +48,7 @@ export function pickSaga(atlas: Atlas, saga: Saga, reading: Reading, onPick: (id
 }
 
 interface Actions {
-  /** Opens the sky, up to this book. */
+  /** Opens the sky, up to this book. A half is a book still open. */
   choose: (book: number) => void;
   /** Turns to the next saga (1) or to the one before (-1). */
   turn: (way: 1 | -1) => void;
@@ -54,7 +61,7 @@ interface Actions {
 export interface Stage {
   saga: Saga;
   world: string;
-  /** Last book finished, or 0. */
+  /** Last book finished, or 0. With a half, the next one is still open. */
   current: number;
   /** Place in the list of sagas. */
   index: number;
@@ -100,18 +107,20 @@ export function showHome({ saga, world, current, index, total }: Stage, does: Ac
   actions = does;
   const { books, notice } = saga;
   const last = books.length;
-  const where = !current
-    ? `On ${world}. ${last === 1 ? 'One book' : `${last} books`}.`
-    : current === last
-      ? `On ${world}. You have finished ${last === 1 ? 'it' : `all ${last} books`}.`
-      : `On ${world}. You have read up to ${books[current - 1]!.title}.`;
+  const open = Number.isInteger(current) ? undefined : books[Math.floor(current)]!;
+  const where = open
+    ? `On ${world}. You are reading ${last === 1 ? 'it' : open.title}.`
+    : !current
+      ? `On ${world}. ${last === 1 ? 'One book' : `${last} books`}.`
+      : current === last
+        ? `On ${world}. You have finished ${last === 1 ? 'it' : `all ${last} books`}.`
+        : `On ${world}. You have read up to ${books[current - 1]!.title}.`;
   const choices = el(
     'div',
     'choices',
     ...books.map(({ number, title }) => {
-      const label = number === 1 ? title : number === last ? 'All of them' : `Up to ${title}`;
-      const choice = button('choice', () => does.choose(number), label);
-      if (current) choice.setAttribute('aria-pressed', String(number === current));
+      const choice = button('choice', () => does.choose(number), title);
+      if (current) choice.setAttribute('aria-pressed', String(number === Math.ceil(current)));
       return choice;
     }),
   );
@@ -120,6 +129,10 @@ export function showHome({ saga, world, current, index, total }: Stage, does: Ac
   stage.replaceChildren(heading, el('p', 'where', where));
   if (current) {
     stage.append(button('primary go', () => does.choose(current), 'Open the sky'));
+    if (open) {
+      const title = last === 1 ? 'it' : open.title;
+      stage.append(button('enter', () => does.choose(open.number), `I have finished ${title}`));
+    }
     if (last > 1) {
       choices.hidden = true;
       const more = button(
@@ -134,13 +147,16 @@ export function showHome({ saga, world, current, index, total }: Stage, does: Ac
       stage.append(more, choices);
     }
   } else {
-    if (last > 1) stage.append(el('h3', '', 'How far have you read?'), choices);
-    else stage.append(button('primary go', () => does.choose(1), 'I have finished it, open the sky'));
+    if (last > 1) stage.append(el('h3', '', 'Which book have you reached?'), choices);
+    else stage.append(button('primary go', () => does.choose(1), 'I have read it, or I am reading it'));
     stage.append(
       el(
         'p',
         'note',
-        notice ?? `Not started yet? ${last > 1 ? 'Even the first sky' : 'The sky'} gives the ending away.`,
+        notice ??
+          (last > 1
+            ? 'Still in the middle of it? Choose it anyway: the sky keeps the ending to itself.'
+            : 'Still in the middle of it? The sky keeps the ending to itself.'),
       ),
     );
   }
@@ -157,6 +173,26 @@ export function showHome({ saga, world, current, index, total }: Stage, does: Ac
   }
   host.hidden = false;
   document.body.classList.add('at-home');
+}
+
+/** The part of the page left free by the words, where the shape of the sky can be seen. */
+export function openSkyAt(): Insets {
+  const place = (what: string) => host.querySelector(what)!.getBoundingClientRect();
+  if (isWide()) {
+    const left = place('h1').left - 16;
+    return {
+      top: 72,
+      left,
+      right: innerWidth - stage.offsetLeft + 24,
+      bottom: innerHeight - place('h1').top + 8,
+    };
+  }
+  return {
+    top: place('.lead').bottom + 8,
+    left: 0,
+    right: 0,
+    bottom: innerHeight - place('.saga-name').top + 4,
+  };
 }
 
 /** Points at the answer the page is waiting for. */

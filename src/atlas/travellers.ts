@@ -512,6 +512,24 @@ export const travellers: Traveller[] = [
     ],
   },
   {
+    character: 'crow',
+    name: 'Captain Crow',
+    sightings: [
+      {
+        saga: 'tress',
+        book: 1,
+        as: 'Captain Crow',
+        text: 'A pirate captain with vines in her blood and a plan for a brave girl.',
+      },
+      {
+        saga: 'emberdark',
+        book: 1,
+        as: 'Captain Crow',
+        text: 'Another ship, the same heart. This time she works for the dragon.',
+      },
+    ],
+  },
+  {
     character: 'xisis',
     name: 'Xisis',
     sightings: [

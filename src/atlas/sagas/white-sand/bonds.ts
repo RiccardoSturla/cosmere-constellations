@@ -3,35 +3,45 @@ import type { Bond } from '../../types';
 export const bonds: Bond[] = [
   {
     between: ['kenton', 'praxton'],
-    stages: [{ book: 1, kind: 'family', text: 'A father who wanted him to stop, and a son who never did.' }],
+    start: { kind: 'family', text: 'A father who wants him to stop, and a son who never does.' },
+    stages: [{ book: 1, kind: 'family', text: 'Praxton wanted his son to stop, and Kenton never did.' }],
   },
   {
     between: ['kenton', 'drile'],
-    stages: [
-      { book: 1, kind: 'conflict', text: 'One of them has the strength, the other one has the seat.' },
-    ],
+    start: { kind: 'conflict', text: 'Drile has all the strength that Kenton has not.' },
+    stages: [{ book: 1, kind: 'conflict', text: 'Drile has the strength, and Kenton has the seat.' }],
   },
   {
     between: ['kenton', 'elorin'],
+    start: { kind: 'mentor', text: 'Elorin gives him good advice.' },
     stages: [
-      { book: 1, kind: 'mentor', text: 'He gave him good advice. It is worth asking for whom it was good.' },
+      {
+        book: 1,
+        kind: 'mentor',
+        text: 'Elorin gave him good advice. It is worth asking for whom it was good.',
+      },
     ],
   },
   {
     between: ['kenton', 'dirin'],
-    stages: [{ book: 1, kind: 'alliance', text: 'The first one who stays when everybody else is leaving.' }],
+    stages: [
+      { book: 1, kind: 'alliance', text: 'Dirin is the first one who stays when everybody else is leaving.' },
+    ],
   },
   {
     between: ['kenton', 'ais'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'She guards a man who is a sin on two legs. They learn to talk.' },
+      { book: 1, kind: 'alliance', text: 'Ais guards a man who is a sin on two legs. They learn to talk.' },
     ],
   },
-  { between: ['kenton', 'heelis'], stages: [{ book: 1, kind: 'alliance', text: 'She lets him try.' }] },
-  { between: ['kenton', 'vey'], stages: [{ book: 1, kind: 'conflict', text: 'He has a bill in his hand.' }] },
+  { between: ['kenton', 'heelis'], stages: [{ book: 1, kind: 'alliance', text: 'Heelis lets Kenton try.' }] },
+  {
+    between: ['kenton', 'vey'],
+    stages: [{ book: 1, kind: 'conflict', text: 'Vey has a bill in his hand, and Kenton has to pay it.' }],
+  },
   {
     between: ['kenton', 'delius'],
-    stages: [{ book: 1, kind: 'alliance', text: 'He needs his vote, and has to catch him first.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Kenton needs his vote, and has to catch him first.' }],
   },
   {
     between: ['kenton', 'khriss'],
@@ -39,7 +49,7 @@ export const bonds: Bond[] = [
       {
         book: 1,
         kind: 'alliance',
-        text: 'She wants to know how it works. He wants to know if he will be alive next week.',
+        text: 'Khriss wants to know how the sand works. Kenton wants to know if he will be alive next week.',
       },
     ],
   },
@@ -49,11 +59,13 @@ export const bonds: Bond[] = [
   },
   {
     between: ['kenton', 'aarik'],
+    start: { kind: 'alliance', text: 'Childhood friends.' },
     stages: [{ book: 1, kind: 'alliance', text: 'Childhood friends. One of them has kept a few secrets.' }],
   },
   {
     between: ['drile', 'praxton'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He wants the place of the old man.' }],
+    start: { kind: 'conflict', text: 'Drile wants to stand where the old man stands.' },
+    stages: [{ book: 1, kind: 'conflict', text: 'Drile wants the place of the old man.' }],
   },
   {
     between: ['drile', 'elorin'],
@@ -61,7 +73,8 @@ export const bonds: Bond[] = [
   },
   {
     between: ['ais', 'heelis'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She obeys the law, and the law is Heelis.' }],
+    start: { kind: 'alliance', text: 'Ais obeys the law, and the law is Heelis.' },
+    stages: [{ book: 1, kind: 'alliance', text: 'Ais obeys the law, and the law is Heelis.' }],
   },
   {
     between: ['ais', 'khriss'],
@@ -75,48 +88,56 @@ export const bonds: Bond[] = [
   },
   {
     between: ['khriss', 'baon'],
+    start: { kind: 'alliance', text: 'Baon was sent to protect her.' },
     stages: [
-      { book: 1, kind: 'alliance', text: 'He was sent to protect her. She sends him to ask for directions.' },
+      {
+        book: 1,
+        kind: 'alliance',
+        text: 'Baon was sent to protect Khriss. She sends him to ask for directions.',
+      },
     ],
   },
   {
     between: ['khriss', 'acron'],
+    start: { kind: 'alliance', text: 'They argue about everything in the best of humours.' },
     stages: [{ book: 1, kind: 'alliance', text: 'They argue about everything in the best of humours.' }],
   },
   {
     between: ['khriss', 'gevalden'],
+    start: { kind: 'love', text: 'They are to be married, if she can find him.' },
     stages: [
       {
         book: 1,
         kind: 'love',
-        text: 'They were going to marry. She has crossed a desert to find out what became of him.',
+        text: 'They were going to marry. Khriss has crossed a desert to find out what became of him.',
       },
     ],
   },
   {
     between: ['khriss', 'nteese'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She pays her in advance, which is a mistake.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Khriss pays the guide in advance, which is a mistake.' }],
   },
   {
     between: ['khriss', 'loaten'],
-    stages: [{ book: 1, kind: 'alliance', text: 'She needs an answer that only he can sell.' }],
+    stages: [{ book: 1, kind: 'alliance', text: 'Khriss needs an answer that only Loaten can sell.' }],
   },
   {
     between: ['acron', 'cynder'],
+    start: { kind: 'alliance', text: 'Two professors, and one conversation.' },
     stages: [{ book: 1, kind: 'alliance', text: 'Two professors, and one conversation.' }],
   },
   {
     between: ['baon', 'loaten'],
-    stages: [{ book: 1, kind: 'conflict', text: 'He knows what kind of man this is.' }],
+    stages: [{ book: 1, kind: 'conflict', text: 'Baon knows what kind of man this is.' }],
   },
   {
     between: ['nteese', 'loaten'],
-    stages: [{ book: 1, kind: 'alliance', text: 'In her trade one does not offend him.' }],
+    stages: [{ book: 1, kind: 'alliance', text: "In her trade N'Teese cannot afford to offend him." }],
   },
   {
     between: ['hoid', 'khriss'],
     stages: [
-      { book: 1, kind: 'alliance', text: 'They cross the same rooms, and she does not notice him yet.' },
+      { book: 1, kind: 'alliance', text: 'They cross the same rooms, and Khriss does not notice him yet.' },
     ],
   },
 ];
