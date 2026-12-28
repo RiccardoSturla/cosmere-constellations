@@ -1,7 +1,7 @@
 import type { SceneryId } from '../atlas/types';
 import * as skylines from './skylines';
 
-export interface Scenery {
+interface Scenery {
   draw: skylines.Draw;
   /** Raises a low skyline, so that it can be seen above the lower edge of the screen. */
   lift?: number;

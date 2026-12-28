@@ -1,8 +1,17 @@
+# Dependencies and builds
 node_modules/
 dist/
+*.tsbuildinfo
+
+# Pictures saved by the browser tests
 screenshots/
+coverage/
+
+# Local settings and logs
+.env*
 *.local
-.env
+*.log
 .vscode/
 .idea/
 .DS_Store
+Thumbs.db

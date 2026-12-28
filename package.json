@@ -15,9 +15,13 @@
   ],
   "private": true,
   "license": "MIT",
+  "author": "Riccardo Sturla",
+  "engines": {
+    "node": ">=22.12"
+  },
   "type": "module",
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

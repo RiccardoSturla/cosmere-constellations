@@ -13,7 +13,9 @@ const wanted = process.argv.slice(2);
 const names = wanted.length ? wanted : Object.keys(FIGURES);
 const server = await createServer({ logLevel: 'error', server: { port: 5390, hmr: false } });
 await server.listen();
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium
+  .launch({ channel: 'chrome' })
+  .catch(() => chromium.launch({ channel: 'msedge' }));
 const context = await browser.newContext();
 await context.route('**/art/blank', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
 

@@ -1,1 +1,5 @@
 * text=auto eol=lf
+*.webp binary
+
+# Written by `npm run paint`
+src/scene/figures/* linguist-generated

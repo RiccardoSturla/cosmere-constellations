@@ -70,8 +70,6 @@ export class Planet {
   readonly object = new THREE.Group();
   readonly centre = new THREE.Vector3();
   readonly radius: number;
-  /** Where the name goes, in radii under the centre. */
-  readonly hem: number;
   /** 1 at full size. */
   size = 1;
   /** How much the rings show: on the chart a world is a star, without rings. */
@@ -89,7 +87,6 @@ export class Planet {
     private readonly order: number,
   ) {
     this.radius = world.radius;
-    this.hem = charted ? 1.5 : 1.22;
     this.axis = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, 0, 0.18 + (order % 3) * 0.12));
     this.body = this.globe();
     this.moons = (world.look.moons ?? []).map((moon) => ({ moon, mesh: this.moon(moon) }));
