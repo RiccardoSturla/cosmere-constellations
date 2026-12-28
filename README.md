@@ -2,6 +2,8 @@
 
 An unofficial, interactive star map of the **Cosmere**, the fantasy universe of Brandon Sanderson. Every character is a star, every bond is a line, and you only see what you have already read.
 
+**[Open the star map](https://riccardosturla.github.io/cosmere-constellations/)**
+
 ![A painted star chart in blue: figures in motion that overlap, such as a knight with a spear, a ship that sails on the hair of a sleeping face and a runner before the sun. Each one holds a small planet](docs/worlds.webp)
 
 It covers sixteen sagas on ten worlds: Mistborn, Wax and Wayne, The Stormlight Archive, Elantris, Warbreaker, Tress of the Emerald Sea, Yumi and the Nightmare Painter, The Sunlit Man, Isles of the Emberdark and more.
