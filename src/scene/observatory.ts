@@ -130,6 +130,14 @@ export class Observatory {
     );
   }
 
+  /** Starts among the worlds, before any sky: the mist opens on the whole chart. */
+  begin(arrived: () => void) {
+    this.outside = true;
+    this.mist.amount.value = 1;
+    this.cosmos.rig.jump({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, distance: 210 });
+    this.pass(arrived, 0, 0, 2.2);
+  }
+
   /** Rises from the sky of a world into space. */
   ascend(world: string, arrived: () => void) {
     if (!this.outside) this.rig.fly({ pitch: -0.36, distance: this.rig.at.distance * 0.8 }, 1.3);

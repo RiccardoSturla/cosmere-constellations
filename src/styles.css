@@ -1392,6 +1392,24 @@ dialog h3 + p {
   visibility: hidden;
 }
 
+/* The first page of a first visit: the title is already on it. */
+body:has(#cosmere.welcome:not([hidden])) #title {
+  visibility: hidden;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+  font-size: 1.125rem;
+}
+
+.start .go {
+  margin-top: 0;
+}
+
 #cosmere {
   position: fixed;
   inset: 0;
@@ -1437,6 +1455,16 @@ dialog h3 + p {
 
 #cosmere:not(.close-up) .page h1 {
   white-space: nowrap;
+}
+
+/* The words stay in the free corner of the chart. */
+#cosmere.welcome .page {
+  bottom: 2.75rem;
+}
+
+#cosmere.welcome .page h1 {
+  font-size: clamp(2.5rem, min(4.4vw, 6.2vh), 5rem);
+  white-space: normal;
 }
 
 .page .choices {
@@ -1772,6 +1800,20 @@ div.choice {
     left: 1.5rem;
     bottom: calc(var(--bar) + 0.5rem);
     width: auto;
+  }
+
+  #cosmere.welcome .page {
+    bottom: calc(var(--bar) + 1rem);
+  }
+
+  /* On one line, to leave the room to the chart. */
+  #cosmere.welcome .page h1 {
+    font-size: min(2.75rem, calc((100vw - 3rem) / 9));
+    white-space: nowrap;
+  }
+
+  .start span {
+    display: none;
   }
 
   .page .lead {
@@ -2251,6 +2293,20 @@ div.choice {
 
   .page h1 {
     font-size: 2.5rem;
+  }
+
+  #cosmere.welcome .page {
+    bottom: 1.75rem;
+  }
+
+  /* On one line, to leave the room to the chart. */
+  #cosmere.welcome .page h1 {
+    font-size: min(2.5rem, calc(40vw / 9.2));
+    white-space: nowrap;
+  }
+
+  .start span {
+    display: none;
   }
 
   .page .lead {

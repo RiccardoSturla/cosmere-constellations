@@ -18,7 +18,15 @@ const progress = ({ books }: Saga, read: number) =>
         : 'Finished';
 
 /** Lists every saga under its world, with how far the reader is. */
-export function pickSaga(atlas: Atlas, saga: Saga, reading: Reading, onPick: (id: string) => void) {
+export function pickSaga(
+  atlas: Atlas,
+  saga: Saga | undefined,
+  reading: Reading,
+  onPick: (id: string) => void,
+) {
+  // Before the first answer, how long a saga is says more than what has not been read.
+  const fresh = !Object.keys(reading).length;
+  const size = ({ books }: Saga) => (books.length === 1 ? 'One book' : `${books.length} books`);
   const rows = atlas.worlds.flatMap((world) => {
     const here = atlas.sagas.filter((s) => s.world === world.id);
     if (!here.length) return [];
@@ -35,9 +43,9 @@ export function pickSaga(atlas: Atlas, saga: Saga, reading: Reading, onPick: (id
             onPick(s.id);
           },
           el('span', 'who', s.title),
-          el('span', 'what', progress(s, read)),
+          el('span', 'what', fresh ? size(s) : progress(s, read)),
         );
-        if (s.id === saga.id) row.setAttribute('aria-current', 'true');
+        if (s.id === saga?.id) row.setAttribute('aria-current', 'true');
         return row;
       }),
     ];

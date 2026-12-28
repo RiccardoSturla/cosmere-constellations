@@ -6,6 +6,8 @@ interface Actions {
   /** Travels to a world, or back to all of them. */
   visit: (world?: string) => void;
   enter: (saga: string) => void;
+  /** Lists the sagas of every world. */
+  choose: () => void;
   follow: (traveller: Traveller) => void;
   meet: (traveller: Traveller, sighting: Sighting) => void;
   /** The reader says how many books of a saga they have finished. */
@@ -16,7 +18,7 @@ const host = byId('cosmere');
 const UNCHARTED = 'Not charted yet';
 
 /** The page over the space between the worlds: their names, and the sagas of the one in front. */
-export function makeCosmere(atlas: Atlas, { visit, enter, follow, meet, finished }: Actions) {
+export function makeCosmere(atlas: Atlas, { visit, enter, choose, follow, meet, finished }: Actions) {
   const charted = (world: World) => atlas.sagas.some((s) => s.world === world.id);
   const names = new Map<string, HTMLElement>();
   const list = el(
@@ -83,8 +85,28 @@ export function makeCosmere(atlas: Atlas, { visit, enter, follow, meet, finished
   return {
     names,
     page,
-    showAll(known: Traveller[]) {
+    /** The first page of a first visit: what this is, and one thing to do. */
+    showWelcome() {
       host.classList.remove('close-up', 'following');
+      host.classList.add('welcome');
+      caption();
+      show(
+        heading('Cosmere Constellations'),
+        el(
+          'p',
+          'lead',
+          'Every character is a star, and every bond a line. You only see what you have already read.',
+        ),
+        el(
+          'div',
+          'start',
+          button('primary go', choose, 'Choose your saga'),
+          el('span', '', 'or touch a world'),
+        ),
+      );
+    },
+    showAll(known: Traveller[]) {
+      host.classList.remove('close-up', 'following', 'welcome');
       caption();
       show(
         heading('The Cosmere'),
@@ -105,7 +127,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, follow, meet, finished
         const { world } = sagas.get(saga)!;
         roles.set(world, [...(roles.get(world) ?? []), as]);
       }
-      host.classList.remove('close-up');
+      host.classList.remove('close-up', 'welcome');
       host.classList.add('following');
       caption(roles);
       show(
@@ -129,7 +151,7 @@ export function makeCosmere(atlas: Atlas, { visit, enter, follow, meet, finished
         way.classList.add(step < 0 ? 'previous' : 'next');
         return way;
       };
-      host.classList.remove('following');
+      host.classList.remove('following', 'welcome');
       host.classList.add('close-up');
       show(
         heading(world.name),

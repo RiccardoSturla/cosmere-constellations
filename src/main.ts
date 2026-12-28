@@ -60,6 +60,8 @@ let space: Place | undefined;
 interface Place {
   world?: string | undefined;
   traveller?: Traveller | undefined;
+  /** The first page of a first visit, over the whole chart. */
+  welcome?: boolean | undefined;
 }
 
 const canvas = byId<HTMLCanvasElement>('sky');
@@ -68,6 +70,7 @@ const cosmos = new Cosmos(atlas);
 const cosmere = makeCosmere(atlas, {
   visit: (world) => goTo({ world }),
   enter: (id) => descend(id),
+  choose: chooseSaga,
   follow,
   meet,
   finished,
@@ -440,7 +443,8 @@ function turnTo(id: string, way: 1 | -1) {
 
 /** Lets the reader choose from the whole list. */
 function chooseSaga() {
-  pickSaga(atlas, saga, reading, (id) => {
+  pickSaga(atlas, space ? undefined : saga, reading, (id) => {
+    if (space) return descend(id);
     if (id === saga.id) return;
     const place = (of: string) => atlas.sagas.findIndex((s) => s.id === of);
     if (isHome()) turnTo(id, place(id) > place(saga.id) ? 1 : -1);
@@ -466,10 +470,11 @@ const knownTravellers = () => atlas.travellers.filter((t) => roams(atlas, t, rea
 
 /** Shows the page and the camera for the place in `space`. */
 function arrange(duration?: number) {
-  const { world, traveller } = space!;
+  const { world, traveller, welcome } = space!;
   const sightings = traveller && trail(traveller, reading);
   cosmos.setTrail(sightings && worldsOf(atlas, sightings));
-  if (world) cosmere.showWorld(world, reading);
+  if (welcome) cosmere.showWelcome();
+  else if (world) cosmere.showWorld(world, reading);
   else if (sightings) cosmere.showTraveller(traveller, sightings);
   else cosmere.showAll(knownTravellers());
   survey(duration);
@@ -485,6 +490,17 @@ function finished(id: string, book: number) {
   cosmos.setRoutes(routes(atlas, reading));
   const fresh = knownTravellers().filter((t) => !before.includes(t));
   if (fresh.length) say(`You can now follow ${fresh.map((t) => t.name).join(', ')}`, 4);
+}
+
+/** A first visit starts from the whole chart: a single saga in front would hide all the others. */
+function welcome(sky: Observatory) {
+  setSaga(saga.id);
+  sky.open(saga, sagaGraph(whole, saga.id), moodOf(1));
+  enterSpace();
+  mark('cosmere');
+  space = { welcome: true };
+  history.replaceState(stateOf(space), '');
+  sky.begin(() => arrange(3.2));
 }
 
 /** Rises from the sky until every world can be seen, or goes on to one place among them. */
@@ -505,16 +521,17 @@ function explore(place: Place = {}) {
   else arrive();
 }
 
-const stateOf = ({ world, traveller }: Place) => ({
+const stateOf = ({ world, traveller, welcome }: Place) => ({
   view: 'cosmere',
   world,
   traveller: traveller?.character,
+  welcome,
 });
 
 /** Travels to a world, or back to where all of them can be seen. Every place is a step of the history. */
 function goTo(place: Place) {
   if (!space || byId('cosmere').hidden) return;
-  if (space.world === place.world && space.traveller === place.traveller) return;
+  if (!space.welcome && space.world === place.world && space.traveller === place.traveller) return;
   // Going from planet to planet is one step: Back returns to all of them.
   if (space.world && place.world) history.replaceState(stateOf(place), '');
   else history.pushState(stateOf(place), '');
@@ -526,9 +543,11 @@ function goTo(place: Place) {
 const placeNow = (): Place => ({
   world: history.state?.world,
   traveller: atlas.travellers.find((t) => t.character === history.state?.traveller),
+  welcome: history.state?.welcome,
 });
 
 function touchWorld(world: string | undefined) {
+  if (!world && space?.welcome) return;
   // Touching the empty space leaves a world, but does not lose the person being followed.
   if (world || !space?.traveller) goTo({ world });
 }
@@ -721,6 +740,7 @@ addEventListener('keydown', (e) => {
     const typing = e.target instanceof HTMLSelectElement || e.target === canvas;
     if (way && space.world && !typing) return goTo({ world: besides(space.world, way) });
     if (e.key !== 'Escape' || byId('cosmere').hidden) return;
+    if (space.welcome) return;
     if (space.world || space.traveller) goTo({});
     else descend(saga.id);
     return;
@@ -757,4 +777,5 @@ addEventListener('resize', () => {
 
 // After a reload no panel is open, whatever the history says.
 if (history.state?.open) history.replaceState({ view: 'sky' }, '');
-openSaga(saga.id);
+if (observatory && !saved && history.state?.view !== 'home') welcome(observatory);
+else openSaga(saga.id);
