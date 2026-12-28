@@ -1,8 +1,8 @@
-# Constellore
+# Cosmere Constellations
 
-An interactive sky of fantasy sagas. Every character is a star, and every bond is a line between them.
+An unofficial, interactive star map of the **Cosmere**, the fantasy universe of Brandon Sanderson. Every character is a star, and every bond is a line between them.
 
-It covers sixteen sagas of the Cosmere by Brandon Sanderson, from Mistborn and The Stormlight Archive to Elantris, Warbreaker and Isles of the Emberdark. It also follows the characters who walk from one saga to another under different names.
+It covers sixteen sagas, from Mistborn and The Stormlight Archive to Elantris, Warbreaker and Isles of the Emberdark. It also follows the characters who walk from one saga to another under different names.
 
 ![The sky of Mistborn after the first book: named stars joined by lines above a city of spires, with a low red sun](docs/sky.png)
 
@@ -12,13 +12,13 @@ It covers sixteen sagas of the Cosmere by Brandon Sanderson, from Mistborn and T
 
 These pictures show the skies after *The Final Empire* and *The Way of Kings*, so they contain spoilers for those books.
 
-![A blue star chart: ten small planets, each inside its own constellation, such as a stag, a ship, a crown and a figure in a cloak of ribbons](docs/worlds.png)
+![A painted star chart in blue: figures in motion that overlap, such as a knight with a spear, a ship that sails on the hair of a sleeping face and a runner before the sun. Each one holds a small planet](docs/worlds.png)
 
 ![A dashed line that joins the constellations of six worlds, with the name one traveller used on each of them](docs/traveller.png)
 
 The last picture follows one traveller through every saga, so it contains spoilers for all of them.
 
-Every saga has its own sky, with its own horizon, above one of these worlds. Among them the sky is an old star chart, where each world shines inside a constellation. It takes after the chart printed in the books, but every figure is our own and drawn by code: this is not an official map.
+Every saga has its own sky, with its own horizon, above one of these worlds. Among them the sky is an old painted star chart, and each world is a star of its constellation: the coin of a thief in the mist, the light of a lantern, the tip of a spear. The mood comes from the star charts in the books, but subjects, poses and drawing are our own: this is not an official map.
 
 ![The home page: a saga with its own sky behind it, and arrows that turn to the next one](docs/home.png)
 
@@ -71,13 +71,14 @@ npm run dev
 - `src/view.ts` decides what is visible and what stands out.
 - `src/scene/` draws the sky, and the planets around it, with [Three.js](https://threejs.org) and moves the camera with [GSAP](https://gsap.com).
 - `src/ui/` is the interface over the sky, in plain TypeScript.
+- `art/` paints the constellations. `studio.js` models bodies, cloth and hair and lights them, `figures.js` describes each scene, and `npm run paint` saves the pictures in `src/scene/figures/`. The site adds the colours, the wind, the stars and the lines.
 
 Star positions come from a spring simulation with a fixed seed, so the same data always gives the same sky.
 
 ### Add a saga
 
 1. Create a folder in `src/atlas/sagas/` with its books, groups, characters and bonds. Use `mistborn-era-1` as a model. `scenery` chooses what stands on the horizon: a new one needs a drawing in `src/scene/skylines.ts` and an entry in `src/scene/scenery.ts`.
-2. Add it to `src/atlas/atlas.ts`. If it happens on a new world, describe that in `src/atlas/worlds.ts`: colours, seas, clouds and moons.
+2. Add it to `src/atlas/atlas.ts`. If it happens on a new world, describe that in `src/atlas/worlds.ts`: colours, seas, clouds and moons. Then paint its constellation in `art/figures.js` and give it a place in `src/scene/chart.ts`.
 3. If somebody also appears in another saga, use the same `character` id and add them to `src/atlas/travellers.ts`. `after` says which other books reveal who they are.
 4. Give everybody an `intro`: who they are when the reader first meets them, true for the whole saga and without spoilers. Mark with `late` those whose presence is a surprise, and give a `start` to the bonds that are plain from the first pages.
 5. Name who acts in the text of a bond, because it is read on the pages of both.
