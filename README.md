@@ -89,4 +89,4 @@ This project is free and is not affiliated with or endorsed by Brandon Sanderson
 
 ## License
 
-The code is released under the [MIT license](LICENSE). The pictures and the texts about the books are fan work, for non-commercial use only: that covers `docs/`, `src/scene/figures/` and the texts in `src/atlas/`.
+Released under the [MIT license](LICENSE).
