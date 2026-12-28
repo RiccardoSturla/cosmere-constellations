@@ -130,6 +130,14 @@ export class Observatory {
     );
   }
 
+  /** Starts among the worlds, before any sky: the mist opens on the whole chart. */
+  begin(arrived: () => void) {
+    this.outside = true;
+    this.mist.amount.value = 1;
+    this.cosmos.rig.jump({ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, distance: 210 });
+    this.pass(arrived, 0, 0, 2.2);
+  }
+
   /** Rises from the sky of a world into space. */
   ascend(world: string, arrived: () => void) {
     if (!this.outside) this.rig.fly({ pitch: -0.36, distance: this.rig.at.distance * 0.8 }, 1.3);
@@ -386,7 +394,9 @@ export class Observatory {
       const finger = fingers.get(e.pointerId);
       if (!finger) {
         if (e.pointerType === 'mouse') {
-          canvas.style.cursor = target(e.clientX, e.clientY) ? 'pointer' : 'grab';
+          const under = target(e.clientX, e.clientY);
+          canvas.style.cursor = under ? 'pointer' : 'grab';
+          if (this.outside) this.cosmos.point(typeof under === 'string' ? under : undefined);
         }
         return;
       }
@@ -411,6 +421,7 @@ export class Observatory {
         pinch = now;
       }
     });
+    canvas.addEventListener('pointerleave', () => this.cosmos.point());
     const lift = (e: PointerEvent) => {
       const finger = fingers.get(e.pointerId);
       if (!finger) return;

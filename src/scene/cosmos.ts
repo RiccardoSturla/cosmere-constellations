@@ -27,6 +27,10 @@ export class Cosmos {
   private readonly figures: Constellation[];
   /** The world in front, if there is one. */
   private front: string | undefined;
+  /** The world under the mouse, on the chart. */
+  private pointed: string | undefined;
+  /** How far its titles are pushed back into the screen. */
+  private shift = 0;
   private readonly lines = new THREE.Group();
   private readonly routes = new THREE.LineDashedMaterial({
     color: '#ffe3ae',
@@ -136,6 +140,7 @@ export class Cosmos {
 
   /** On the chart a world is one star of its figure. A world in front grows, and the rest steps back. */
   private stage(front: string | undefined, duration: number) {
+    this.point();
     this.front = front;
     this.prepare();
     gsap.to(this.routes, {
@@ -151,18 +156,65 @@ export class Cosmos {
       gsap.to(planet, {
         size,
         ringed: planet.world.id === front ? 1 : 0,
+        swell: 1,
         duration: reducedMotion() ? 0 : duration,
         ease: 'power2.inOut',
         overwrite: true,
       });
       const ghost = planet.world.id === front ? 0.34 : 0.12;
-      gsap.to(this.figureOf(planet).light, {
+      gsap.to(this.figureOf(planet).power, {
         value: front ? ghost : idle ? 0.3 : 1,
         duration: reducedMotion() ? 0 : duration * 0.7,
         ease: 'power1.inOut',
         overwrite: true,
       });
     }
+  }
+
+  /** Brings out a world of the chart, or none: it grows, its figure lights up and the others step back. */
+  point(id?: string) {
+    if (this.front || id === this.pointed) return;
+    this.pointed = id;
+    const duration = reducedMotion() ? 0 : 0.35;
+    for (const planet of this.planets) {
+      const here = planet.world.id === id;
+      const figure = this.figureOf(planet);
+      // A world that fills the heart of its figure has little room to grow.
+      const swell = here ? (figure.core ? 1.12 : 1.9) : 1;
+      gsap.to(planet, { swell, duration, ease: here ? 'back.out(2.2)' : 'power2.out', overwrite: 'auto' });
+      const value = !id ? 1 : here ? 1.5 : 0.45;
+      gsap.to(figure.accent, { value, duration, ease: 'power2.out', overwrite: true });
+      if (here) figure.flash();
+      this.names.get(planet.world.id)?.classList.toggle('pointed', here);
+    }
+    if (id) this.fit(id);
+  }
+
+  /** Puts the titles next to a name: away from its world, and inside the screen. */
+  private fit(id: string) {
+    const name = this.names.get(id);
+    const titles = name?.querySelector<HTMLElement>('.sagas');
+    if (!name || !titles) return;
+    const [right, down] = CHARTS[this.shape].spots[id]!.name;
+    titles.style.transform = '';
+    const { top, bottom } = name.getBoundingClientRect();
+    const tall = titles.offsetHeight;
+    const over = down < 0 && right < 30 && top - tall > 8;
+    const low = !over && bottom + tall > this.height - 8;
+    titles.dataset.side = low ? 'beside' : over ? 'over' : 'under';
+    titles.dataset.edge = right > 30 ? 'start' : right < -30 ? 'end' : 'middle';
+    this.shift = 0;
+    this.keepInside(id);
+  }
+
+  /** The name still moves while its world grows, and the titles must not leave the screen. */
+  private keepInside(id: string) {
+    const titles = this.names.get(id)?.querySelector<HTMLElement>('.sagas');
+    if (!titles) return;
+    const { left, right } = titles.getBoundingClientRect();
+    const [from, to] = [left - this.shift, right - this.shift];
+    this.shift = Math.max(0, 10 - from) - Math.max(0, to - this.width + 10);
+    titles.style.transform = `translateX(${this.shift.toFixed(1)}px)`;
   }
 
   /** Shows the whole chart in the free part of the screen. */
@@ -211,7 +263,7 @@ export class Cosmos {
   /** The world under a point of the screen. */
   at(x: number, y: number): string | undefined {
     const planet = this.planets.find((p) => {
-      const spot = this.project(p.centre, p.radius * p.size);
+      const spot = this.project(p.centre, p.shown);
       return (
         p.size > 0.1 && spot.shown && Math.hypot(x - spot.x, y - spot.y) < Math.max(26, spot.radius * 1.1)
       );
@@ -246,18 +298,25 @@ export class Cosmos {
     this.dust.quaternion.setFromAxisAngle(POLE, turned());
     for (const planet of this.planets) {
       planet.update(camera);
+      const { light, power, accent } = this.figureOf(planet);
+      light.value = power.value * accent.value;
       // Without depth, the far ones are drawn first, after the sky and the lines.
       planet.object.renderOrder = 2000 - camera.position.distanceTo(planet.centre);
       const name = this.names.get(planet.world.id);
       if (!name) continue;
-      const spot = this.project(planet.centre, planet.radius * planet.size);
+      const spot = this.project(planet.centre, planet.shown);
       const [right, down, turn] = CHARTS[this.shape].spots[planet.world.id]!.name;
       const half = name.offsetWidth / 2 + 6;
       // On a big screen the figures grow, and the names step aside as much.
       const wide = Math.min(2, Math.max(1, this.project(planet.centre, 1 / PIXELS).radius));
-      const x = Math.min(this.width - half, Math.max(half, spot.x + right * wide));
-      name.style.transform = `translate(${x.toFixed(1)}px, ${(spot.y + down * wide - (down < -14 && name.classList.contains('told') ? 9 : 0)).toFixed(1)}px) rotate(${turn}deg)`;
+      // The name makes room for a world that grows.
+      const push = (spot.radius * (1 - 1 / planet.swell)) / Math.hypot(right, down);
+      const x = Math.min(this.width - half, Math.max(half, spot.x + right * (wide + push)));
+      const lift = down < -14 && name.classList.contains('told') ? 9 : 0;
+      const y = Math.min(this.height - name.offsetHeight / 2 - 4, spot.y + down * (wide + push) - lift);
+      name.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${turn}deg)`;
     }
+    if (this.pointed) this.keepInside(this.pointed);
   }
 
   private dome() {
