@@ -81,7 +81,7 @@ host.append(
   el(
     'div',
     'hello',
-    el('h1', '', 'Constellore'),
+    el('h1', '', 'Cosmere Constellations'),
     el(
       'p',
       'lead',
