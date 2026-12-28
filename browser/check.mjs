@@ -45,6 +45,21 @@ const open = async (page, saga) => {
   await page.waitForFunction((title) => document.querySelector('.saga-name')?.textContent === title, saga);
 };
 /** Moves one or two fingers from place to place, with the timing of a real hand even on a busy computer. */
+/** Names of worlds that cover one another. */
+const touching = (page) =>
+  page.evaluate(() => {
+    const names = [...document.querySelectorAll('.world .who')].map((e) => [
+      e.textContent,
+      e.getBoundingClientRect(),
+    ]);
+    return names.flatMap(([a, p], i) =>
+      names
+        .slice(i + 1)
+        .filter(([, q]) => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom)
+        .map(([b]) => `${a} and ${b}`),
+    );
+  });
+
 const swipe = async (page, from, to, steps = 8) => {
   const touch = await page.context().newCDPSession(page);
   const at = (t) =>
@@ -426,6 +441,13 @@ const visits = {
       await page.waitForTimeout(5000);
       await shot('worlds');
       assert.equal(await page.locator('.world').count(), 10);
+      assert.deepEqual(await touching(page), [], 'every name has room');
+      // The figure around a world can be touched too: here the hull of the ship.
+      const ship = await page.locator('.world >> text=Lumar').boundingBox();
+      await page.mouse.click(ship.x + ship.width / 2, ship.y + 150);
+      await page.waitForFunction(() => document.querySelector('#cosmere h1').textContent === 'Lumar');
+      await page.click('.beside >> text=All worlds');
+      await page.waitForTimeout(3500);
       await page.click('.world >> text=Sel');
       await page.waitForTimeout(1300);
       await shot('travelling');
@@ -452,8 +474,8 @@ const visits = {
       await page.goBack();
       await page.waitForSelector('#cosmere h1');
       // Going back again while the mist is closing must not leave a broken page.
-      // Between here and the first sky there are four places among the worlds.
-      await page.evaluate(() => history.go(-4));
+      // Between here and the first sky there are six places among the worlds.
+      await page.evaluate(() => history.go(-6));
       await page.goForward();
       await page.waitForSelector('#cosmere h1');
       await page.goBack();
@@ -470,6 +492,13 @@ const visits = {
       await page.waitForTimeout(5000);
       await shot('worlds');
       assert(await noSideScroll(page));
+      assert.deepEqual(await touching(page), [], 'every name has room');
+      await page.setViewportSize({ width: 740, height: 360 });
+      await page.waitForTimeout(2000);
+      await shot('sideways');
+      assert.deepEqual(await touching(page), [], 'every name has room on its side');
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.waitForTimeout(2000);
       const small = await page.evaluate(() =>
         [...document.querySelectorAll('#cosmere button')]
           .filter((b) => b.getBoundingClientRect().height < 40)
@@ -590,6 +619,12 @@ const visits = {
       await page.waitForTimeout(3000);
       await page.click('.traveller >> text=Hoid');
       await page.waitForTimeout(3000);
+      const role = page.locator('.world:has-text("Roshar") .what');
+      assert.equal(
+        await role.evaluate((e) => getComputedStyle(e).opacity),
+        '1',
+        'each world says who he was',
+      );
       await shot('hoid-on-his-way');
       await page.waitForTimeout(5500);
       await shot('hoid');
