@@ -79,7 +79,7 @@ export interface Moon {
 }
 
 /** How a planet is painted. Colours are sRGB hex. */
-export interface WorldLook {
+interface WorldLook {
   sea: string;
   land: string;
   high: string;

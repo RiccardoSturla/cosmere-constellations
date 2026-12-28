@@ -3,7 +3,7 @@
  * figures overlap on purpose, so that together they make one scene.
  */
 
-export interface Spot {
+interface Spot {
   /** Middle of the painting and its width. */
   at: [number, number];
   width: number;
@@ -15,7 +15,7 @@ export interface Spot {
   name: [number, number, number];
 }
 
-export interface Chart {
+interface Chart {
   frame: [number, number];
   spots: Record<string, Spot>;
 }

@@ -21,7 +21,7 @@ const FEW = 8;
 /** Somebody met in a book still open looks like everybody else: a bigger star would tell too much. */
 const NEW_WEIGHT = 5;
 
-export interface Attention {
+interface Attention {
   focus?: Star | undefined;
   path?: Step[] | undefined;
   /** Kinds of bond switched off in the legend. */
@@ -36,7 +36,7 @@ export interface Attention {
   silhouette?: boolean;
 }
 
-export interface StarView {
+interface StarView {
   known: boolean;
   lit: boolean;
   dead: boolean;
@@ -48,7 +48,7 @@ export interface StarView {
   main: boolean;
 }
 
-export interface LinkView {
+interface LinkView {
   /** Missing when the bond must not be drawn. */
   stage: Stage | undefined;
   lit: boolean;

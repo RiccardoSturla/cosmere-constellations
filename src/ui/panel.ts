@@ -13,7 +13,7 @@ export interface Neighbour {
 }
 
 /** The same person in other sagas, once the reader can tell. */
-export interface Elsewhere {
+interface Elsewhere {
   traveller: Traveller;
   sightings: (Sighting & { title: string })[];
   /** Known on more than one world, so there is a way to draw. */

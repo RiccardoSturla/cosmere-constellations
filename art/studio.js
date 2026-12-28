@@ -20,7 +20,7 @@ export const smooth = (a, b, v) => {
 };
 
 /** Numbers that look random and are always the same. */
-export function dice(seed) {
+function dice(seed) {
   let s = seed >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;

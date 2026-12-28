@@ -9,7 +9,7 @@ interface Limits {
 
 type Zoomed = { x: number; y: number; z: number; distance: number };
 
-export interface Shot {
+interface Shot {
   yaw?: number;
   pitch?: number;
   distance?: number;
